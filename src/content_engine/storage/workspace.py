@@ -51,7 +51,9 @@ def initialize(
     return metadata
 
 
-def read_metadata(folder: Path) -> WorkspaceMetadata:
+def read_editorial(
+    folder: Path,
+) -> tuple[WorkspaceMetadata, EpisodeBrief, ContentProfile]:
     """Verify editorial snapshot checksums and identities."""
     meta = WorkspaceMetadata.model_validate_json(
         regular(folder / "workspace.json").read_bytes()
@@ -68,7 +70,12 @@ def read_metadata(folder: Path) -> WorkspaceMetadata:
         and meta.profile_sha256 == sha256(pdata).hexdigest()
     ):
         raise StorageError("Inconsistent workspace metadata or editorial snapshots")
-    return meta
+    return meta, brief, profile
+
+
+def read_metadata(folder: Path) -> WorkspaceMetadata:
+    """Return metadata after verifying the associated snapshots."""
+    return read_editorial(folder)[0]
 
 
 def read_manifest(folder: Path) -> ArtifactManifest:

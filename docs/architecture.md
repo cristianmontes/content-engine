@@ -1,6 +1,6 @@
 # Content Engine architecture
 
-## Implemented through Phase 5.1.C
+## Implemented through Phase 5.2.A
 
 The current application contains package metadata, Typer CLI commands (`version`
 and `doctor`), and Pydantic diagnostic results. Diagnostic logic has no Typer
@@ -43,7 +43,7 @@ a versioned handoff policy are still required before claiming compatibility.
 
 ## Local contracts
 
-Editors supply EpisodeBrief and ContentProfile to future script preparation.
+Editors supply EpisodeBrief and ContentProfile to script preparation.
 The profile selects an external narration profile by ID. Target duration is a
 positive whole number of seconds without an MVP ceiling. Target words per
 minute are a positive planning estimate. ScriptDocument carries the approved
@@ -79,6 +79,75 @@ Adapters must allowlist public settings, exclude credentials and headers and
 avoid secrets in free text. Recursive key checks catch common sensitive names
 but cannot identify arbitrary sensitive values. Treat nested configuration as
 read-only and revalidate changes before saving.
+
+## Script preparation and review
+
+The script service asks storage for the same typed brief and profile whose
+identities and checksums it verified. The workspace name can differ from
+the episode ID. The brief determines language even when the profile default
+differs. The service reads snapshots without modifying them.
+
+### Narrative planning
+
+Multiply targetDurationSeconds by targetWordsPerMinute, divide by 60,
+round to nearest integer with halves rounded up and use a minimum of one.
+Use the ceiling of 90% and the floor of 110% of that rounded target as
+inclusive limits. Integer arithmetic avoids floating-point drift. Count only
+ordered segment text after Unicode NFC normalization. A word is a run of
+Unicode letters or numbers, allowing internal ASCII hyphens and straight or
+curly apostrophes. Punctuation alone contributes zero. Numerals count as
+written even when spoken as several words. This approximate count neither
+measures model tokens nor predicts exact spoken duration.
+
+### Request and identity
+
+ScriptRequest is an in-memory value. The narrative-script template v1.0
+embeds both snapshots as sorted, two-space-indented Unicode JSON with
+camelCase aliases and explicit defaults. Editorial values are untrusted data.
+Prompt instructions cannot guarantee resistance to injected text or ensure
+factual accuracy. The template appends the exact script schema export.
+The request also exposes the parsed schema and the editorial budget.
+
+promptSha256 hashes the rendered prompt alone, encoded in UTF-8 without
+a BOM, using LF line endings including the final LF from the schema. The
+template header carries its ID and version. Increment the template version
+for instruction or rendering changes and regenerate the illustrative prompt.
+Snapshot and schema changes also affect the digest. The JSON wrapper and
+workspace timestamps are outside the hash. A matching digest establishes
+input identity only. It never triggers caching or automatic reuse.
+
+### Validation and registration
+
+Parse responses with ScriptDocument, then check episode and language
+against the request. Malformed JSON, unsupported versions, duplicate IDs,
+empty narrative and context mismatches block import. The existing brief
+has no hook or closing switches. The default template requests both.
+A first role other than hook or a final role other than closing or resolution
+causes a warning after trimming and case folding. These checks cannot assess
+the quality of the hook. Budget deviation outside the inclusive range also
+warns. Historical claims, topic coverage, exclusions and narrative quality
+require human review. A valid import has no implied approval.
+
+The service passes the validated document to storage for canonical registration
+under artifacts/scripts/&lt;artifact-id&gt;.json. The scriptId identifies editorial
+work and the artifact ID identifies one stored version. Select an existing
+artifact explicitly for reuse. Regeneration or revision requires a new ID.
+The manifest uses manual-import as the producer of the canonical copy.
+Its generatedAt is the ingestion time and preparedInputSha256 identifies
+the original candidate bytes. The reference digest covers canonical bytes.
+No model, usage, cost or generation time is inferred. Embedded provenance is
+preserved as an unverified source claim, never promoted to verified provider
+attribution. A supplied matching prompt hash records a caller association
+with template ID and version. It cannot establish actual model use.
+
+### Provider boundary
+
+ScriptProvider.generate accepts ScriptRequest and returns ProviderResult
+or raises a sanitized ProviderFailure. A future adapter must parse the
+response as ScriptDocument and supply provenance and token counts only
+when known. Apply the same assess function before allowing registration.
+Only tests supply a fake. Runtime adapters, retries, automated execution
+and approval tracking remain deferred.
 
 ## Proposed stage dependency graph
 
@@ -177,7 +246,7 @@ Invalidation, retention and accounting schemas remain open.
 
 ## Proposed provider strategy
 
-Introduce typed provider interfaces only alongside approved concrete use cases.
+The script protocol is the only current generation boundary.
 Provider-specific SDKs, response mapping and failure handling belong in adapters;
 domain logic and Video Engine remain independent of them. Business logic must
 also remain independent of CLI implementation. Do not add provider frameworks,
@@ -186,7 +255,7 @@ registries or speculative interfaces during bootstrap.
 ## MVP direction and non-goals
 
 Prefer local CLI execution, filesystem artifacts and explicit human controls.
-Avoid premature abstractions and infrastructure. This phase excludes script or
+Avoid premature abstractions and infrastructure. This phase excludes automated script or
 storyboard generation, image or narration generation, voice cloning, transcription,
 subtitles, episode packaging, production caching and orchestration.
 It also excludes HTTP APIs, databases, queues, Docker and web interfaces.

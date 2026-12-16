@@ -1,41 +1,19 @@
 """Workspace and artifact CLI presentation."""
 
-from collections.abc import Iterator
-from contextlib import contextmanager
 from pathlib import Path
 from typing import Annotated
 
 import typer
-from pydantic import ValidationError
 
+from .cli_common import JsonOutput, Root, command_errors
 from .domain import ContentProfile, EpisodeBrief
 from .storage.artifacts import register
-from .storage.paths import StorageError, regular
+from .storage.paths import regular
 from .storage.verify import verify
 from .storage.workspace import initialize, inspect_workspace
 
 workspace_app = typer.Typer(help="Create and check local episode workspaces.")
 artifact_app = typer.Typer(help="Register existing files.")
-Root = Annotated[Path, typer.Option("--root")]
-JsonOutput = Annotated[bool, typer.Option("--json")]
-
-
-@contextmanager
-def _errors() -> Iterator[None]:
-    try:
-        yield
-    except StorageError as error:
-        typer.echo(str(error), err=True)
-        raise typer.Exit(1) from error
-    except ValidationError as error:
-        issue = error.errors(include_input=False)[0]
-        typer.echo(f"Invalid document or argument: {issue['msg']}", err=True)
-        raise typer.Exit(1) from error
-    except OSError as error:
-        typer.echo(
-            f"Storage failure: {error.strerror or 'check file access'}", err=True
-        )
-        raise typer.Exit(1) from error
 
 
 @workspace_app.command("init")
@@ -46,7 +24,7 @@ def init_command(
     workspace: Annotated[str | None, typer.Option()] = None,
 ) -> None:
     """Initialize a fresh workspace, defaulting to the episode ID."""
-    with _errors():
+    with command_errors():
         meta = initialize(
             root,
             EpisodeBrief.model_validate_json(regular(brief).read_bytes()),
@@ -61,7 +39,7 @@ def inspect_command(
     root: Root, workspace: str, json_output: JsonOutput = False
 ) -> None:
     """Show recorded metadata and registered references."""
-    with _errors():
+    with command_errors():
         report = inspect_workspace(root, workspace)
         typer.echo(
             report.model_dump_json(by_alias=True, indent=None if json_output else 2)
@@ -93,7 +71,7 @@ def register_command(
     media_type: Annotated[str, typer.Option()],
 ) -> None:
     """Copy a regular file into a fresh artifact destination."""
-    with _errors():
+    with command_errors():
         ref = register(
             root,
             workspace,

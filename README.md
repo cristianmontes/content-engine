@@ -6,8 +6,8 @@ separate ownership and repositories.
 
 ## Current status
 
-Phase 5.1.C adds local workspace storage, registration and verification
-to the 0.1.0 CLI. Content generation and episode packaging remain future work.
+Phase 5.2.A adds script planning, prompt export, validation and manual import
+to the 0.1.0 CLI. Automatic generation and episode packaging remain future work.
 
 Supported Python: **>=3.12,<3.13** (initial environment: Python 3.12.3 on Ubuntu
 under WSL2). FFmpeg and FFprobe must be on PATH for doctor to pass. Their versions
@@ -157,4 +157,51 @@ returns 1 on any issue, including unexpected files. Neither command repairs
 files. Inspect and preserve unregistered files before deciding whether to
 register a copy under a fresh path. See [recovery details](docs/adr/0003-workspace-storage.md).
 
-Phase 5.2 awaits human review.
+## Manual script workflow
+
+Use a fresh workspace for this example. The generic registration example
+above already uses the artifact ID `script-v1`. Keep existing versions and
+choose another ID if continuing in an existing workspace.
+
+```bash
+source .venv/bin/activate
+tmp=$(mktemp -d)
+root="$tmp/workspaces"
+content-engine workspace init --root "$root" --brief examples/brief.json --profile examples/profile.json
+content-engine script budget --root "$root" prometheus --json
+content-engine script prompt --root "$root" prometheus > "$tmp/prompt.txt"
+content-engine script prompt --root "$root" prometheus --json > "$tmp/request.json"
+cmp "$tmp/prompt.txt" examples/illustrative-script-prompt.txt
+sha256sum "$tmp/prompt.txt"
+content-engine script validate --root "$root" prometheus --source examples/script.json --json
+content-engine script import --root "$root" prometheus --source examples/script.json --id script-v1
+folder="$root/prometheus"
+cat "$folder/manifest.json"
+content-engine validate manifest "$folder/manifest.json"
+content-engine workspace verify --root "$root" prometheus --json
+content-engine validate script "$folder/artifacts/scripts/script-v1.json"
+```
+
+The [illustrative prompt](examples/illustrative-script-prompt.txt) is rendered
+locally from the two examples and the generated script schema. Prompt output
+goes to stdout. Use fresh paths when redirecting. Review editorial data before
+sharing anything. There is no provider call or automatic script generation.
+
+The 60-second example at 90 words per minute targets 90 words (81–99).
+The 29-word excerpt is intentionally short and opens with a setting.
+Both warnings permit import. Missing roles and word count are review cues.
+Only a human can approve a script. Approval tracking is deferred.
+
+For a real candidate, replace the source with its ScriptDocument JSON file.
+Optionally pass `--prompt-sha256` followed by the matching prompt digest to
+import to record an explicit association. Without it, even exporting the prompt
+immediately before importing creates no association. The CLI records manual
+ingestion and canonicalizes the script. Repeating the same import fails with
+exit 1. Keep the existing script and use a fresh artifact ID for a revision.
+
+Script commands return 0 on success including warnings, 1 for invalid
+documents, context mismatches or storage failures, and 2 for usage errors.
+Validation with `--json` reports candidate errors, warnings, budget and signed
+word deviation. File and workspace failures use stderr. See the
+[script architecture](docs/architecture.md#script-preparation-and-review)
+for counting rules, provenance and the future provider boundary.
