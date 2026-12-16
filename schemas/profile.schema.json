@@ -1,0 +1,83 @@
+{
+  "additionalProperties": false,
+  "description": "Plan content independently of renderer and voice runtime settings.",
+  "properties": {
+    "defaultLanguage": {
+      "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$",
+      "title": "Defaultlanguage",
+      "type": "string"
+    },
+    "displayName": {
+      "pattern": "\\S",
+      "title": "Displayname",
+      "type": "string"
+    },
+    "editorialConstraints": {
+      "default": [],
+      "items": {
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Editorialconstraints",
+      "type": "array"
+    },
+    "editorialTone": {
+      "pattern": "\\S",
+      "title": "Editorialtone",
+      "type": "string"
+    },
+    "narrationProfileId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Narrationprofileid",
+      "type": "string"
+    },
+    "narrativeStyle": {
+      "pattern": "\\S",
+      "title": "Narrativestyle",
+      "type": "string"
+    },
+    "orientation": {
+      "enum": [
+        "portrait",
+        "landscape",
+        "square"
+      ],
+      "title": "Orientation",
+      "type": "string"
+    },
+    "profileId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Profileid",
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "targetWordsPerMinute": {
+      "exclusiveMinimum": 0,
+      "title": "Targetwordsperminute",
+      "type": "integer"
+    },
+    "visualStyle": {
+      "pattern": "\\S",
+      "title": "Visualstyle",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "profileId",
+    "displayName",
+    "defaultLanguage",
+    "narrativeStyle",
+    "editorialTone",
+    "targetWordsPerMinute",
+    "visualStyle",
+    "orientation",
+    "narrationProfileId"
+  ],
+  "title": "ContentProfile",
+  "type": "object"
+}

@@ -1,0 +1,245 @@
+{
+  "$defs": {
+    "GenerationProvenance": {
+      "additionalProperties": false,
+      "description": "Record public generation inputs and measured usage when available.",
+      "properties": {
+        "configuration": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Configuration",
+          "type": "object"
+        },
+        "costUsd": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Costusd"
+        },
+        "executionSeconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Executionseconds"
+        },
+        "generatedAt": {
+          "format": "date-time",
+          "title": "Generatedat",
+          "type": "string"
+        },
+        "inputChecksums": {
+          "default": [],
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Inputchecksums",
+          "type": "array"
+        },
+        "modelId": {
+          "anyOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Modelid"
+        },
+        "modelRevision": {
+          "anyOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Modelrevision"
+        },
+        "preparedInputSha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Preparedinputsha256",
+          "type": "string"
+        },
+        "providerId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Providerid",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seed"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "providerId",
+        "configuration",
+        "preparedInputSha256",
+        "generatedAt"
+      ],
+      "title": "GenerationProvenance",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "NarrativeSegment": {
+      "additionalProperties": false,
+      "description": "One editorial unit with optional creative guidance.",
+      "properties": {
+        "emphasis": {
+          "anyOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Emphasis"
+        },
+        "role": {
+          "pattern": "\\S",
+          "title": "Role",
+          "type": "string"
+        },
+        "segmentId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Segmentid",
+          "type": "string"
+        },
+        "text": {
+          "pattern": "\\S",
+          "title": "Text",
+          "type": "string"
+        },
+        "visualGuidance": {
+          "anyOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Visualguidance"
+        }
+      },
+      "required": [
+        "segmentId",
+        "role",
+        "text"
+      ],
+      "title": "NarrativeSegment",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Use array position as the sole ordering authority.",
+  "properties": {
+    "editorialNotes": {
+      "anyOf": [
+        {
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Editorialnotes"
+    },
+    "episodeId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Episodeid",
+      "type": "string"
+    },
+    "language": {
+      "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$",
+      "title": "Language",
+      "type": "string"
+    },
+    "provenance": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/GenerationProvenance"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "scriptId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Scriptid",
+      "type": "string"
+    },
+    "segments": {
+      "items": {
+        "$ref": "#/$defs/NarrativeSegment"
+      },
+      "minItems": 1,
+      "title": "Segments",
+      "type": "array"
+    },
+    "title": {
+      "pattern": "\\S",
+      "title": "Title",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "episodeId",
+    "language",
+    "scriptId",
+    "title",
+    "segments"
+  ],
+  "title": "ScriptDocument",
+  "type": "object"
+}

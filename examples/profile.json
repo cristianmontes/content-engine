@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "profileId": "mythology-cinematic",
+  "displayName": "Mitología cinematográfica",
+  "defaultLanguage": "es",
+  "narrativeStyle": "cinematic storytelling",
+  "editorialTone": "epic",
+  "targetWordsPerMinute": 90,
+  "visualStyle": "cinematic mythology",
+  "orientation": "portrait",
+  "narrationProfileId": "mythology-cinematic-v1",
+  "editorialConstraints": [
+    "Preserve approved wording"
+  ]
+}

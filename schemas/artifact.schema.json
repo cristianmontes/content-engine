@@ -1,0 +1,52 @@
+{
+  "additionalProperties": false,
+  "description": "Identify existing bytes relative to a future workspace root.",
+  "properties": {
+    "artifactId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Artifactid",
+      "type": "string"
+    },
+    "kind": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Kind",
+      "type": "string"
+    },
+    "mediaType": {
+      "pattern": "\\S",
+      "title": "Mediatype",
+      "type": "string"
+    },
+    "relativePath": {
+      "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*$",
+      "title": "Relativepath",
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    },
+    "sizeBytes": {
+      "minimum": 0,
+      "title": "Sizebytes",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "artifactId",
+    "kind",
+    "relativePath",
+    "sha256",
+    "sizeBytes",
+    "mediaType"
+  ],
+  "title": "ArtifactReference",
+  "type": "object"
+}

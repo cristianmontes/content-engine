@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "1.0",
+  "episodeId": "prometheus",
+  "language": "es",
+  "scriptId": "prometheus-excerpt",
+  "title": "Prometeo y el robo del fuego",
+  "segments": [
+    {
+      "segmentId": "darkness",
+      "role": "setting",
+      "text": "En una época en la que los dioses gobernaban el mundo, la humanidad vivía en la oscuridad."
+    },
+    {
+      "segmentId": "fire",
+      "role": "resolution",
+      "text": "Prometeo desafió a los dioses y entregó el fuego a la humanidad."
+    }
+  ]
+}

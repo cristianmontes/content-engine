@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0",
+  "episodeId": "prometheus",
+  "profileId": "mythology-cinematic",
+  "topic": "Prometeo y el robo del fuego",
+  "language": "es",
+  "targetDurationSeconds": 60,
+  "audience": "general",
+  "objective": "entertain and educate",
+  "format": "short-form narrative",
+  "tone": "epic"
+}

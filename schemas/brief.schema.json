@@ -1,0 +1,101 @@
+{
+  "additionalProperties": false,
+  "description": "Describe the requested episode before writing its script.",
+  "properties": {
+    "audience": {
+      "pattern": "\\S",
+      "title": "Audience",
+      "type": "string"
+    },
+    "editorialNotes": {
+      "anyOf": [
+        {
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Editorialnotes"
+    },
+    "episodeId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Episodeid",
+      "type": "string"
+    },
+    "excludedTopics": {
+      "default": [],
+      "items": {
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Excludedtopics",
+      "type": "array"
+    },
+    "format": {
+      "pattern": "\\S",
+      "title": "Format",
+      "type": "string"
+    },
+    "language": {
+      "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$",
+      "title": "Language",
+      "type": "string"
+    },
+    "objective": {
+      "pattern": "\\S",
+      "title": "Objective",
+      "type": "string"
+    },
+    "profileId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Profileid",
+      "type": "string"
+    },
+    "requiredTopics": {
+      "default": [],
+      "items": {
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Requiredtopics",
+      "type": "array"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "targetDurationSeconds": {
+      "exclusiveMinimum": 0,
+      "title": "Targetdurationseconds",
+      "type": "integer"
+    },
+    "tone": {
+      "pattern": "\\S",
+      "title": "Tone",
+      "type": "string"
+    },
+    "topic": {
+      "pattern": "\\S",
+      "title": "Topic",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "episodeId",
+    "profileId",
+    "topic",
+    "language",
+    "targetDurationSeconds",
+    "audience",
+    "objective",
+    "format",
+    "tone"
+  ],
+  "title": "EpisodeBrief",
+  "type": "object"
+}

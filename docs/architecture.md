@@ -1,12 +1,12 @@
 # Content Engine architecture
 
-## Implemented: Phase 5.1.A
+## Implemented through Phase 5.1.B
 
 The current application contains package metadata, Typer CLI commands (`version`
 and `doctor`), and Pydantic diagnostic results. Diagnostic logic has no Typer
 dependency. It reads the local Python environment and invokes FFmpeg/FFprobe with
 bounded timeouts, without network requests or artifact writes. Tests isolate these
-external boundaries. No production stages, domain contracts, persistence layer or
+external boundaries. No production stages, persistence layer or
 provider integrations have been implemented.
 
 ## Responsibility boundary
@@ -27,36 +27,97 @@ Content Engine will emit an explicitly versioned episode package with validated
 assets and metadata that Video Engine can consume. The producer and consumer
 must agree on supported versions and validation responsibilities. Application
 release versions and episode contract versions are distinct concerns.
-No filenames, schemas, field requirements, migration policy or compatibility with
-Video Engine v0.3.0 are finalized here. Phase 5.1.B will establish these through
-review of the integration requirements.
+The future adapter must target Video Engine v0.3.0. Its
+`src/schemas/episodeConfig.ts` and demo and cronos examples use
+`public/episodes/<id>/episode.json`, even video dimensions, fps and ordered
+scenes with unique IDs, PNG/JPEG images, positive durationSeconds and camera
+motion. Audio paths use WAV or MP3. Media paths stay inside the episode.
+The incremental renderer preflights assets and timeline and checks narration
+length during mixing. Its subtitle contracts under `scripts/subtitles/contracts`
+use numeric version 1. Enabled subtitles require a document with millisecond
+cue and word timing and a separate style with font, placement and layout.
+Optional layout hints specify preferred or required breaks. Check source
+duration and any declared narration hash against the delivered audio.
+Keep internal metadata outside strict renderer objects. Integration tests and
+a versioned handoff policy are still required before claiming compatibility.
+
+## Local contracts
+
+Editors supply EpisodeBrief and ContentProfile to future script preparation.
+The profile selects an external narration profile by ID. Target duration is a
+positive whole number of seconds without an MVP ceiling. Target words per
+minute are a positive planning estimate. ScriptDocument carries the approved
+or draft display text. Array order is authoritative and segment IDs must be
+unique. `narrative_text()` joins unchanged text with two LF characters.
+Review status and cross-document consistency belong to future workflows.
+
+All five root documents require string schemaVersion `1.0`. Reject other
+versions and unknown fields, including nested segment extras. Changes that
+break existing readers require a new version and explicit migration review.
+Use `model_validate_json` and `model_dump_json(by_alias=True)`. Python uses
+snake_case. Canonical JSON and exported schemas use camelCase. Pydantic
+also accepts Python field names as input, rejecting duplicate aliases.
+Use canonical names for interchange. Runtime validation adds checks beyond
+JSON Schema, including segment identity, UTC offset and reserved filenames.
+Validation raises Pydantic ValidationError. The CLI reports the first issue.
+
+Stable IDs match `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`. Language tags use two or
+three lowercase ASCII letters with an optional hyphen and two uppercase
+region letters. This checks syntax only. Required text must contain a
+non-whitespace character. SHA-256 uses 64 lowercase hex digits.
+
+ArtifactReference describes existing bytes and their media type. Paths are
+relative slash-separated components of ASCII letters, digits, underscores
+and hyphens with optional single interior dots. No device names, drive
+prefixes or traversal. Future storage must check existence, root containment
+through symlinks, size and digest before reuse.
+
+GenerationProvenance records a provider (use `manual` for human work),
+prepared input digest, optional dependency hashes, public JSON settings and
+an explicit UTC timestamp (Z or +00:00). Model details and seed may be absent.
+Null seconds or USD cost mean unknown, while zero records a measurement.
+Adapters must allowlist public settings, exclude credentials and headers and
+avoid secrets in free text. Recursive key checks catch common sensitive names
+but cannot identify arbitrary sensitive values. Treat nested configuration as
+read-only and revalidate changes before saving.
 
 ## Proposed stage dependency graph
 
-This graph describes possible dependencies, not an implemented execution plan:
-
 ```mermaid
 flowchart TD
-    B[Creative brief] --> P[Editorial and visual profiles]
-    B --> S[Structured script]
-    P --> S
-    P --> C[Character consistency]
-    S --> SB[Storyboard planning]
-    C --> SB
-    SB --> I[Manual or generated images]
-    S --> N[Manual or generated narration]
-    N --> A[Transcription and word alignment]
-    S --> T[Timeline planning]
+    B[EpisodeBrief] --> S[ScriptDocument]
+    P[ContentProfile] --> S
+    S --> C[CharacterBible]
+    C --> SB[StoryboardDocument]
+    S --> SB
+    SB --> I[ImageManifest]
+    S --> N[NarrationPlan]
+    N --> M[NarrationManifest]
+    M --> A[TranscriptionDocument]
+    A --> T[TimelineDocument]
+    M --> T
     I --> T
-    A --> T
-    A --> U[Semantic subtitles]
-    T --> U
-    I --> E[Episode validation and packaging]
-    N --> E
+    T --> U[SubtitleDocument]
+    A --> U
+    U --> E[EpisodePackage]
+    M --> E
+    I --> E
     T --> E
-    U --> E
-    E --> V[Video Engine rendering]
+    E --> V[Video Engine]
 ```
+
+CharacterBible maintains character continuity. StoryboardDocument describes
+visual scenes. ImageManifest associates selected images with those scenes.
+Image work and narration can proceed independently after script approval.
+NarrationPlan prepares spoken text and synthesis units while preserving
+display text. NarrationManifest records audio references and measured duration,
+the primary synchronization input for TimelineDocument. TranscriptionDocument
+aligns recognized words. TimelineDocument schedules rendered scenes and
+SubtitleDocument groups words into timed cues. Editorial segments, visual
+scenes, synthesis units, words, cues and rendered scenes can each span or
+subdivide the others. EpisodePackage adapts validated assets and metadata
+for rendering. GenerationReport will summarize stage outcomes, review,
+usage, warnings and failures across the graph.
 
 Human review must remain possible at stage boundaries and before package handoff.
 Manual mode supplies authored assets; assisted mode combines human decisions and

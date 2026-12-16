@@ -1,10 +1,13 @@
-"""Thin Typer presentation layer for the bootstrap commands."""
+"""Thin Typer presentation layer for the diagnostics and contracts."""
 
+from pathlib import Path
 from typing import Annotated
 
 import typer
+from pydantic import ValidationError
 
 from content_engine import __version__
+from content_engine.contracts import CONTRACTS, export_schema
 from content_engine.diagnostics import collect_diagnostics
 
 app = typer.Typer(
@@ -42,3 +45,36 @@ def doctor(
             typer.echo(f"{executable.name}: {executable.version or executable.error}")
         typer.echo(f"Overall: {'OK' if report.ok else 'FAIL'}")
     raise typer.Exit(code=0 if report.ok else 1)
+
+
+schema_app = typer.Typer(help="Inspect contract schemas.")
+app.add_typer(schema_app, name="schema")
+
+
+def _check_name(name: str) -> None:
+    if name not in CONTRACTS:
+        raise typer.BadParameter("Choose one of " + ", ".join(CONTRACTS))
+
+
+@schema_app.command("export")
+def schema_export(name: str) -> None:
+    """Print JSON Schema for artifact, brief, profile, provenance or script."""
+    _check_name(name)
+    typer.echo(export_schema(name), nl=False)
+
+
+@app.command()
+def validate(name: str, document: Path) -> None:
+    """Check an artifact, brief, profile, provenance or script JSON file."""
+    _check_name(name)
+    try:
+        CONTRACTS[name].model_validate_json(document.read_bytes())
+    except OSError as error:
+        typer.echo("Cannot read document: " + str(error.strerror), err=True)
+        raise typer.Exit(1) from error
+    except ValidationError as error:
+        issue = error.errors(include_input=False)[0]
+        location = ".".join(map(str, issue["loc"])) or "document"
+        typer.echo(f"{location}: {issue['msg']}", err=True)
+        raise typer.Exit(1) from error
+    typer.echo(f"Valid {name}")

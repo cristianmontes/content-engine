@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1.0",
+  "artifactId": "prometheus-script",
+  "kind": "script",
+  "relativePath": "examples/script.json",
+  "sha256": "3c38c1121d74c592889680d2e611497809ce9e8d9a54de2d9f147216182b10d4",
+  "sizeBytes": 506,
+  "mediaType": "application/json"
+}

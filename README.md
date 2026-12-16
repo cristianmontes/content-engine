@@ -6,9 +6,8 @@ separate ownership and repositories.
 
 ## Current status
 
-Phase 5.1.A bootstrap, version 0.1.0: installable Python package, CLI version and
-local doctor commands, typed diagnostic models, isolated tests and architecture
-documentation. No content generation or episode packaging exists yet.
+Phase 5.1.B adds five validated domain contracts and JSON Schema export to
+the 0.1.0 CLI. Content generation and episode packaging remain future work.
 
 Supported Python: **>=3.12,<3.13** (initial environment: Python 3.12.3 on Ubuntu
 under WSL2). FFmpeg and FFprobe must be on PATH for doctor to pass. Their versions
@@ -76,37 +75,40 @@ Runtime dependencies are Pydantic v2 and Typer. pytest, Ruff and mypy belong onl
 to the dev extra. setuptools builds the src-layout package. Follow [AGENTS.md](AGENTS.md)
 for typing, security, filesystem and scope requirements.
 
-## Repository structure
+## Contract workflow
 
-```text
-src/content_engine/
-    __init__.py       Installed package version
-    __main__.py       Python module entry point
-    cli.py            CLI presentation
-    diagnostics.py    Typed local diagnostics
-tests/
-    test_cli.py
-    test_diagnostics.py
-docs/
-    architecture.md
-    adr/0001-architecture.md
-AGENTS.md
-README.md
-pyproject.toml
-.gitignore
-.env.example
+Run from the repository root in the activated environment.
+
+```bash
+content-engine validate brief examples/brief.json
+content-engine schema export script
+for name in artifact brief profile provenance script
+do
+    content-engine validate "$name" "examples/$name.json" || exit 1
+    content-engine schema export "$name" | diff - "schemas/$name.schema.json" || exit 1
+done
 ```
 
-## Related projects and next phase
+Validation reads one local JSON file without resolving references or invoking
+providers. Success returns 0, a document or read error returns 1 and invalid
+command usage returns 2. Export prints a schema to stdout. Redirect to a fresh
+file to review changes. The checked-in [schemas](schemas/) come from Pydantic
+2.14.4. Review generated diffs after changing Pydantic versions.
 
-Video Engine is the independent renderer (related stable release: v0.3.0).
-video-tools contains experimental transcription and semantic subtitle tools.
-Neither is imported, required, modified or copied by this bootstrap.
+| Name | Model | Illustrative input |
+| --- | --- | --- |
+| brief | EpisodeBrief | [Prometheus request](examples/brief.json) |
+| profile | ContentProfile | [Editorial preferences](examples/profile.json) |
+| script | ScriptDocument | [Two-segment excerpt](examples/script.json) |
+| artifact | ArtifactReference | [Script bytes](examples/artifact.json) |
+| provenance | GenerationProvenance | [Manual preparation](examples/provenance.json) |
 
-See [architecture](docs/architecture.md) and [ADR-0001](docs/adr/0001-architecture.md).
-Generation, transcription, narration, subtitles, orchestration, persistence engines
-and provider integrations are not implemented. There is no finalized episode
-schema, integration compatibility guarantee, cost tracking or provenance store.
+All examples are illustrative and unapproved. The Spanish excerpt combines
+the first sentence of voice laboratory Script C with Script A. It does not
+attempt to fill 60 seconds. The manual timestamp is illustrative. Tests check
+the brief checksum, joined narrative checksum and script file size and hash.
 
-After review and approval of Phase 5.1.A, the next step is Phase 5.1.B: define
-domain schemas and the explicit episode package compatibility boundary.
+See [architecture](docs/architecture.md) for validation conventions and
+[ADR-0002](docs/adr/0002-core-contracts.md) for the integration decisions.
+No sibling checkout, voice runtime or renderer is required for these commands.
+Phase 5.1.C awaits human review.

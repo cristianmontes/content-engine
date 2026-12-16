@@ -1,0 +1,30 @@
+"""Named document types and reproducible JSON Schema output."""
+
+import json
+
+from .domain import (
+    ArtifactReference,
+    ContentProfile,
+    EpisodeBrief,
+    GenerationProvenance,
+    ScriptDocument,
+)
+from .domain.common import Contract
+
+CONTRACTS: dict[str, type[Contract]] = {
+    "artifact": ArtifactReference,
+    "brief": EpisodeBrief,
+    "profile": ContentProfile,
+    "provenance": GenerationProvenance,
+    "script": ScriptDocument,
+}
+
+
+def export_schema(name: str) -> str:
+    """Return a stable schema for a known contract name."""
+    return (
+        json.dumps(
+            CONTRACTS[name].model_json_schema(by_alias=True), indent=2, sort_keys=True
+        )
+        + "\n"
+    )
