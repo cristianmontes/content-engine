@@ -10,6 +10,8 @@ from content_engine import __version__
 from content_engine.contracts import CONTRACTS, export_schema
 from content_engine.diagnostics import collect_diagnostics
 
+from .storage_cli import artifact_app, workspace_app
+
 app = typer.Typer(
     help="Content Engine: prepare creative content for episode packages.",
     no_args_is_help=True,
@@ -49,6 +51,8 @@ def doctor(
 
 schema_app = typer.Typer(help="Inspect contract schemas.")
 app.add_typer(schema_app, name="schema")
+app.add_typer(workspace_app, name="workspace")
+app.add_typer(artifact_app, name="artifact")
 
 
 def _check_name(name: str) -> None:
@@ -58,14 +62,14 @@ def _check_name(name: str) -> None:
 
 @schema_app.command("export")
 def schema_export(name: str) -> None:
-    """Print JSON Schema for artifact, brief, profile, provenance or script."""
+    """Print JSON Schema for a named contract."""
     _check_name(name)
     typer.echo(export_schema(name), nl=False)
 
 
 @app.command()
 def validate(name: str, document: Path) -> None:
-    """Check an artifact, brief, profile, provenance or script JSON file."""
+    """Check a JSON file against a named contract."""
     _check_name(name)
     try:
         CONTRACTS[name].model_validate_json(document.read_bytes())

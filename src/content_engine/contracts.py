@@ -10,9 +10,12 @@ from .domain import (
     ScriptDocument,
 )
 from .domain.common import Contract
+from .storage.manifest import ArtifactManifest, WorkspaceMetadata
 
 CONTRACTS: dict[str, type[Contract]] = {
     "artifact": ArtifactReference,
+    "workspace": WorkspaceMetadata,
+    "manifest": ArtifactManifest,
     "brief": EpisodeBrief,
     "profile": ContentProfile,
     "provenance": GenerationProvenance,

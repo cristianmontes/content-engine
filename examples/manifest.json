@@ -1,0 +1,20 @@
+{
+  "entries": [
+    {
+      "inputIds": [],
+      "provenance": null,
+      "reference": {
+        "artifactId": "script-v1",
+        "kind": "script",
+        "mediaType": "application/json",
+        "relativePath": "artifacts/scripts/script-v1.json",
+        "schemaVersion": "1.0",
+        "sha256": "3c38c1121d74c592889680d2e611497809ce9e8d9a54de2d9f147216182b10d4",
+        "sizeBytes": 506
+      },
+      "registeredAt": "2026-12-15T00:00:00Z"
+    }
+  ],
+  "schemaVersion": "1.0",
+  "workspaceId": "prometheus"
+}

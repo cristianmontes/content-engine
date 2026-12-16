@@ -1,12 +1,12 @@
 # Content Engine architecture
 
-## Implemented through Phase 5.1.B
+## Implemented through Phase 5.1.C
 
 The current application contains package metadata, Typer CLI commands (`version`
 and `doctor`), and Pydantic diagnostic results. Diagnostic logic has no Typer
 dependency. It reads the local Python environment and invokes FFmpeg/FFprobe with
 bounded timeouts, without network requests or artifact writes. Tests isolate these
-external boundaries. No production stages, persistence layer or
+external boundaries. Local storage is described below. No production stages or
 provider integrations have been implemented.
 
 ## Responsibility boundary
@@ -51,7 +51,7 @@ or draft display text. Array order is authoritative and segment IDs must be
 unique. `narrative_text()` joins unchanged text with two LF characters.
 Review status and cross-document consistency belong to future workflows.
 
-All five root documents require string schemaVersion `1.0`. Reject other
+All seven root documents require string schemaVersion `1.0`. Reject other
 versions and unknown fields, including nested segment extras. Changes that
 break existing readers require a new version and explicit migration review.
 Use `model_validate_json` and `model_dump_json(by_alias=True)`. Python uses
@@ -69,8 +69,7 @@ non-whitespace character. SHA-256 uses 64 lowercase hex digits.
 ArtifactReference describes existing bytes and their media type. Paths are
 relative slash-separated components of ASCII letters, digits, underscores
 and hyphens with optional single interior dots. No device names, drive
-prefixes or traversal. Future storage must check existence, root containment
-through symlinks, size and digest before reuse.
+prefixes or traversal. Workspace verification checks existence, containment, size and digest.
 
 GenerationProvenance records a provider (use `manual` for human work),
 prepared input digest, optional dependency hashes, public JSON settings and
@@ -124,6 +123,43 @@ Manual mode supplies authored assets; assisted mode combines human decisions and
 generation; automatic mode executes approved policies. All modes must share the
 same domain contracts and validation rather than separate incompatible pipelines.
 
+## Local storage boundary
+
+Storage owns initialization, registration and read-only checks. The CLI
+parses options and handles exit status. Domain models perform no I/O.
+WorkspaceMetadata binds an independent workspace ID (defaulting to episode
+ID) to one episode and profile. Multiple workspaces can explore the same
+episode under distinct names. Metadata records explicit UTC creation time,
+fixed snapshot paths and hashes. Inspection checks these bindings and
+summarizes the manifest without reading artifact bytes.
+
+ArtifactManifest binds an ordered list of registrations to that workspace.
+Each entry has a reference, UTC registration time, optional generation
+provenance and distinct input IDs pointing only to earlier registrations.
+IDs and case-sensitive relative paths are unique. File paths cannot double
+as directories. The Python register function accepts provenance and input_ids.
+CLI registration preserves source bytes and uses empty dependency metadata.
+
+For a Pydantic contract, storage.paths.canonical_json uses JSON-mode aliases,
+all defaults and explicit nulls, sorted keys recursively, two spaces of
+indentation, UTF-8 without a BOM, unescaped Unicode and one trailing LF.
+SHA-256 includes that final LF. Serialization revalidates the result and
+adds no timestamps. This is a local format for the current serializer.
+Registration timestamps and creation times are explicit operation inputs
+to serialization. The illustrative workspace and manifest use fixed UTC
+timestamps and hashes of canonical snapshots and the raw example script.
+
+Verification checks metadata and manifest before checking individual files.
+A malformed manifest, including unsafe lexical references, stops the scan.
+Physical link and special-file violations produce invalid_path. Size mismatch
+takes precedence over checksum mismatch. Unexpected regular files under
+artifacts are unregistered. Reports are outside this scan. Hashes detect
+changes against the recorded manifest. They cannot authenticate a rewritten
+manifest or establish media semantics.
+
+See [ADR-0003](adr/0003-workspace-storage.md) for failure boundaries and
+the [CLI guide](../README.md#workspace-workflow) for operation.
+
 ## Proposed artifact lifecycle
 
 Filesystem-based persistence is sufficient for the MVP. Intermediate artifacts
@@ -137,7 +173,7 @@ Future provenance should connect artifacts to input identities, stage and tool
 versions, relevant generation settings, validation results and human decisions.
 Generation costs must eventually be observable, with estimates distinguished from
 reported actual usage. Secrets must never enter artifacts, provenance or reports.
-Storage structure, invalidation, retention and accounting schemas remain open.
+Invalidation, retention and accounting schemas remain open.
 
 ## Proposed provider strategy
 
@@ -150,9 +186,9 @@ registries or speculative interfaces during bootstrap.
 ## MVP direction and non-goals
 
 Prefer local CLI execution, filesystem artifacts and explicit human controls.
-Avoid premature abstractions and infrastructure. The bootstrap excludes script or
+Avoid premature abstractions and infrastructure. This phase excludes script or
 storyboard generation, image or narration generation, voice cloning, transcription,
-subtitles, episode packaging, artifact storage engines, caching and orchestration.
+subtitles, episode packaging, production caching and orchestration.
 It also excludes HTTP APIs, databases, queues, Docker and web interfaces.
 These exclusions are scope boundaries, not promises about future implementation.
 

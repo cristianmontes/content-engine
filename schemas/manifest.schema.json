@@ -1,0 +1,240 @@
+{
+  "$defs": {
+    "ArtifactReference": {
+      "additionalProperties": false,
+      "description": "Identify existing bytes relative to a future workspace root.",
+      "properties": {
+        "artifactId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Artifactid",
+          "type": "string"
+        },
+        "kind": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Kind",
+          "type": "string"
+        },
+        "mediaType": {
+          "pattern": "\\S",
+          "title": "Mediatype",
+          "type": "string"
+        },
+        "relativePath": {
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*$",
+          "title": "Relativepath",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "sizeBytes": {
+          "minimum": 0,
+          "title": "Sizebytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "artifactId",
+        "kind",
+        "relativePath",
+        "sha256",
+        "sizeBytes",
+        "mediaType"
+      ],
+      "title": "ArtifactReference",
+      "type": "object"
+    },
+    "GenerationProvenance": {
+      "additionalProperties": false,
+      "description": "Record public generation inputs and measured usage when available.",
+      "properties": {
+        "configuration": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Configuration",
+          "type": "object"
+        },
+        "costUsd": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Costusd"
+        },
+        "executionSeconds": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Executionseconds"
+        },
+        "generatedAt": {
+          "format": "date-time",
+          "title": "Generatedat",
+          "type": "string"
+        },
+        "inputChecksums": {
+          "default": [],
+          "items": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "title": "Inputchecksums",
+          "type": "array"
+        },
+        "modelId": {
+          "anyOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Modelid"
+        },
+        "modelRevision": {
+          "anyOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Modelrevision"
+        },
+        "preparedInputSha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Preparedinputsha256",
+          "type": "string"
+        },
+        "providerId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Providerid",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seed"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "providerId",
+        "configuration",
+        "preparedInputSha256",
+        "generatedAt"
+      ],
+      "title": "GenerationProvenance",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "Registration": {
+      "additionalProperties": false,
+      "description": "Describe one immutable publication and earlier inputs.",
+      "properties": {
+        "inputIds": {
+          "default": [],
+          "items": {
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "Inputids",
+          "type": "array"
+        },
+        "provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GenerationProvenance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "reference": {
+          "$ref": "#/$defs/ArtifactReference"
+        },
+        "registeredAt": {
+          "format": "date-time",
+          "title": "Registeredat",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reference",
+        "registeredAt"
+      ],
+      "title": "Registration",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Ordered history of explicit registrations in one workspace.",
+  "properties": {
+    "entries": {
+      "items": {
+        "$ref": "#/$defs/Registration"
+      },
+      "title": "Entries",
+      "type": "array"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "workspaceId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Workspaceid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "workspaceId",
+    "entries"
+  ],
+  "title": "ArtifactManifest",
+  "type": "object"
+}

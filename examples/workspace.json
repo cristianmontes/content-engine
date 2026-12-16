@@ -1,0 +1,11 @@
+{
+  "briefPath": "brief.json",
+  "briefSha256": "18b9ef0ddf79cf60da8b9fc5e6ae7549b8db87b1bf08249d0d030e2fb05748ae",
+  "createdAt": "2026-12-15T00:00:00Z",
+  "episodeId": "prometheus",
+  "profileId": "mythology-cinematic",
+  "profilePath": "profile.json",
+  "profileSha256": "076c94f7581e7615e780a5b38a87b179f718b916684e57af224bbbef3d2d1ca3",
+  "schemaVersion": "1.0",
+  "workspaceId": "prometheus"
+}

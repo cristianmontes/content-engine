@@ -6,8 +6,8 @@ separate ownership and repositories.
 
 ## Current status
 
-Phase 5.1.B adds five validated domain contracts and JSON Schema export to
-the 0.1.0 CLI. Content generation and episode packaging remain future work.
+Phase 5.1.C adds local workspace storage, registration and verification
+to the 0.1.0 CLI. Content generation and episode packaging remain future work.
 
 Supported Python: **>=3.12,<3.13** (initial environment: Python 3.12.3 on Ubuntu
 under WSL2). FFmpeg and FFprobe must be on PATH for doctor to pass. Their versions
@@ -82,7 +82,7 @@ Run from the repository root in the activated environment.
 ```bash
 content-engine validate brief examples/brief.json
 content-engine schema export script
-for name in artifact brief profile provenance script
+for name in artifact brief profile provenance script workspace manifest
 do
     content-engine validate "$name" "examples/$name.json" || exit 1
     content-engine schema export "$name" | diff - "schemas/$name.schema.json" || exit 1
@@ -102,6 +102,8 @@ file to review changes. The checked-in [schemas](schemas/) come from Pydantic
 | script | ScriptDocument | [Two-segment excerpt](examples/script.json) |
 | artifact | ArtifactReference | [Script bytes](examples/artifact.json) |
 | provenance | GenerationProvenance | [Manual preparation](examples/provenance.json) |
+| workspace | WorkspaceMetadata | [Editorial snapshots](examples/workspace.json) |
+| manifest | ArtifactManifest | [Registered script](examples/manifest.json) |
 
 All examples are illustrative and unapproved. The Spanish excerpt combines
 the first sentence of voice laboratory Script C with Script A. It does not
@@ -111,4 +113,48 @@ the brief checksum, joined narrative checksum and script file size and hash.
 See [architecture](docs/architecture.md) for validation conventions and
 [ADR-0002](docs/adr/0002-core-contracts.md) for the integration decisions.
 No sibling checkout, voice runtime or renderer is required for these commands.
-Phase 5.1.C awaits human review.
+
+## Workspace workflow
+
+Use a fresh workspace name under a trusted, local, case-sensitive root.
+The default name comes from the brief. Pass `--workspace another-draft`
+to init to create a separate workspace for the same episode.
+
+```bash
+content-engine workspace init --root ./workspaces \
+  --brief examples/brief.json --profile examples/profile.json
+content-engine workspace inspect --root ./workspaces prometheus --json
+content-engine artifact register --root ./workspaces --workspace prometheus \
+  --id script-v1 --kind script --source examples/script.json \
+  --destination artifacts/scripts/script-v1.json --media-type application/json
+content-engine workspace verify --root ./workspaces prometheus --json
+content-engine validate script workspaces/prometheus/artifacts/scripts/script-v1.json
+```
+
+After registration the layout is
+
+```text
+workspaces/prometheus/
+    workspace.json
+    brief.json
+    profile.json
+    manifest.json
+    artifacts/scripts/script-v1.json
+    reports/
+```
+
+Git ignores `workspaces/`. Keep custom roots outside Git or ignore them
+explicitly. Root and source paths must avoid symlinks and parent components.
+Choose a filesystem supporting hard links and atomic renames. Use one writer
+at a time and keep inputs stable. Run verification after writes finish.
+
+Registration copies a regular file byte for byte. The declared kind and
+media type are descriptive. Validate JSON separately. For typed canonical
+JSON, pass a validated domain document as the Python `register` source.
+New versions require a fresh artifact ID and path under `artifacts/`.
+Inspection reports recorded totals. Verification reads actual bytes and
+returns 1 on any issue, including unexpected files. Neither command repairs
+files. Inspect and preserve unregistered files before deciding whether to
+register a copy under a fresh path. See [recovery details](docs/adr/0003-workspace-storage.md).
+
+Phase 5.2 awaits human review.

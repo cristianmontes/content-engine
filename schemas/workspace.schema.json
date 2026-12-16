@@ -1,0 +1,64 @@
+{
+  "additionalProperties": false,
+  "description": "Bind a workspace to its original editorial snapshots.",
+  "properties": {
+    "briefPath": {
+      "const": "brief.json",
+      "title": "Briefpath",
+      "type": "string"
+    },
+    "briefSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Briefsha256",
+      "type": "string"
+    },
+    "createdAt": {
+      "format": "date-time",
+      "title": "Createdat",
+      "type": "string"
+    },
+    "episodeId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Episodeid",
+      "type": "string"
+    },
+    "profileId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Profileid",
+      "type": "string"
+    },
+    "profilePath": {
+      "const": "profile.json",
+      "title": "Profilepath",
+      "type": "string"
+    },
+    "profileSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Profilesha256",
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "workspaceId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Workspaceid",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "workspaceId",
+    "episodeId",
+    "profileId",
+    "createdAt",
+    "briefPath",
+    "briefSha256",
+    "profilePath",
+    "profileSha256"
+  ],
+  "title": "WorkspaceMetadata",
+  "type": "object"
+}

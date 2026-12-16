@@ -1,10 +1,26 @@
 """Logical references with lexical path validation only."""
 
 from pathlib import PureWindowsPath
+from typing import Annotated
 
-from pydantic import Field, NonNegativeInt, field_validator
+from pydantic import AfterValidator, Field, NonNegativeInt
 
 from .common import Contract, Identifier, Sha256, Text
+
+
+def _reject_devices(value: str) -> str:
+    if any(PureWindowsPath(part).is_reserved() for part in value.split("/")):
+        raise ValueError("reserved device name")
+    return value
+
+
+PortablePath = Annotated[
+    str,
+    Field(
+        pattern=r"^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*(/[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*)*$"
+    ),
+    AfterValidator(_reject_devices),
+]
 
 
 class ArtifactReference(Contract):
@@ -12,17 +28,7 @@ class ArtifactReference(Contract):
 
     artifact_id: Identifier
     kind: Identifier
-    relative_path: str = Field(
-        pattern=r"^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*(/[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*)*$"
-    )
+    relative_path: PortablePath
     sha256: Sha256
     size_bytes: NonNegativeInt
     media_type: Text
-
-    @field_validator("relative_path")
-    @classmethod
-    def reject_devices(cls, value: str) -> str:
-        """Exclude Windows device names in any component."""
-        if any(PureWindowsPath(part).is_reserved() for part in value.split("/")):
-            raise ValueError("reserved device name")
-        return value
