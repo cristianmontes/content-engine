@@ -1,0 +1,439 @@
+{
+  "schemaVersion": "1.0",
+  "normalizationVersion": "1.0",
+  "mappingPolicyVersion": "1.0",
+  "status": "READY",
+  "persisted": false,
+  "validation": {
+    "status": "VALID",
+    "mode": "validate",
+    "depth": "full",
+    "summary": {
+      "documents": 7,
+      "images": 2,
+      "decoded": 2,
+      "errors": 0,
+      "reviews": 0,
+      "warnings": 4,
+      "info": 0
+    },
+    "checks": {
+      "archive": "PASS",
+      "documents": "PASS",
+      "manifest": "PASS",
+      "semantics": "PASS",
+      "headers": "PASS",
+      "decoding": "PASS",
+      "externalReferences": "NOT_APPLICABLE"
+    },
+    "packageType": "creative-package",
+    "versions": {
+      "character-bible.json": "1.0",
+      "manifest.json": "1.0",
+      "metadata.json": "1.0",
+      "quality-report.json": "1.0",
+      "research.json": "1.0",
+      "script.json": "1.0",
+      "storyboard.json": "1.0"
+    }
+  },
+  "archiveSha256": "154d60bf2480046289f0ceea15739fc8adedf844896a561c5af9598864f3141f",
+  "archiveBytes": 6527,
+  "contentFingerprint": "f5b698114af9ac30d1d3fbd6ae805aa5092a660be084e165c24bd36e9392e762",
+  "normalizedFingerprint": "8ed77822e43e964788a3a63866d4e52e69e2839fa93f35a09dca982077360262",
+  "episodeId": "sample",
+  "profileId": "mythology-cinematic-v1",
+  "profileFingerprint": "acd2c0bbc6256d8bb43ecdae59845146cef0adefde09e240ec6ae34856620a7e",
+  "targetDurationSeconds": 10,
+  "suggestedSeconds": "10.0",
+  "missingBriefFields": [],
+  "proposedDocuments": [
+    "ContentProfile",
+    "ScriptDocument",
+    "EpisodeBrief"
+  ],
+  "narrative": {
+    "scriptId": "sample-script",
+    "language": "es-419",
+    "words": 2,
+    "originalSha256": "dc6617b0ca67e8e21bb55030cc29258af0aa7eb94b4ba99cf61afa106578e8a8",
+    "internalSha256": "39679a75c1d64a3618de1b72ead7f65902da3840f553a522dd56eed057ef1e7d",
+    "difference": "SEPARATORS_ONLY",
+    "neutralSegments": [
+      "part1",
+      "part2"
+    ],
+    "explicitSegments": []
+  },
+  "mappings": [
+    {
+      "scope": "episode",
+      "external": "sample",
+      "internal": "sample",
+      "rule": "reuse"
+    },
+    {
+      "scope": "artifact",
+      "external": "character-bible",
+      "internal": "character-bible",
+      "rule": "reuse"
+    },
+    {
+      "scope": "artifact",
+      "external": "scene-01",
+      "internal": "scene-01",
+      "rule": "reuse"
+    },
+    {
+      "scope": "artifact",
+      "external": "scene-02",
+      "internal": "scene-02",
+      "rule": "reuse"
+    },
+    {
+      "scope": "artifact",
+      "external": null,
+      "internal": "source-manifest",
+      "rule": "source-manifest"
+    },
+    {
+      "scope": "artifact",
+      "external": "metadata",
+      "internal": "metadata",
+      "rule": "reuse"
+    },
+    {
+      "scope": "artifact",
+      "external": "quality-report",
+      "internal": "quality-report",
+      "rule": "reuse"
+    },
+    {
+      "scope": "artifact",
+      "external": "research",
+      "internal": "research",
+      "rule": "reuse"
+    },
+    {
+      "scope": "artifact",
+      "external": "script",
+      "internal": "script",
+      "rule": "reuse"
+    },
+    {
+      "scope": "artifact",
+      "external": "storyboard",
+      "internal": "storyboard",
+      "rule": "reuse"
+    },
+    {
+      "scope": "catalog",
+      "external": "ref",
+      "internal": "ref",
+      "rule": "reuse"
+    },
+    {
+      "scope": "segment",
+      "external": "part1",
+      "internal": "part1",
+      "rule": "reuse"
+    },
+    {
+      "scope": "segment",
+      "external": "part2",
+      "internal": "part2",
+      "rule": "reuse"
+    },
+    {
+      "scope": "script",
+      "external": null,
+      "internal": "sample-script",
+      "rule": "episode-script"
+    },
+    {
+      "scope": "character",
+      "external": "C",
+      "internal": "c",
+      "rule": "slug"
+    },
+    {
+      "scope": "scene",
+      "external": "s1",
+      "internal": "s1",
+      "rule": "reuse"
+    },
+    {
+      "scope": "scene",
+      "external": "s2",
+      "internal": "s2",
+      "rule": "reuse"
+    }
+  ],
+  "artifacts": [
+    {
+      "memberPath": "character-bible.json",
+      "reference": {
+        "schemaVersion": "1.0",
+        "artifactId": "character-bible",
+        "kind": "source-document",
+        "relativePath": "artifacts/source/character-bible.json",
+        "sha256": "eb74730f681b009218687c696f00f2a2098d806105b8fc60effffdb4e8fcd97b",
+        "sizeBytes": 499,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "memberPath": "images/scene-01.png",
+      "reference": {
+        "schemaVersion": "1.0",
+        "artifactId": "scene-01",
+        "kind": "approved-image",
+        "relativePath": "artifacts/source/images/scene-01.png",
+        "sha256": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+        "sizeBytes": 69,
+        "mediaType": "image/png"
+      }
+    },
+    {
+      "memberPath": "images/scene-02.png",
+      "reference": {
+        "schemaVersion": "1.0",
+        "artifactId": "scene-02",
+        "kind": "approved-image",
+        "relativePath": "artifacts/source/images/scene-02.png",
+        "sha256": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+        "sizeBytes": 69,
+        "mediaType": "image/png"
+      }
+    },
+    {
+      "memberPath": "manifest.json",
+      "reference": {
+        "schemaVersion": "1.0",
+        "artifactId": "source-manifest",
+        "kind": "source-manifest",
+        "relativePath": "artifacts/source/manifest.json",
+        "sha256": "b289d7b1809d7b68d98e03d6b6970d14033daa6bac3ddb7d442069305478b286",
+        "sizeBytes": 2017,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "memberPath": "metadata.json",
+      "reference": {
+        "schemaVersion": "1.0",
+        "artifactId": "metadata",
+        "kind": "source-document",
+        "relativePath": "artifacts/source/metadata.json",
+        "sha256": "f36e54d13bc271e30fce288105d0b93034e0f93af753b325ce2dc8c17e9fd2a0",
+        "sizeBytes": 227,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "memberPath": "quality-report.json",
+      "reference": {
+        "schemaVersion": "1.0",
+        "artifactId": "quality-report",
+        "kind": "source-document",
+        "relativePath": "artifacts/source/quality-report.json",
+        "sha256": "5dd0f82c8bd9e0a008e0ba1822c3f4b7c4dac201b05d1f44b78b8a3fa3e717ff",
+        "sizeBytes": 751,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "memberPath": "research.json",
+      "reference": {
+        "schemaVersion": "1.0",
+        "artifactId": "research",
+        "kind": "source-document",
+        "relativePath": "artifacts/source/research.json",
+        "sha256": "926396e757e1fb8be72c7e5617090367e42cbcabbec390d3dc2946066e8d6c6a",
+        "sizeBytes": 194,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "memberPath": "script.json",
+      "reference": {
+        "schemaVersion": "1.0",
+        "artifactId": "script",
+        "kind": "source-document",
+        "relativePath": "artifacts/source/script.json",
+        "sha256": "14049ab4e58a183aeae9f6edf853d35eea7684c906d7e9e672f770434fde7ffc",
+        "sizeBytes": 267,
+        "mediaType": "application/json"
+      }
+    },
+    {
+      "memberPath": "storyboard.json",
+      "reference": {
+        "schemaVersion": "1.0",
+        "artifactId": "storyboard",
+        "kind": "source-document",
+        "relativePath": "artifacts/source/storyboard.json",
+        "sha256": "d62bc4030b356015e51c7e8acb23ca2f73790cea96e4929b5dbab66f9b90789a",
+        "sizeBytes": 1318,
+        "mediaType": "application/json"
+      }
+    }
+  ],
+  "scenes": [
+    {
+      "externalId": "s1",
+      "sceneId": "s1",
+      "order": 1,
+      "segmentIds": [
+        "part1"
+      ],
+      "imageIds": [
+        "scene-01"
+      ],
+      "characterIds": [
+        "c"
+      ],
+      "visualReferences": [
+        "ref"
+      ],
+      "suggestedSeconds": "5.0"
+    },
+    {
+      "externalId": "s2",
+      "sceneId": "s2",
+      "order": 2,
+      "segmentIds": [
+        "part2"
+      ],
+      "imageIds": [
+        "scene-02"
+      ],
+      "characterIds": [
+        "c"
+      ],
+      "visualReferences": [
+        "ref"
+      ],
+      "suggestedSeconds": "5.0"
+    }
+  ],
+  "characters": [
+    {
+      "externalId": "C",
+      "characterId": "c",
+      "sceneIds": [
+        "s1",
+        "s2"
+      ],
+      "visualReferences": [
+        "images/scene-01.png"
+      ]
+    }
+  ],
+  "references": [
+    {
+      "sourceId": "images/scene-01.png",
+      "catalogId": null,
+      "artifactId": "scene-01",
+      "sha256": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+      "status": "VERIFIED_LOCAL"
+    },
+    {
+      "sourceId": "images/scene-02.png",
+      "catalogId": null,
+      "artifactId": "scene-02",
+      "sha256": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+      "status": "VERIFIED_LOCAL"
+    },
+    {
+      "sourceId": "ref",
+      "catalogId": "ref",
+      "artifactId": "scene-01",
+      "sha256": "c47dd9465c00e9a0c8b85e9ea58d3034a0d23b9cf926113602f3460752a4eb96",
+      "status": "VERIFIED_LOCAL"
+    }
+  ],
+  "preservation": [
+    {
+      "category": "script.textOrderLanguage",
+      "treatment": "MAPPED"
+    },
+    {
+      "category": "sceneCharacterImageLinks",
+      "treatment": "MAPPED"
+    },
+    {
+      "category": "brief.topicTone",
+      "treatment": "DERIVED_BY_POLICY"
+    },
+    {
+      "category": "brief.audienceObjectiveFormat",
+      "treatment": "MAPPED"
+    },
+    {
+      "category": "research.metadata.visualGuide.appearance",
+      "treatment": "PRESERVED_SOURCE_ONLY"
+    },
+    {
+      "category": "imagePrompts.quality.regenerations",
+      "treatment": "PRESERVED_SOURCE_ONLY"
+    },
+    {
+      "category": "manifest.generationMetadata",
+      "treatment": "PRESERVED_SOURCE_ONLY"
+    },
+    {
+      "category": "generationProvenance",
+      "treatment": "UNSUPPORTED"
+    },
+    {
+      "category": "script.neutralRoles",
+      "treatment": "DERIVED_BY_POLICY"
+    }
+  ],
+  "findings": [
+    {
+      "code": "IMAGE_PROFILE_DEVIATION",
+      "severity": "WARNING",
+      "message": "Outside the selected visual profile.",
+      "document": "images/scene-01.png",
+      "field": null,
+      "identifier": null
+    },
+    {
+      "code": "IMAGE_DUPLICATE",
+      "severity": "WARNING",
+      "message": "Identical image bytes also used elsewhere.",
+      "document": "images/scene-02.png",
+      "field": null,
+      "identifier": null
+    },
+    {
+      "code": "IMAGE_PROFILE_DEVIATION",
+      "severity": "WARNING",
+      "message": "Outside the selected visual profile.",
+      "document": "images/scene-02.png",
+      "field": null,
+      "identifier": null
+    },
+    {
+      "code": "EDITORIAL_WARNING",
+      "severity": "WARNING",
+      "message": "Outside the 90 WPM planning range.",
+      "document": "script.json",
+      "field": "wordCount",
+      "identifier": null
+    }
+  ],
+  "summary": {
+    "segments": 2,
+    "scenes": 2,
+    "characters": 1,
+    "verifiedImages": 2,
+    "verifiedSourceArtifacts": 9,
+    "plannedArtifacts": 9,
+    "externalReferences": 0,
+    "reviews": 0,
+    "errors": 0
+  }
+}

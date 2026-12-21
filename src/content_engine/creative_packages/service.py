@@ -2,6 +2,7 @@
 
 import struct
 import zlib
+from dataclasses import dataclass
 from pathlib import Path
 
 from .archive import Reject, members
@@ -67,9 +68,16 @@ def _variants(docs: dict[str, Document]) -> list[str]:
     return sorted(facts)
 
 
-def _run(
-    path: Path, mode: Mode, limits: Limits, profile: VisualProfile
-) -> PackageReport:
+@dataclass(frozen=True)
+class _Snapshot:
+    """One checked read. Keep typed documents private and discard image bytes."""
+
+    report: PackageReport
+    documents: dict[str, Document]
+    identity: tuple[str | None, str | None]
+
+
+def _run(path: Path, mode: Mode, limits: Limits, profile: VisualProfile) -> _Snapshot:
     r = PackageReport(mode=mode, depth="full" if mode == "validate" else "headers")
     docs: dict[str, Document] = {}
     encountered = set()
@@ -100,7 +108,7 @@ def _run(
         r.add(code, "Cannot safely read the archive. Check input, layout and limits.")
         r.checks.archive = "FAIL"
         r.finish()
-        return r
+        return _Snapshot(r, {}, (None, None))
     r.checks.archive = "PASS"
     for missing in sorted(DOCUMENTS.keys() - encountered):
         r.add("DOCUMENT_MISSING", "Required document absent.", missing)
@@ -145,7 +153,11 @@ def _run(
     if r.external_references:
         r.variants.append("references:external")
     r.finish()
-    return r
+    return _Snapshot(
+        r,
+        docs if r.status != "INVALID" else {},
+        (r.archive_sha256, r.content_fingerprint),
+    )
 
 
 _LIMITS = Limits()
@@ -156,11 +168,11 @@ def inspect_package(
     path: Path, *, limits: Limits = _LIMITS, profile: VisualProfile = _PROFILE
 ) -> PackageReport:
     """Inspect metadata, hashes, relationships and PNG headers without decoding."""
-    return _run(path, "inspect", limits, profile)
+    return _run(path, "inspect", limits, profile).report
 
 
 def validate_package(
     path: Path, *, limits: Limits = _LIMITS, profile: VisualProfile = _PROFILE
 ) -> PackageReport:
     """Require static PNG frame decoding in addition to inspection checks."""
-    return _run(path, "validate", limits, profile)
+    return _run(path, "validate", limits, profile).report

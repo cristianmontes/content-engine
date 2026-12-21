@@ -40,7 +40,7 @@
       "type": "string"
     },
     "language": {
-      "pattern": "^[a-z]{2,3}(-[A-Z]{2})?$",
+      "pattern": "^[a-z]{2,3}(-([A-Z]{2}|[0-9]{3}))?$",
       "title": "Language",
       "type": "string"
     },

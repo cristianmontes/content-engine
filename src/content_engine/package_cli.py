@@ -1,13 +1,22 @@
 """Local Creative Package report presentation."""
 
+import json
 from pathlib import Path
+from typing import Annotated
 
 import typer
 
 from .cli_common import JsonOutput
-from .creative_packages import PackageReport, inspect_package, validate_package
+from .creative_packages import (
+    PackageReport,
+    inspect_package,
+    plan_package,
+    validate_package,
+)
 
-package_app = typer.Typer(help="Inspect or validate a local Creative Package ZIP.")
+package_app = typer.Typer(
+    help="Inspect, validate or plan a local Creative Package ZIP."
+)
 
 
 def _show(report: PackageReport, as_json: bool) -> None:
@@ -44,3 +53,59 @@ def inspect_command(zip_path: Path, json_output: JsonOutput = False) -> None:
 def validate_command(zip_path: Path, json_output: JsonOutput = False) -> None:
     """Run complete supported checks including local PNG decoding."""
     _show(validate_package(zip_path), json_output)
+
+
+@package_app.command("plan")
+def plan_command(
+    zip_path: Path,
+    profile: Annotated[Path, typer.Option("--profile")],
+    audience: Annotated[str | None, typer.Option()] = None,
+    objective: Annotated[str | None, typer.Option()] = None,
+    format_name: Annotated[str | None, typer.Option("--format")] = None,
+    json_output: JsonOutput = False,
+) -> None:
+    """Plan a fully checked package in memory, without importing it."""
+    plan = plan_package(
+        zip_path,
+        profile=profile,
+        audience=audience,
+        objective=objective,
+        format_name=format_name,
+    )
+    if json_output:
+        typer.echo(plan.model_dump_json(by_alias=True))
+    else:
+        c = plan.summary
+        title = (
+            json.dumps(plan.normalized.script.title[:200], ensure_ascii=False)
+            if plan.normalized
+            else "-"
+        )
+        typer.echo(f"{plan.episode_id or '-'} {title} | {plan.status}")
+        typer.echo(
+            f"Full validation: {plan.validation.status} | "
+            f"Profile: {plan.profile_id or '-'}"
+        )
+        words = plan.narrative.words if plan.narrative else "-"
+        typer.echo(f"Target: {plan.target_duration_seconds or '-'} s | Words: {words}")
+        typer.echo(
+            f"{c.segments} segments, {c.scenes} scenes, {c.characters} characters"
+        )
+        typer.echo(
+            f"{c.verified_source_artifacts} verified source artifacts, "
+            f"{c.planned_artifacts} planned, "
+            f"{c.external_references} external references"
+        )
+        typer.echo(
+            "Proposed documents: " + (", ".join(plan.proposed_documents) or "none")
+        )
+        typer.echo(
+            "Normalized identity: " + (plan.normalized_fingerprint or "incomplete")
+        )
+        for item in plan.findings:
+            typer.echo(
+                f"{item.severity} {item.code} "
+                f"{item.field or item.identifier or ''} {item.message}"
+            )
+        typer.echo("Persistence: none. No approval or path reservation.")
+    raise typer.Exit({"READY": 0, "BLOCKED": 1, "REVIEW": 3}[plan.status])

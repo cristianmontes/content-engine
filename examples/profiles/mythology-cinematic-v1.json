@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "1.0",
+  "profileId": "mythology-cinematic-v1",
+  "displayName": "Mitología cinematográfica en español latinoamericano",
+  "defaultLanguage": "es-419",
+  "narrativeStyle": "Narración cinematográfica de mitos",
+  "editorialTone": "épico",
+  "targetWordsPerMinute": 90,
+  "visualStyle": "Mitología cinematográfica en composición vertical",
+  "orientation": "portrait",
+  "narrationProfileId": "human-recording",
+  "editorialConstraints": [
+    "Conservar el texto original para grabación humana y alineación posterior."
+  ]
+}

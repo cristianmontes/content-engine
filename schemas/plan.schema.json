@@ -1,0 +1,913 @@
+{
+  "$defs": {
+    "ArtifactReference": {
+      "additionalProperties": false,
+      "description": "Identify existing bytes relative to a future workspace root.",
+      "properties": {
+        "artifactId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Artifactid",
+          "type": "string"
+        },
+        "kind": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Kind",
+          "type": "string"
+        },
+        "mediaType": {
+          "pattern": "\\S",
+          "title": "Mediatype",
+          "type": "string"
+        },
+        "relativePath": {
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*$",
+          "title": "Relativepath",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "sizeBytes": {
+          "minimum": 0,
+          "title": "Sizebytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "artifactId",
+        "kind",
+        "relativePath",
+        "sha256",
+        "sizeBytes",
+        "mediaType"
+      ],
+      "title": "ArtifactReference",
+      "type": "object"
+    },
+    "CharacterLinks": {
+      "additionalProperties": false,
+      "properties": {
+        "characterId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Characterid",
+          "type": "string"
+        },
+        "externalId": {
+          "title": "Externalid",
+          "type": "string"
+        },
+        "sceneIds": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "Sceneids",
+          "type": "array"
+        },
+        "visualReferences": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Visualreferences",
+          "type": "array"
+        }
+      },
+      "required": [
+        "externalId",
+        "characterId",
+        "sceneIds",
+        "visualReferences"
+      ],
+      "title": "CharacterLinks",
+      "type": "object"
+    },
+    "Check": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNAVAILABLE",
+        "NOT_RUN",
+        "NOT_APPLICABLE"
+      ],
+      "type": "string"
+    },
+    "Checks": {
+      "additionalProperties": false,
+      "properties": {
+        "archive": {
+          "$ref": "#/$defs/Check",
+          "default": "NOT_RUN"
+        },
+        "decoding": {
+          "$ref": "#/$defs/Check",
+          "default": "NOT_RUN"
+        },
+        "documents": {
+          "$ref": "#/$defs/Check",
+          "default": "NOT_RUN"
+        },
+        "externalReferences": {
+          "$ref": "#/$defs/Check",
+          "default": "NOT_APPLICABLE"
+        },
+        "headers": {
+          "$ref": "#/$defs/Check",
+          "default": "NOT_RUN"
+        },
+        "manifest": {
+          "$ref": "#/$defs/Check",
+          "default": "NOT_RUN"
+        },
+        "semantics": {
+          "$ref": "#/$defs/Check",
+          "default": "NOT_RUN"
+        }
+      },
+      "title": "Checks",
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "document": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Document"
+        },
+        "field": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field"
+        },
+        "identifier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Identifier"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "message"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "IdMapping": {
+      "additionalProperties": false,
+      "properties": {
+        "external": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "External"
+        },
+        "internal": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Internal",
+          "type": "string"
+        },
+        "rule": {
+          "enum": [
+            "reuse",
+            "slug",
+            "episode-script",
+            "source-manifest"
+          ],
+          "title": "Rule",
+          "type": "string"
+        },
+        "scope": {
+          "$ref": "#/$defs/Scope"
+        }
+      },
+      "required": [
+        "scope",
+        "external",
+        "internal",
+        "rule"
+      ],
+      "title": "IdMapping",
+      "type": "object"
+    },
+    "Mode": {
+      "enum": [
+        "inspect",
+        "validate"
+      ],
+      "type": "string"
+    },
+    "NarrativeSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "difference": {
+          "enum": [
+            "IDENTICAL",
+            "SEPARATORS_ONLY"
+          ],
+          "title": "Difference",
+          "type": "string"
+        },
+        "explicitSegments": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "Explicitsegments",
+          "type": "array"
+        },
+        "internalSha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Internalsha256",
+          "type": "string"
+        },
+        "language": {
+          "title": "Language",
+          "type": "string"
+        },
+        "neutralSegments": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "Neutralsegments",
+          "type": "array"
+        },
+        "originalSha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Originalsha256",
+          "type": "string"
+        },
+        "scriptId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Scriptid",
+          "type": "string"
+        },
+        "words": {
+          "title": "Words",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "scriptId",
+        "language",
+        "words",
+        "originalSha256",
+        "internalSha256",
+        "difference",
+        "neutralSegments",
+        "explicitSegments"
+      ],
+      "title": "NarrativeSummary",
+      "type": "object"
+    },
+    "PlanCounts": {
+      "additionalProperties": false,
+      "properties": {
+        "characters": {
+          "default": 0,
+          "title": "Characters",
+          "type": "integer"
+        },
+        "errors": {
+          "default": 0,
+          "title": "Errors",
+          "type": "integer"
+        },
+        "externalReferences": {
+          "default": 0,
+          "title": "Externalreferences",
+          "type": "integer"
+        },
+        "plannedArtifacts": {
+          "default": 0,
+          "title": "Plannedartifacts",
+          "type": "integer"
+        },
+        "reviews": {
+          "default": 0,
+          "title": "Reviews",
+          "type": "integer"
+        },
+        "scenes": {
+          "default": 0,
+          "title": "Scenes",
+          "type": "integer"
+        },
+        "segments": {
+          "default": 0,
+          "title": "Segments",
+          "type": "integer"
+        },
+        "verifiedImages": {
+          "default": 0,
+          "title": "Verifiedimages",
+          "type": "integer"
+        },
+        "verifiedSourceArtifacts": {
+          "default": 0,
+          "title": "Verifiedsourceartifacts",
+          "type": "integer"
+        }
+      },
+      "title": "PlanCounts",
+      "type": "object"
+    },
+    "PlanStatus": {
+      "enum": [
+        "READY",
+        "REVIEW",
+        "BLOCKED"
+      ],
+      "type": "string"
+    },
+    "PlannedArtifact": {
+      "additionalProperties": false,
+      "description": "A proposal based on measured member bytes, without a filesystem claim.",
+      "properties": {
+        "memberPath": {
+          "title": "Memberpath",
+          "type": "string"
+        },
+        "reference": {
+          "$ref": "#/$defs/ArtifactReference"
+        }
+      },
+      "required": [
+        "memberPath",
+        "reference"
+      ],
+      "title": "PlannedArtifact",
+      "type": "object"
+    },
+    "Retention": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "treatment": {
+          "$ref": "#/$defs/Treatment"
+        }
+      },
+      "required": [
+        "category",
+        "treatment"
+      ],
+      "title": "Retention",
+      "type": "object"
+    },
+    "SceneLinks": {
+      "additionalProperties": false,
+      "properties": {
+        "characterIds": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "Characterids",
+          "type": "array"
+        },
+        "externalId": {
+          "title": "Externalid",
+          "type": "string"
+        },
+        "imageIds": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "Imageids",
+          "type": "array"
+        },
+        "order": {
+          "title": "Order",
+          "type": "integer"
+        },
+        "sceneId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Sceneid",
+          "type": "string"
+        },
+        "segmentIds": {
+          "items": {
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "title": "Segmentids",
+          "type": "array"
+        },
+        "suggestedSeconds": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "string"
+            }
+          ],
+          "title": "Suggestedseconds"
+        },
+        "visualReferences": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Visualreferences",
+          "type": "array"
+        }
+      },
+      "required": [
+        "externalId",
+        "sceneId",
+        "order",
+        "segmentIds",
+        "imageIds",
+        "characterIds",
+        "visualReferences",
+        "suggestedSeconds"
+      ],
+      "title": "SceneLinks",
+      "type": "object"
+    },
+    "Scope": {
+      "enum": [
+        "episode",
+        "script",
+        "segment",
+        "scene",
+        "character",
+        "artifact",
+        "catalog"
+      ],
+      "type": "string"
+    },
+    "Severity": {
+      "enum": [
+        "ERROR",
+        "REVIEW",
+        "WARNING",
+        "INFO"
+      ],
+      "type": "string"
+    },
+    "SourceValidation": {
+      "additionalProperties": false,
+      "description": "Summary of the actual pass that supplied the planning inputs.",
+      "properties": {
+        "checks": {
+          "$ref": "#/$defs/Checks"
+        },
+        "depth": {
+          "enum": [
+            "headers",
+            "full"
+          ],
+          "title": "Depth",
+          "type": "string"
+        },
+        "mode": {
+          "$ref": "#/$defs/Mode"
+        },
+        "packageType": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Packagetype"
+        },
+        "status": {
+          "$ref": "#/$defs/Status"
+        },
+        "summary": {
+          "$ref": "#/$defs/Summary"
+        },
+        "versions": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Versions",
+          "type": "object"
+        }
+      },
+      "required": [
+        "status",
+        "mode",
+        "depth",
+        "summary",
+        "checks",
+        "packageType",
+        "versions"
+      ],
+      "title": "SourceValidation",
+      "type": "object"
+    },
+    "Status": {
+      "enum": [
+        "VALID",
+        "INVALID",
+        "REVIEW"
+      ],
+      "type": "string"
+    },
+    "Summary": {
+      "additionalProperties": false,
+      "properties": {
+        "decoded": {
+          "default": 0,
+          "title": "Decoded",
+          "type": "integer"
+        },
+        "documents": {
+          "default": 0,
+          "title": "Documents",
+          "type": "integer"
+        },
+        "errors": {
+          "default": 0,
+          "title": "Errors",
+          "type": "integer"
+        },
+        "images": {
+          "default": 0,
+          "title": "Images",
+          "type": "integer"
+        },
+        "info": {
+          "default": 0,
+          "title": "Info",
+          "type": "integer"
+        },
+        "reviews": {
+          "default": 0,
+          "title": "Reviews",
+          "type": "integer"
+        },
+        "warnings": {
+          "default": 0,
+          "title": "Warnings",
+          "type": "integer"
+        }
+      },
+      "title": "Summary",
+      "type": "object"
+    },
+    "Treatment": {
+      "enum": [
+        "MAPPED",
+        "PRESERVED_SOURCE_ONLY",
+        "DERIVED_BY_POLICY",
+        "REQUIRES_REVIEW",
+        "UNSUPPORTED"
+      ],
+      "type": "string"
+    },
+    "VisualReference": {
+      "additionalProperties": false,
+      "description": "A catalog target or direct image path, with explicit verification.",
+      "properties": {
+        "artifactId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Artifactid"
+        },
+        "catalogId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Catalogid"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "sourceId": {
+          "title": "Sourceid",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "VERIFIED_LOCAL",
+            "UNVERIFIED_EXTERNAL"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sourceId",
+        "catalogId",
+        "artifactId",
+        "sha256",
+        "status"
+      ],
+      "title": "VisualReference",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Read-only planning projection. No source documents or narrative text.",
+  "properties": {
+    "archiveBytes": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Archivebytes"
+    },
+    "archiveSha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Archivesha256"
+    },
+    "artifacts": {
+      "items": {
+        "$ref": "#/$defs/PlannedArtifact"
+      },
+      "title": "Artifacts",
+      "type": "array"
+    },
+    "characters": {
+      "items": {
+        "$ref": "#/$defs/CharacterLinks"
+      },
+      "title": "Characters",
+      "type": "array"
+    },
+    "contentFingerprint": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Contentfingerprint"
+    },
+    "episodeId": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Episodeid"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "mappingPolicyVersion": {
+      "title": "Mappingpolicyversion",
+      "type": "string"
+    },
+    "mappings": {
+      "items": {
+        "$ref": "#/$defs/IdMapping"
+      },
+      "title": "Mappings",
+      "type": "array"
+    },
+    "missingBriefFields": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Missingbrieffields",
+      "type": "array"
+    },
+    "narrative": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/NarrativeSummary"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "normalizationVersion": {
+      "title": "Normalizationversion",
+      "type": "string"
+    },
+    "normalizedFingerprint": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Normalizedfingerprint"
+    },
+    "persisted": {
+      "const": false,
+      "default": false,
+      "title": "Persisted",
+      "type": "boolean"
+    },
+    "preservation": {
+      "items": {
+        "$ref": "#/$defs/Retention"
+      },
+      "title": "Preservation",
+      "type": "array"
+    },
+    "profileFingerprint": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Profilefingerprint"
+    },
+    "profileId": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Profileid"
+    },
+    "proposedDocuments": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Proposeddocuments",
+      "type": "array"
+    },
+    "references": {
+      "items": {
+        "$ref": "#/$defs/VisualReference"
+      },
+      "title": "References",
+      "type": "array"
+    },
+    "scenes": {
+      "items": {
+        "$ref": "#/$defs/SceneLinks"
+      },
+      "title": "Scenes",
+      "type": "array"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/PlanStatus"
+    },
+    "suggestedSeconds": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Suggestedseconds"
+    },
+    "summary": {
+      "$ref": "#/$defs/PlanCounts"
+    },
+    "targetDurationSeconds": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Targetdurationseconds"
+    },
+    "validation": {
+      "$ref": "#/$defs/SourceValidation"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "normalizationVersion",
+    "mappingPolicyVersion",
+    "status",
+    "validation",
+    "archiveSha256",
+    "archiveBytes",
+    "contentFingerprint",
+    "normalizedFingerprint",
+    "episodeId",
+    "profileId",
+    "profileFingerprint",
+    "targetDurationSeconds",
+    "suggestedSeconds",
+    "missingBriefFields",
+    "proposedDocuments",
+    "narrative",
+    "mappings",
+    "artifacts",
+    "scenes",
+    "characters",
+    "references",
+    "preservation",
+    "findings",
+    "summary"
+  ],
+  "title": "PlanReport",
+  "type": "object"
+}

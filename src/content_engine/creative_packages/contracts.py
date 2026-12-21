@@ -89,6 +89,7 @@ class Metadata(Document):
 
 
 class Segment(External):
+    role: Text | None = None
     id: Id
     order: PositiveInt
     text: Text

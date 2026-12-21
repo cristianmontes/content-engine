@@ -40,11 +40,8 @@ assert PackageReport.model_validate_json(payload) == report
 
 Each call reads the supplied file independently. Callers should compare
 archive_sha256 when correlating separate calls. The API returns a typed
-report without document bodies. Future mapping should consume validated
-external documents within the same checked read, with a separately approved
-mapping policy and verification of input identity. It must never recreate
-a document from the report or treat inspect as approval. No mapping or
-package storage API exists here.
+report without document bodies. The planner uses the private validator result
+from its own full read. No package storage API exists here.
 
 1. archive.py checks bounded ZIP metadata and streams verified members.
 2. parsing.py dispatches supported wire versions. contracts.py defines seven
@@ -61,6 +58,38 @@ framing and attempt metadata. It does not identify a workflow or infer a
 producer from filenames. The external wire models and report remain separate
 from the seven persisted local contracts and their schema export command.
 See [ADR-0004](adr/0004-creative-package-validation.md) for policies.
+
+## Read-only import planning
+
+Phase 5.1.E.3 adds a local consumer of the validation boundary.
+
+```python
+from pathlib import Path
+from content_engine.creative_packages import plan_package
+
+plan = plan_package(
+    Path("episode.zip"),
+    profile=Path("examples/profiles/mythology-cinematic-v1.json"),
+)
+public_json = plan.model_dump_json(by_alias=True)
+if plan.normalized is not None:
+    script = plan.normalized.script
+    original = plan.normalized.original_narrative
+    proposed_brief = plan.normalized.brief  # None while incomplete
+```
+
+Pass audience, objective and format_name explicitly when known. The application
+service in planning.py checks the validation snapshot and profile and computes
+eligibility. mapping.py resolves IDs and verified members. normalization.py
+constructs proposals and semantic hashes. plan_models.py separates ImportPlan
+with its excluded working data from the exportable PlanReport. Treat serialized
+plans as diagnostics only. Even a structurally valid report provides no
+authority to read or write a workspace.
+
+The [planning ADR](adr/0005-creative-package-planning.md) defines source
+retention, role and language compatibility, identity and the transaction
+boundary. The [CLI](../README.md#plan-a-creative-package) exposes the same
+policy without a bypass. There is no renderer or provider dependency.
 
 ## Responsibility boundary
 
@@ -116,7 +145,7 @@ Validation raises Pydantic ValidationError. The CLI reports the first issue.
 
 Stable IDs match `^[a-z][a-z0-9]*(-[a-z0-9]+)*$`. Language tags use two or
 three lowercase ASCII letters with an optional hyphen and two uppercase
-region letters. This checks syntax only. Required text must contain a
+region letters or three ASCII digits. This checks syntax only. Required text must contain a
 non-whitespace character. SHA-256 uses 64 lowercase hex digits.
 
 ArtifactReference describes existing bytes and their media type. Paths are

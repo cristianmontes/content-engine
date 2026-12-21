@@ -2,6 +2,7 @@
 
 import json
 
+from .creative_packages.plan_models import PlanReport
 from .domain import (
     ArtifactReference,
     ContentProfile,
@@ -14,6 +15,7 @@ from .storage.manifest import ArtifactManifest, WorkspaceMetadata
 
 CONTRACTS: dict[str, type[Contract]] = {
     "artifact": ArtifactReference,
+    "plan": PlanReport,
     "workspace": WorkspaceMetadata,
     "manifest": ArtifactManifest,
     "brief": EpisodeBrief,

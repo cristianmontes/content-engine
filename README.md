@@ -7,8 +7,8 @@ separate ownership and repositories.
 ## Current status
 
 The 0.1.0 CLI supports workspace storage, script planning and manual script
-import. Phase 5.1.E.2 adds read-only inspection and validation of external
-Creative Studio ZIPs. Package import and domain conversion remain future work.
+import. Phase 5.1.E.3 supports read-only inspection, validation and in-memory
+import planning for Creative Studio ZIPs. Package persistence remains future work.
 
 Supported Python: **>=3.12,<3.13** (initial environment: Python 3.12.3 on Ubuntu
 under WSL2). FFmpeg and FFprobe must be on PATH for doctor to pass. Their versions
@@ -92,6 +92,30 @@ Hashes do not authenticate a producer. No artistic or editorial approval is
 inferred. See [the API](docs/architecture.md#creative-package-boundary)
 and [ADR-0004](docs/adr/0004-creative-package-validation.md) for details.
 
+## Plan a Creative Package
+
+Use the ZIP path above and select a profile explicitly.
+
+```bash
+profile=examples/profiles/mythology-cinematic-v1.json
+content-engine package plan "$zip_path" --profile "$profile"
+content-engine package plan "$zip_path" --profile "$profile" --json
+content-engine schema export plan
+```
+
+Planning performs full validation with FFmpeg and creates no workspace or
+artifacts. Use --audience, --objective and --format only with explicit
+editorial values. Each absent value requires review even for a VALID ZIP.
+The mythology example uses es-419, portrait and 90 WPM with human recording
+as the editorial intent. The script supplies the target duration.
+
+READY returns 0 for a complete proposal. BLOCKED returns 1 for errors,
+usage errors return 2 and REVIEW returns 3 for unresolved questions.
+JSON mode emits one public report per parsed invocation. Only READY receives
+a normalized fingerprint. No status implies approval, import or destination
+availability. See the [Python API](docs/architecture.md#read-only-import-planning)
+and [mapping table](docs/adr/0005-creative-package-planning.md).
+
 ## Development and quality gates
 
 ```bash
@@ -121,7 +145,7 @@ Run from the repository root in the activated environment.
 ```bash
 content-engine validate brief examples/brief.json
 content-engine schema export script
-for name in artifact brief profile provenance script workspace manifest
+for name in artifact brief profile provenance script workspace manifest plan
 do
     content-engine validate "$name" "examples/$name.json" || exit 1
     content-engine schema export "$name" | diff - "schemas/$name.schema.json" || exit 1
@@ -136,6 +160,7 @@ file to review changes. The checked-in [schemas](schemas/) come from Pydantic
 
 | Name | Model | Illustrative input |
 | --- | --- | --- |
+| plan | PlanReport | [Synthetic proposal](examples/plan.json) |
 | brief | EpisodeBrief | [Prometheus request](examples/brief.json) |
 | profile | ContentProfile | [Editorial preferences](examples/profile.json) |
 | script | ScriptDocument | [Two-segment excerpt](examples/script.json) |
