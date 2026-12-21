@@ -1,6 +1,6 @@
 # Content Engine architecture
 
-## Implemented through Phase 5.2.A
+## Implemented capabilities
 
 The current application contains package metadata, Typer CLI commands (`version`
 and `doctor`), and Pydantic diagnostic results. Diagnostic logic has no Typer
@@ -8,6 +8,59 @@ dependency. It reads the local Python environment and invokes FFmpeg/FFprobe wit
 bounded timeouts, without network requests or artifact writes. Tests isolate these
 external boundaries. Local storage is described below. No production stages or
 provider integrations have been implemented.
+
+## Creative Package boundary
+
+Phase 5.1.E.2 implements an anti-corruption layer in
+`content_engine.creative_packages`. The external producer is Creative Studio.
+The consumer is a local read-only check. This is distinct from the proposed
+renderer handoff. The historical [audit](research/creative-package-contract-audit.md)
+describes the sample. The development tool remains independent of the CLI.
+
+```python
+from pathlib import Path
+from content_engine.creative_packages import (
+    Limits,
+    PackageReport,
+    VisualProfile,
+    inspect_package,
+    validate_package,
+)
+
+source = Path("episode.zip")
+preview = inspect_package(source)
+report = validate_package(
+    source,
+    limits=Limits(entries=128, decode_seconds=10.0),
+    profile=VisualProfile(target_width=1080, target_height=1920),
+)
+payload = report.model_dump_json(by_alias=True)
+assert PackageReport.model_validate_json(payload) == report
+```
+
+Each call reads the supplied file independently. Callers should compare
+archive_sha256 when correlating separate calls. The API returns a typed
+report without document bodies. Future mapping should consume validated
+external documents within the same checked read, with a separately approved
+mapping policy and verification of input identity. It must never recreate
+a document from the report or treat inspect as approval. No mapping or
+package storage API exists here.
+
+1. archive.py checks bounded ZIP metadata and streams verified members.
+2. parsing.py dispatches supported wire versions. contracts.py defines seven
+   Pydantic roots and their nested types. No internal model accepts new aliases.
+3. images.py measures native geometry and optionally checks complete PNGs.
+4. integrity.py relates raw member hashes to the manifest and computes identity.
+5. semantics.py checks ordered relationships, source catalogs, quality and
+   editorial measurements. It reuses only the local approximate word counter.
+6. service.py coordinates these operations. report.py defines the versioned
+   response. package_cli.py handles terminal presentation and process exits.
+
+The `variants` list reports observed shapes such as structured timing,
+framing and attempt metadata. It does not identify a workflow or infer a
+producer from filenames. The external wire models and report remain separate
+from the seven persisted local contracts and their schema export command.
+See [ADR-0004](adr/0004-creative-package-validation.md) for policies.
 
 ## Responsibility boundary
 

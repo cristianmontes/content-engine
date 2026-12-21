@@ -6,8 +6,9 @@ separate ownership and repositories.
 
 ## Current status
 
-Phase 5.2.A adds script planning, prompt export, validation and manual import
-to the 0.1.0 CLI. Automatic generation and episode packaging remain future work.
+The 0.1.0 CLI supports workspace storage, script planning and manual script
+import. Phase 5.1.E.2 adds read-only inspection and validation of external
+Creative Studio ZIPs. Package import and domain conversion remain future work.
 
 Supported Python: **>=3.12,<3.13** (initial environment: Python 3.12.3 on Ubuntu
 under WSL2). FFmpeg and FFprobe must be on PATH for doctor to pass. Their versions
@@ -53,13 +54,51 @@ It uses no network or provider calls, does not create or modify artifacts, and
 does not require Video Engine. Each executable invocation has a five-second timeout.
 It omits environment variables, raw errors and multimedia build configuration.
 
+## Creative Package checks
+
+Use a regular local file and keep it stable while checking it. The commands
+read it without extraction, workspace writes, network access or external
+reference resolution. They accept any source filename.
+
+```bash
+source .venv/bin/activate
+zip_path="$HOME/workspace/creative-studio/inbox/icarus-creative-package-v1.zip"
+content-engine package inspect "$zip_path"
+content-engine package inspect "$zip_path" --json
+content-engine package validate "$zip_path"
+content-engine package validate "$zip_path" --json
+```
+
+| Command | Checks included | Meaning of exit 0 |
+| --- | --- | --- |
+| package inspect | Archive layout, CRC, hashes, JSON contracts, relationships and PNG headers | Passed inspection only. Frame decoding remains NOT_RUN. |
+| package validate | Inspection plus PNG chunk checks, bounded inflation and one decoded frame per image using local FFmpeg | Passed full supported validation. |
+
+Both commands return 1 for INVALID or input failure, 2 for CLI usage errors
+and 3 for REVIEW. Review means an unresolved question such as external bytes
+or unavailable decoding. Errors take precedence. Warnings and information
+remain visible on success. For a parsed command, --json emits one report
+even on failure. Check mode, depth, status, checks and findings before use.
+A VALID inspection alone cannot authorize full validation or import.
+
+Default limits are 128 MiB for both ZIP and total expanded bytes, 128 entries,
+100:1 expansion per entry, 2 MiB per JSON, 8 MiB combined JSON, 16 MiB per PNG,
+8192 pixels per axis, 16 million pixels per image and 10 seconds per decoder.
+Use a trusted FFmpeg installation on PATH. The reader supports a conservative
+classic ZIP subset with one root, stored or DEFLATE files and no links,
+encryption, explicit directories, extra fields, descriptors or ZIP64.
+The profile compares images to a configurable 1080 × 1920 target.
+Hashes do not authenticate a producer. No artistic or editorial approval is
+inferred. See [the API](docs/architecture.md#creative-package-boundary)
+and [ADR-0004](docs/adr/0004-creative-package-validation.md) for details.
+
 ## Development and quality gates
 
 ```bash
 .venv/bin/python -m pytest -q
 .venv/bin/python -m ruff check .
 .venv/bin/python -m ruff format --check .
-.venv/bin/python -m mypy src tests
+.venv/bin/python -m mypy src tests tools
 .venv/bin/python -m pip check
 git status --short
 git diff --check

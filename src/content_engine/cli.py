@@ -10,6 +10,7 @@ from content_engine import __version__
 from content_engine.contracts import CONTRACTS, export_schema
 from content_engine.diagnostics import collect_diagnostics
 
+from .package_cli import package_app
 from .script_cli import script_app
 from .storage_cli import artifact_app, workspace_app
 
@@ -55,6 +56,7 @@ app.add_typer(schema_app, name="schema")
 app.add_typer(workspace_app, name="workspace")
 app.add_typer(artifact_app, name="artifact")
 app.add_typer(script_app, name="script")
+app.add_typer(package_app, name="package")
 
 
 def _check_name(name: str) -> None:
