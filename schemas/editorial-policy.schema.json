@@ -1,0 +1,46 @@
+{
+  "additionalProperties": false,
+  "description": "Explicit editorial inputs shared across episodes.",
+  "properties": {
+    "audience": {
+      "pattern": "\\S",
+      "title": "Audience",
+      "type": "string"
+    },
+    "displayName": {
+      "pattern": "\\S",
+      "title": "Displayname",
+      "type": "string"
+    },
+    "format": {
+      "pattern": "\\S",
+      "title": "Format",
+      "type": "string"
+    },
+    "objective": {
+      "pattern": "\\S",
+      "title": "Objective",
+      "type": "string"
+    },
+    "policyId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Policyid",
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "policyId",
+    "displayName",
+    "audience",
+    "objective",
+    "format"
+  ],
+  "title": "EditorialPolicy",
+  "type": "object"
+}

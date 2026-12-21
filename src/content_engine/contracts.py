@@ -6,6 +6,7 @@ from .creative_packages.plan_models import PlanReport
 from .domain import (
     ArtifactReference,
     ContentProfile,
+    EditorialPolicy,
     EpisodeBrief,
     GenerationProvenance,
     ScriptDocument,
@@ -18,6 +19,7 @@ CONTRACTS: dict[str, type[Contract]] = {
     "plan": PlanReport,
     "workspace": WorkspaceMetadata,
     "manifest": ArtifactManifest,
+    "editorial-policy": EditorialPolicy,
     "brief": EpisodeBrief,
     "profile": ContentProfile,
     "provenance": GenerationProvenance,

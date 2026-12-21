@@ -78,7 +78,18 @@ if plan.normalized is not None:
     proposed_brief = plan.normalized.brief  # None while incomplete
 ```
 
-Pass audience, objective and format_name explicitly when known. The application
+Pass audience, objective and format_name explicitly or supply
+`policy=Path("examples/policies/mythology-shorts-v1.json")` to plan_package.
+The optional EditorialPolicy supplies the intended audience, communication
+objective and narrative format independently of ContentProfile style, tone
+and production preferences. The resolver in creative_packages/editorial.py
+records the origin of each value. Disagreements require review and leave
+the corresponding draft field empty. The effective brief determines episode
+identity regardless of input channel. The policy digest belongs to the
+separate editorial evidence. See [ADR 0006](adr/0006-editorial-policy.md)
+for all combinations and report compatibility.
+
+The application
 service in planning.py checks the validation snapshot and profile and computes
 eligibility. mapping.py resolves IDs and verified members. normalization.py
 constructs proposals and semantic hashes. plan_models.py separates ImportPlan

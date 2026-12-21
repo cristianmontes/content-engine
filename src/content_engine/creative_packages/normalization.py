@@ -124,7 +124,6 @@ def propose_brief(
     audience: str | None,
     objective: str | None,
     format_name: str | None,
-    findings: list[Finding],
 ) -> tuple[BriefDraft, EpisodeBrief | None]:
     """No assumption about audience, communication objective or narrative format."""
     try:
@@ -142,17 +141,7 @@ def propose_brief(
         objective=objective,
         format=format_name,
     )
-    missing = [key for key, value in draft.model_dump().items() if value is None]
-    for key in missing:
-        findings.append(
-            Finding(
-                code="BRIEF_FIELD_REQUIRED",
-                severity="REVIEW",
-                field=key,
-                message="Supply an explicit editorial value.",
-            )
-        )
-    if missing:
+    if any(value is None for value in draft.model_dump().values()):
         return draft, None
     return draft, EpisodeBrief.model_validate(
         {"schema_version": "1.0", **draft.model_dump()}

@@ -5,10 +5,11 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from ..domain import ContentProfile
+from ..domain import ContentProfile, EditorialPolicy
 from ..storage.paths import StorageError, regular
-from . import normalization as policy
+from . import normalization
 from .contracts import DOCUMENTS, CharacterBible, Manifest, Script, Storyboard
+from .editorial import Resolution, resolve_editorial
 from .mapping import Identifiers, MappingError, source_artifacts, visual_references
 from .parsing import _object
 from .plan_models import (
@@ -26,13 +27,61 @@ from .report import Finding, Limits, PackageReport, VisualProfile
 from .service import _run, _Snapshot
 
 
-def _profile(path: Path, limits: Limits) -> ContentProfile:
+def _document_bytes(path: Path, limits: Limits) -> bytes:
     with regular(path).open("rb") as stream:
         raw = stream.read(limits.json_bytes + 1)
     if len(raw) > limits.json_bytes:
-        raise ValueError("oversized profile")
+        raise ValueError("oversized input")
     _object(raw, limits)
-    return ContentProfile.model_validate_json(raw)
+    return raw
+
+
+def _editorial_inputs(
+    path: Path | None,
+    limits: Limits,
+    audience: str | None,
+    objective: str | None,
+    format_name: str | None,
+    findings: list[Finding],
+) -> Resolution | None:
+    try:
+        policy = (
+            EditorialPolicy.model_validate_json(_document_bytes(path, limits))
+            if path is not None
+            else None
+        )
+    except (OSError, ValueError, StorageError):
+        findings.append(
+            Finding(
+                code="POLICY_INVALID",
+                severity="ERROR",
+                message="Select a readable valid EditorialPolicy.",
+            )
+        )
+        return None
+    try:
+        result = resolve_editorial(
+            policy, audience=audience, objective=objective, format_name=format_name
+        )
+    except ValidationError:
+        findings.append(
+            Finding(
+                code="EDITORIAL_VALUE_INVALID",
+                severity="ERROR",
+                message="Supply nonblank editorial text.",
+            )
+        )
+        return None
+    for field in result.provenance.conflicts:
+        findings.append(
+            Finding(
+                code="EDITORIAL_VALUE_CONFLICT",
+                severity="REVIEW",
+                field=field,
+                message="Resolve the disagreement between policy and explicit input.",
+            )
+        )
+    return result
 
 
 def _eligible_snapshot(snapshot: _Snapshot) -> bool:
@@ -127,9 +176,7 @@ def _retention(
 def _normalize(
     snapshot: _Snapshot,
     selected: ContentProfile,
-    audience: str | None,
-    objective: str | None,
-    format_name: str | None,
+    editorial: Resolution,
     findings: list[Finding],
     ids: Identifiers,
 ) -> tuple[
@@ -160,11 +207,20 @@ def _normalize(
         if x.reference.kind == "approved-image"
     }
     refs = visual_references(m, r, ids, images)
-    draft, brief = policy.propose_brief(
-        s, episode, selected, audience, objective, format_name, findings
+    draft, brief = normalization.propose_brief(
+        s, episode, selected, editorial.audience, editorial.objective, editorial.format
     )
-    script, narrative = policy.normalize_script(s, episode, ids, findings)
-    scenes, cast = policy.relationships(
+    for field in editorial.missing:
+        findings.append(
+            Finding(
+                code="BRIEF_FIELD_REQUIRED",
+                severity="REVIEW",
+                field=field,
+                message="Supply an explicit editorial value.",
+            )
+        )
+    script, narrative = normalization.normalize_script(s, episode, ids, findings)
+    scenes, cast = normalization.relationships(
         b, c, s, script, {k: v.artifact_id for k, v in images.items()}, ids
     )
     data = NormalizedPackage(
@@ -184,6 +240,7 @@ def plan_package(
     path: Path,
     *,
     profile: Path,
+    policy: Path | None = None,
     audience: str | None = None,
     objective: str | None = None,
     format_name: str | None = None,
@@ -198,8 +255,8 @@ def plan_package(
     selected = None
     profile_hash = None
     try:
-        selected = _profile(profile, bounds)
-        profile_hash = policy.fingerprint(
+        selected = ContentProfile.model_validate_json(_document_bytes(profile, bounds))
+        profile_hash = normalization.fingerprint(
             selected.model_dump(mode="json", by_alias=True)
         )
     except (OSError, ValueError, StorageError):
@@ -210,6 +267,9 @@ def plan_package(
                 message="Select a readable valid ContentProfile.",
             )
         )
+    editorial = _editorial_inputs(
+        policy, bounds, audience, objective, format_name, findings
+    )
     verified = _eligible_snapshot(snapshot)
     ids = Identifiers()
     artifacts: tuple[PlannedArtifact, ...] = ()
@@ -217,7 +277,7 @@ def plan_package(
     narrative = None
     data = None
     episode = None
-    missing: tuple[str, ...] = ()
+
     if not verified and r.status != "INVALID":
         findings.append(
             Finding(
@@ -226,13 +286,12 @@ def plan_package(
                 message="Full verification is required before mapping.",
             )
         )
-    if verified and selected and r.status != "INVALID":
+    if verified and selected and editorial and r.status != "INVALID":
         try:
             data, narrative, artifacts, refs = _normalize(
-                snapshot, selected, audience, objective, format_name, findings, ids
+                snapshot, selected, editorial, findings, ids
             )
             episode = data.draft.episode_id
-            missing = tuple(k for k, v in data.draft.model_dump().items() if v is None)
         except (MappingError, ValidationError) as exc:
             findings.append(
                 Finding(
@@ -258,7 +317,7 @@ def plan_package(
         and narrative
         and not r.external_references
     ):
-        normalized_hash = policy.semantic_identity(
+        normalized_hash = normalization.semantic_identity(
             data, profile_hash, narrative, artifacts, refs
         )
         status = "READY"
@@ -291,8 +350,8 @@ def plan_package(
             documents.append("EpisodeBrief")
     return ImportPlan(
         schema_version="1.0",
-        normalization_version=policy.NORMALIZATION_VERSION,
-        mapping_policy_version=policy.POLICY_VERSION,
+        normalization_version=normalization.NORMALIZATION_VERSION,
+        mapping_policy_version=normalization.POLICY_VERSION,
         status=status,
         validation=summary,
         archive_sha256=r.archive_sha256,
@@ -308,7 +367,8 @@ def plan_package(
         )
         if data
         else None,
-        missing_brief_fields=missing,
+        editorial=editorial.provenance if editorial else None,
+        missing_brief_fields=editorial.missing if editorial else (),
         proposed_documents=tuple(documents),
         narrative=narrative,
         mappings=tuple(ids.rows),

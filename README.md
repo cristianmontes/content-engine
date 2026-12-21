@@ -7,7 +7,7 @@ separate ownership and repositories.
 ## Current status
 
 The 0.1.0 CLI supports workspace storage, script planning and manual script
-import. Phase 5.1.E.3 supports read-only inspection, validation and in-memory
+import. Phase 5.1.E.3.B supports read-only inspection, validation and in-memory
 import planning for Creative Studio ZIPs. Package persistence remains future work.
 
 Supported Python: **>=3.12,<3.13** (initial environment: Python 3.12.3 on Ubuntu
@@ -100,12 +100,23 @@ Use the ZIP path above and select a profile explicitly.
 profile=examples/profiles/mythology-cinematic-v1.json
 content-engine package plan "$zip_path" --profile "$profile"
 content-engine package plan "$zip_path" --profile "$profile" --json
+policy=examples/policies/mythology-shorts-v1.json
+content-engine validate editorial-policy "$policy"
+content-engine schema export editorial-policy
+content-engine package plan "$zip_path" --profile "$profile" --policy "$policy"
+content-engine package plan "$zip_path" --profile "$profile" --policy "$policy" --json
 content-engine schema export plan
 ```
 
 Planning performs full validation with FFmpeg and creates no workspace or
-artifacts. Use --audience, --objective and --format only with explicit
-editorial values. Each absent value requires review even for a VALID ZIP.
+artifacts. Supply audience, objective and format via a reusable policy or
+the existing --audience, --objective and --format arguments. A partial set
+of explicit arguments can accompany a policy. Matching values are accepted.
+Disagreements and missing values each require review. Invalid policy input
+blocks planning. No policy is loaded implicitly. See the
+[resolution matrix](docs/adr/0006-editorial-policy.md) and
+[measured results](docs/research/editorial-policy-benchmark.md).
+
 The mythology example uses es-419, portrait and 90 WPM with human recording
 as the editorial intent. The script supplies the target duration.
 
@@ -160,6 +171,7 @@ file to review changes. The checked-in [schemas](schemas/) come from Pydantic
 
 | Name | Model | Illustrative input |
 | --- | --- | --- |
+| editorial-policy | EditorialPolicy | [Mythology shorts](examples/policies/mythology-shorts-v1.json) |
 | plan | PlanReport | [Synthetic proposal](examples/plan.json) |
 | brief | EpisodeBrief | [Prometheus request](examples/brief.json) |
 | profile | ContentProfile | [Editorial preferences](examples/profile.json) |

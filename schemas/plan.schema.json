@@ -134,6 +134,62 @@
       "title": "Checks",
       "type": "object"
     },
+    "EditorialProvenance": {
+      "additionalProperties": false,
+      "description": "Public field-level evidence without the underlying editorial text.",
+      "properties": {
+        "audience": {
+          "$ref": "#/$defs/Origin"
+        },
+        "conflicts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Conflicts",
+          "type": "array"
+        },
+        "format": {
+          "$ref": "#/$defs/Origin"
+        },
+        "objective": {
+          "$ref": "#/$defs/Origin"
+        },
+        "policyFingerprint": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Policyfingerprint"
+        },
+        "policyId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Policyid"
+        }
+      },
+      "required": [
+        "policyId",
+        "policyFingerprint",
+        "audience",
+        "objective",
+        "format",
+        "conflicts"
+      ],
+      "title": "EditorialProvenance",
+      "type": "object"
+    },
     "Finding": {
       "additionalProperties": false,
       "properties": {
@@ -305,6 +361,16 @@
       ],
       "title": "NarrativeSummary",
       "type": "object"
+    },
+    "Origin": {
+      "enum": [
+        "policy",
+        "explicit",
+        "both",
+        "missing",
+        "conflict"
+      ],
+      "type": "string"
     },
     "PlanCounts": {
       "additionalProperties": false,
@@ -719,6 +785,17 @@
         }
       ],
       "title": "Contentfingerprint"
+    },
+    "editorial": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/EditorialProvenance"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "episodeId": {
       "anyOf": [

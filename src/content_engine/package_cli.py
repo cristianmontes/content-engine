@@ -59,6 +59,7 @@ def validate_command(zip_path: Path, json_output: JsonOutput = False) -> None:
 def plan_command(
     zip_path: Path,
     profile: Annotated[Path, typer.Option("--profile")],
+    policy: Annotated[Path | None, typer.Option("--policy")] = None,
     audience: Annotated[str | None, typer.Option()] = None,
     objective: Annotated[str | None, typer.Option()] = None,
     format_name: Annotated[str | None, typer.Option("--format")] = None,
@@ -68,6 +69,7 @@ def plan_command(
     plan = plan_package(
         zip_path,
         profile=profile,
+        policy=policy,
         audience=audience,
         objective=objective,
         format_name=format_name,
@@ -86,6 +88,8 @@ def plan_command(
             f"Full validation: {plan.validation.status} | "
             f"Profile: {plan.profile_id or '-'}"
         )
+        if plan.editorial and plan.editorial.policy_id:
+            typer.echo(f"Editorial policy: {plan.editorial.policy_id}")
         words = plan.narrative.words if plan.narrative else "-"
         typer.echo(f"Target: {plan.target_duration_seconds or '-'} s | Words: {words}")
         typer.echo(

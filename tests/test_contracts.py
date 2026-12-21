@@ -24,6 +24,8 @@ runner = CliRunner()
 @pytest.mark.parametrize("name", CONTRACTS)
 def test_examples_and_export(name: str) -> None:
     path = EXAMPLES / f"{name}.json"
+    if name == "editorial-policy":
+        path = EXAMPLES / "policies/mythology-shorts-v1.json"
     raw = path.read_bytes()
     model = CONTRACTS[name]
     value = model.model_validate_json(raw)

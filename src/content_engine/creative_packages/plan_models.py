@@ -22,6 +22,20 @@ type Treatment = Literal[
 ]
 
 
+type Origin = Literal["policy", "explicit", "both", "missing", "conflict"]
+
+
+class EditorialProvenance(Record):
+    """Public field-level evidence without the underlying editorial text."""
+
+    policy_id: Identifier | None
+    policy_fingerprint: Sha256 | None
+    audience: Origin
+    objective: Origin
+    format: Origin
+    conflicts: tuple[str, ...]
+
+
 class SourceValidation(Record):
     """Summary of the actual pass that supplied the planning inputs."""
 
@@ -177,6 +191,7 @@ class PlanReport(Contract):
     profile_fingerprint: Sha256 | None
     target_duration_seconds: int | None
     suggested_seconds: Decimal | None
+    editorial: EditorialProvenance | None = None
     missing_brief_fields: tuple[str, ...]
     proposed_documents: tuple[str, ...]
     narrative: NarrativeSummary | None
