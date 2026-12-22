@@ -1,10 +1,10 @@
 # Transactional import failure and acceptance matrix
 
 Recovery rules accepted in [ADR 0007](../adr/0007-transactional-creative-package-import.md).
-Implementation and validation remain future work for E.4.B and E.4.C. Read with the
+See [E.4.B synthetic evidence](../architecture.md#transactional-import). Production validation remains E.4.C work. Read with the
 [lifecycle](transactional-import-design.md#lifecycle-and-byte-binding) and
 [current limitations](transactional-import-storage-audit.md#compatibility-matrix).
-The following outcomes are requirements for future tests.
+The following outcomes guide synthetic regression tests and later integration.
 
 ## Result invariants
 
@@ -128,6 +128,8 @@ state or next invocation, since the original process cannot return a result.
 | Receipt creation or registration fails | FAILED | RECEIPT_WRITE_FAILED, commit withheld | Clean | Retry after transient failure | If repeated |
 | Staged checksum or semantic mismatch | FAILED | STAGE_VERIFY_FAILED, commit withheld | Clean if safe | Diagnose first | Yes |
 | Pre-commit sync fails | FAILED | STAGE_SYNC_FAILED, check filesystem | Clean | After diagnosis | Yes |
+| Lock timeout with a visible pending marker | FAILED, NOT_PUBLISHED, UNCHECKED, RECONCILE | IMPORT_BUSY, allow active writer to finish | Preserve marker | Reconcile | If persistent |
+| Unproven initial ownership | FAILED | CLEANUP_PENDING with primary diagnostic | Inspect | After inspection | Yes |
 | Competing import at lock | ALREADY_IMPORTED or CONFLICT after recheck, FAILED on timeout | IMPORT_BUSY on timeout | Keep | Bounded fresh retry | Only conflict or persistent timeout |
 | Existing incomplete workspace, corrupt receipt, mismatched identity or modified registered bytes | CONFLICT | DESTINATION_CONFLICT, preserve existing episode | Keep | Only after explicit resolution | Yes |
 | Destination symlink, file or special object on final lookup | CONFLICT | UNSAFE_DESTINATION, do not follow | Keep | Inspect first | Yes |

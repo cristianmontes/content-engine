@@ -1,0 +1,36 @@
+{
+  "archiveBytes": 8192,
+  "archiveSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "contentFingerprint": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "editorial": {
+    "audience": "explicit",
+    "conflicts": [],
+    "format": "explicit",
+    "objective": "explicit",
+    "policyFingerprint": null,
+    "policyId": null
+  },
+  "episodeId": "sample",
+  "externalEpisodeId": "sample",
+  "importerVersion": "0.1.0",
+  "mappingPolicyVersion": "1.0",
+  "normalizationVersion": "1.0",
+  "normalizedFingerprint": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "packageType": "creative-package-v1",
+  "policyArtifactId": null,
+  "profileFingerprint": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+  "registrationPrefixSha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "schemaVersion": "1.0",
+  "scriptId": "import-script",
+  "sourceIds": [
+    "character-bible",
+    "scene-01",
+    "source-manifest",
+    "metadata",
+    "quality-report",
+    "research",
+    "script",
+    "storyboard"
+  ],
+  "workspaceMetadataSha256": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+}

@@ -1,0 +1,293 @@
+{
+  "$defs": {
+    "DestinationState": {
+      "enum": [
+        "UNCHECKED",
+        "ABSENT",
+        "PRESENT",
+        "VERIFIED",
+        "INVALID"
+      ],
+      "type": "string"
+    },
+    "EditorialProvenance": {
+      "additionalProperties": false,
+      "description": "Public field-level evidence without the underlying editorial text.",
+      "properties": {
+        "audience": {
+          "$ref": "#/$defs/Origin"
+        },
+        "conflicts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Conflicts",
+          "type": "array"
+        },
+        "format": {
+          "$ref": "#/$defs/Origin"
+        },
+        "objective": {
+          "$ref": "#/$defs/Origin"
+        },
+        "policyFingerprint": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Policyfingerprint"
+        },
+        "policyId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Policyid"
+        }
+      },
+      "required": [
+        "policyId",
+        "policyFingerprint",
+        "audience",
+        "objective",
+        "format",
+        "conflicts"
+      ],
+      "title": "EditorialProvenance",
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "document": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Document"
+        },
+        "field": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field"
+        },
+        "identifier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Identifier"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "message"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "ImportEvidence": {
+      "additionalProperties": false,
+      "description": "Public provenance independent of effective semantic identity.",
+      "properties": {
+        "archiveBytes": {
+          "exclusiveMinimum": 0,
+          "title": "Archivebytes",
+          "type": "integer"
+        },
+        "archiveSha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Archivesha256",
+          "type": "string"
+        },
+        "editorial": {
+          "$ref": "#/$defs/EditorialProvenance"
+        }
+      },
+      "required": [
+        "archiveSha256",
+        "archiveBytes",
+        "editorial"
+      ],
+      "title": "ImportEvidence",
+      "type": "object"
+    },
+    "ImportStatus": {
+      "enum": [
+        "IMPORTED",
+        "ALREADY_IMPORTED",
+        "REVIEW",
+        "BLOCKED",
+        "CONFLICT",
+        "FAILED"
+      ],
+      "type": "string"
+    },
+    "Origin": {
+      "enum": [
+        "policy",
+        "explicit",
+        "both",
+        "missing",
+        "conflict"
+      ],
+      "type": "string"
+    },
+    "PublicationState": {
+      "enum": [
+        "NOT_PUBLISHED",
+        "PUBLISHED",
+        "UNKNOWN"
+      ],
+      "type": "string"
+    },
+    "RecoveryAction": {
+      "enum": [
+        "NONE",
+        "RETRY",
+        "RECONCILE",
+        "HUMAN_REVIEW"
+      ],
+      "type": "string"
+    },
+    "Severity": {
+      "enum": [
+        "ERROR",
+        "REVIEW",
+        "WARNING",
+        "INFO"
+      ],
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Outcome of this call, independent of any previous publication.",
+  "properties": {
+    "destinationState": {
+      "$ref": "#/$defs/DestinationState"
+    },
+    "episodeId": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Episodeid"
+    },
+    "findings": {
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "incomingProvenance": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ImportEvidence"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "normalizedFingerprint": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Normalizedfingerprint"
+    },
+    "publicationState": {
+      "$ref": "#/$defs/PublicationState"
+    },
+    "recoveryAction": {
+      "$ref": "#/$defs/RecoveryAction"
+    },
+    "retryable": {
+      "title": "Retryable",
+      "type": "boolean"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/ImportStatus"
+    },
+    "storedProvenance": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ImportEvidence"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "status",
+    "episodeId",
+    "normalizedFingerprint",
+    "publicationState",
+    "destinationState",
+    "recoveryAction",
+    "retryable",
+    "storedProvenance",
+    "incomingProvenance",
+    "findings"
+  ],
+  "title": "ImportResult",
+  "type": "object"
+}

@@ -5,17 +5,21 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
+from pydantic import ValidationError
 
-from .cli_common import JsonOutput
+from .cli_common import JsonOutput, Root
 from .creative_packages import (
+    ImportRequest,
     PackageReport,
+    import_package,
     inspect_package,
     plan_package,
     validate_package,
 )
+from .creative_packages.importer import invalid_request
 
 package_app = typer.Typer(
-    help="Inspect, validate or plan a local Creative Package ZIP."
+    help="Inspect, validate, plan or import a Creative Package ZIP."
 )
 
 
@@ -113,3 +117,56 @@ def plan_command(
             )
         typer.echo("Persistence: none. No approval or path reservation.")
     raise typer.Exit({"READY": 0, "BLOCKED": 1, "REVIEW": 3}[plan.status])
+
+
+@package_app.command("import")
+def import_command(
+    zip_path: Path,
+    profile: Annotated[Path, typer.Option("--profile")],
+    root: Root,
+    transport_root: Annotated[Path | None, typer.Option("--transport-root")] = None,
+    policy: Annotated[Path | None, typer.Option("--policy")] = None,
+    audience: Annotated[str | None, typer.Option()] = None,
+    objective: Annotated[str | None, typer.Option()] = None,
+    format_name: Annotated[str | None, typer.Option("--format")] = None,
+    json_output: JsonOutput = False,
+) -> None:
+    """Publish one verified episode or check an existing import without replacement."""
+    try:
+        request = ImportRequest(
+            archive=zip_path,
+            workspace_root=root,
+            transport_root=transport_root,
+            profile=profile,
+            policy=policy,
+            audience=audience,
+            objective=objective,
+            format_name=format_name,
+        )
+    except ValidationError:
+        result = invalid_request()
+    else:
+        result = import_package(request)
+    if json_output:
+        typer.echo(result.model_dump_json(by_alias=True))
+    else:
+        typer.echo(f"{result.episode_id or '-'} | {result.status}")
+        typer.echo(
+            f"Publication: {result.publication_state} | "
+            f"Destination: {result.destination_state}"
+        )
+        typer.echo(f"Recovery: {result.recovery_action}")
+        if result.normalized_fingerprint:
+            typer.echo(f"Normalized identity: {result.normalized_fingerprint}")
+        for item in result.findings:
+            typer.echo(f"{item.severity} {item.code} {item.field or ''} {item.message}")
+    raise typer.Exit(
+        {
+            "IMPORTED": 0,
+            "ALREADY_IMPORTED": 0,
+            "BLOCKED": 1,
+            "FAILED": 1,
+            "REVIEW": 3,
+            "CONFLICT": 4,
+        }[result.status]
+    )

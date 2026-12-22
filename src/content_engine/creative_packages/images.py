@@ -140,7 +140,7 @@ def _decode(data: bytes, limits: Limits, item: Image, report: PackageReport) -> 
             shell=False,
             env={"PATH": os.environ.get("PATH", os.defpath)},
         )
-    except (OSError, subprocess.TimeoutExpired) as exc:
+    except (FileNotFoundError, subprocess.TimeoutExpired) as exc:
         item.decode = "UNAVAILABLE"
         report.add(
             "IMAGE_DECODE_TIMEOUT"
@@ -150,6 +150,16 @@ def _decode(data: bytes, limits: Limits, item: Image, report: PackageReport) -> 
             item.path,
             severity="REVIEW",
         )
+        return
+    except (OSError, subprocess.SubprocessError):
+        item.decode = "UNAVAILABLE"
+        report.add(
+            "DECODER_FAILURE", "Decoder invocation failed. Check runtime.", item.path
+        )
+        return
+    if result.returncode < 0:
+        item.decode = "UNAVAILABLE"
+        report.add("DECODER_FAILURE", "Decoder terminated unexpectedly.", item.path)
         return
     if result.returncode:
         item.decode = "FAIL"

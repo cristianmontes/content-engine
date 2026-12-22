@@ -1,0 +1,198 @@
+{
+  "$defs": {
+    "EditorialProvenance": {
+      "additionalProperties": false,
+      "description": "Public field-level evidence without the underlying editorial text.",
+      "properties": {
+        "audience": {
+          "$ref": "#/$defs/Origin"
+        },
+        "conflicts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Conflicts",
+          "type": "array"
+        },
+        "format": {
+          "$ref": "#/$defs/Origin"
+        },
+        "objective": {
+          "$ref": "#/$defs/Origin"
+        },
+        "policyFingerprint": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Policyfingerprint"
+        },
+        "policyId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Policyid"
+        }
+      },
+      "required": [
+        "policyId",
+        "policyFingerprint",
+        "audience",
+        "objective",
+        "format",
+        "conflicts"
+      ],
+      "title": "EditorialProvenance",
+      "type": "object"
+    },
+    "Origin": {
+      "enum": [
+        "policy",
+        "explicit",
+        "both",
+        "missing",
+        "conflict"
+      ],
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Immutable receipt registered after the complete import prefix.",
+  "properties": {
+    "archiveBytes": {
+      "exclusiveMinimum": 0,
+      "title": "Archivebytes",
+      "type": "integer"
+    },
+    "archiveSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Archivesha256",
+      "type": "string"
+    },
+    "contentFingerprint": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Contentfingerprint",
+      "type": "string"
+    },
+    "editorial": {
+      "$ref": "#/$defs/EditorialProvenance"
+    },
+    "episodeId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Episodeid",
+      "type": "string"
+    },
+    "externalEpisodeId": {
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,127}$",
+      "title": "Externalepisodeid",
+      "type": "string"
+    },
+    "importerVersion": {
+      "pattern": "\\S",
+      "title": "Importerversion",
+      "type": "string"
+    },
+    "mappingPolicyVersion": {
+      "const": "1.0",
+      "title": "Mappingpolicyversion",
+      "type": "string"
+    },
+    "normalizationVersion": {
+      "const": "1.0",
+      "title": "Normalizationversion",
+      "type": "string"
+    },
+    "normalizedFingerprint": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Normalizedfingerprint",
+      "type": "string"
+    },
+    "packageType": {
+      "enum": [
+        "creative-package",
+        "creative-package-v1"
+      ],
+      "title": "Packagetype",
+      "type": "string"
+    },
+    "policyArtifactId": {
+      "anyOf": [
+        {
+          "const": "import-policy",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Policyartifactid"
+    },
+    "profileFingerprint": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Profilefingerprint",
+      "type": "string"
+    },
+    "registrationPrefixSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Registrationprefixsha256",
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "scriptId": {
+      "const": "import-script",
+      "title": "Scriptid",
+      "type": "string"
+    },
+    "sourceIds": {
+      "items": {
+        "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+        "type": "string"
+      },
+      "minItems": 8,
+      "title": "Sourceids",
+      "type": "array"
+    },
+    "workspaceMetadataSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Workspacemetadatasha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "archiveSha256",
+    "archiveBytes",
+    "editorial",
+    "schemaVersion",
+    "episodeId",
+    "externalEpisodeId",
+    "packageType",
+    "contentFingerprint",
+    "profileFingerprint",
+    "normalizedFingerprint",
+    "normalizationVersion",
+    "mappingPolicyVersion",
+    "sourceIds",
+    "scriptId",
+    "policyArtifactId",
+    "registrationPrefixSha256",
+    "workspaceMetadataSha256",
+    "importerVersion"
+  ],
+  "title": "ImportManifest",
+  "type": "object"
+}

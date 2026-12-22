@@ -6,10 +6,10 @@ from typing import Annotated
 import typer
 
 from .cli_common import JsonOutput, Root, command_errors
+from .creative_packages.receipt import verify_workspace
 from .domain import ContentProfile, EpisodeBrief
 from .storage.artifacts import register
 from .storage.paths import regular
-from .storage.verify import verify
 from .storage.workspace import initialize, inspect_workspace
 
 workspace_app = typer.Typer(help="Create and check local episode workspaces.")
@@ -49,7 +49,7 @@ def inspect_command(
 @workspace_app.command("verify")
 def verify_command(root: Root, workspace: str, json_output: JsonOutput = False) -> None:
     """Check registered files and report unexpected files."""
-    report = verify(root, workspace)
+    report = verify_workspace(root, workspace)
     if json_output:
         typer.echo(report.model_dump_json(by_alias=True))
     else:

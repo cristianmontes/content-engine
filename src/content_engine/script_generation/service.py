@@ -7,7 +7,8 @@ from pathlib import Path
 from pydantic import JsonValue
 
 from ..domain import ArtifactReference, GenerationProvenance
-from ..storage.artifacts import measure, register
+from ..storage.artifacts import _register, measure
+from ..storage.linux import writer
 from ..storage.paths import StorageError, regular, workspace_path
 from ..storage.workspace import read_editorial
 from .prompt import ScriptRequest, prepare
@@ -27,6 +28,18 @@ def validate_file(root: Path, workspace: str, source: Path) -> Assessment:
 
 
 def import_script(
+    root: Path,
+    workspace: str,
+    source: Path,
+    artifact_id: str,
+    prompt_sha256: str | None = None,
+) -> tuple[Assessment, ArtifactReference | None]:
+    """Record manual ingestion separately from any supplied generation claims."""
+    with writer(root, workspace):
+        return _import_locked(root, workspace, source, artifact_id, prompt_sha256)
+
+
+def _import_locked(
     root: Path,
     workspace: str,
     source: Path,
@@ -59,7 +72,7 @@ def import_script(
         prepared_input_sha256=digest,
         generated_at=datetime.now(UTC),
     )
-    ref = register(
+    ref = _register(
         root,
         workspace,
         script,

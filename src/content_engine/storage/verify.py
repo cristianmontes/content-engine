@@ -86,23 +86,33 @@ def verify(root: Path, workspace_id: str) -> Verification:
     """Validate snapshots and manifest before scanning without following links."""
     try:
         folder = workspace_path(root, workspace_id)
-    except (StorageError, ValidationError, OSError):
+    except (StorageError, ValidationError, FileNotFoundError, NotADirectoryError):
         return Verification(
             ok=False, findings=(Finding(path=".", status="invalid_path"),)
         )
+    except OSError:
+        return Verification(ok=False, findings=(Finding(path=".", status="io_error"),))
     try:
         read_metadata(folder)
-    except (StorageError, ValidationError, OSError):
+    except (StorageError, ValidationError, FileNotFoundError, NotADirectoryError):
         return Verification(
             ok=False,
             findings=(Finding(path="workspace.json", status="invalid_metadata"),),
         )
+    except OSError:
+        return Verification(
+            ok=False, findings=(Finding(path="workspace.json", status="io_error"),)
+        )
     try:
         manifest = read_manifest(folder)
-    except (StorageError, ValidationError, OSError):
+    except (StorageError, ValidationError, FileNotFoundError, NotADirectoryError):
         return Verification(
             ok=False,
             findings=(Finding(path="manifest.json", status="invalid_manifest"),),
+        )
+    except OSError:
+        return Verification(
+            ok=False, findings=(Finding(path="manifest.json", status="io_error"),)
         )
     findings = [
         Finding(path=e.reference.relative_path, status=_status(folder, e.reference))

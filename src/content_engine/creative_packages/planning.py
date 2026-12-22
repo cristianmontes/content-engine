@@ -37,7 +37,7 @@ def _document_bytes(path: Path, limits: Limits) -> bytes:
 
 
 def _editorial_inputs(
-    path: Path | None,
+    path: Path | EditorialPolicy | None,
     limits: Limits,
     audience: str | None,
     objective: str | None,
@@ -47,8 +47,8 @@ def _editorial_inputs(
     try:
         policy = (
             EditorialPolicy.model_validate_json(_document_bytes(path, limits))
-            if path is not None
-            else None
+            if isinstance(path, Path)
+            else path
         )
     except (OSError, ValueError, StorageError):
         findings.append(
@@ -248,6 +248,30 @@ def plan_package(
     visual_profile: VisualProfile | None = None,
 ) -> ImportPlan:
     """Plan against the exact full-validation read. No report input or bypass."""
+    return _plan(
+        path,
+        profile=profile,
+        policy=policy,
+        audience=audience,
+        objective=objective,
+        format_name=format_name,
+        limits=limits,
+        visual_profile=visual_profile,
+    )
+
+
+def _plan(
+    path: Path,
+    *,
+    profile: Path | ContentProfile,
+    policy: Path | EditorialPolicy | None = None,
+    audience: str | None = None,
+    objective: str | None = None,
+    format_name: str | None = None,
+    limits: Limits | None = None,
+    visual_profile: VisualProfile | None = None,
+) -> ImportPlan:
+    """Plan against the exact full-validation read. No report input or bypass."""
     bounds = limits or Limits()
     snapshot = _run(path, "validate", bounds, visual_profile or VisualProfile())
     r = snapshot.report
@@ -255,7 +279,11 @@ def plan_package(
     selected = None
     profile_hash = None
     try:
-        selected = ContentProfile.model_validate_json(_document_bytes(profile, bounds))
+        selected = (
+            ContentProfile.model_validate_json(_document_bytes(profile, bounds))
+            if isinstance(profile, Path)
+            else profile
+        )
         profile_hash = normalization.fingerprint(
             selected.model_dump(mode="json", by_alias=True)
         )

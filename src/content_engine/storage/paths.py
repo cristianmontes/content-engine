@@ -2,10 +2,14 @@
 
 import json
 from pathlib import Path
+from unicodedata import normalize
 
 from pydantic import TypeAdapter
 
 from ..domain.common import Contract, Identifier
+
+MAX_IMPORT_DOCUMENT = 32 << 20
+MAX_TREE_DEPTH = 128
 
 
 class StorageError(Exception):
@@ -53,3 +57,15 @@ def regular(path: Path) -> Path:
     if not path.is_file():
         raise StorageError("Expected an existing regular file")
     return path
+
+
+def collision_key(value: str) -> str:
+    """Compare portable names without changing the supplied spelling."""
+    return normalize("NFC", value).casefold()
+
+
+def private_parents(path: Path) -> None:
+    """Create each missing component privately, leaving existing modes alone."""
+    for parent in (*reversed(path.parents), path):
+        if not parent.exists():
+            parent.mkdir(mode=0o700, exist_ok=True)

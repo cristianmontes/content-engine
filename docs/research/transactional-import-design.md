@@ -2,8 +2,9 @@
 
 Architecture accepted for E.4.A including E.4.A.1. [ADR 0007](../adr/0007-transactional-creative-package-import.md)
 compares alternatives. The [compatibility audit](transactional-import-storage-audit.md)
-maps current behavior to code and tests. Everything below describes future
-work unless explicitly attributed to existing code.
+maps the pre-implementation baseline to code and tests. This document
+records the design. See [E.4.B implementation](../architecture.md#transactional-import)
+for tested behavior and production limitations.
 
 ## Ownership and layout
 
@@ -76,7 +77,7 @@ archive verification require a separately retained original. Content-addressed
 storage could share identical images but introduces reference ownership,
 garbage collection and cross-episode recovery. Defer it.
 
-## Contracts for future implementation
+## Contracts for transactional import
 
 Use the [common domain conventions](../../src/content_engine/domain/common.py)
 and [canonical storage serialization](../../src/content_engine/storage/paths.py).
@@ -89,7 +90,7 @@ The examples are synthetic design illustrations, with dummy digests.
 
 | Type | Fields and constraints |
 | --- | --- |
-| ImportRequest | Internal typed call only. Required archive, profile, workspaceRoot as explicit local Paths. Optional policy Path and audience, objective, format as nonblank text, default absent. Reuse plan_package keyword format_name. No wire version, implicit discovery, persistence, episode override or prior report argument. Paths never identify content. |
+| ImportRequest | Internal typed call only. Required archive, profile, workspaceRoot as explicit local Paths. Optional transportRoot Path protecting an existing ancestor of the ZIP directory (default that directory itself), policy Path and audience, objective, format as nonblank text, default absent. Reuse plan_package keyword format_name. No wire version, implicit discovery, persistence, episode override or prior report argument. Paths never identify content. |
 | ImportStatus | Literal result.status, six values in the decision table. No extra document. |
 | ImportFinding | Reuse [Finding](../../src/content_engine/creative_packages/report.py) with code, severity, sanitized message and nullable document, field and identifier. Add stable operational codes within its existing vocabulary. Preserve plan warnings and review evidence. |
 | ImportResult | Public versioned outcome for one responding invocation. Required fields and invariants below. No absolute paths or raw inputs. |
@@ -336,9 +337,10 @@ flowchart TD
    writes from serialized JSON. Changes to the inbox after capture cannot
    redirect extraction. A new invocation captures the new file.
 4. Preflight all IDs, portable destinations, storage dependencies, capacity
-   and source inventory. Probe the destination without following links. If
-   occupied, skip staging and go to the locked decision. This probe grants
-   no permission to publish or reuse.
+   and source inventory. After fresh validation take the episode lock,
+   reconcile a pending marker first and verify an occupied destination.
+   If absent release the lock before checking staging capacity and writing
+   the workspace. Repeat the authoritative checks in step 8.
 5. Call existing initialize with the private parent as root and the exact
    episode ID. Moving this child later preserves the folder-name bindings.
    Replay [members](../../src/content_engine/creative_packages/archive.py)
@@ -507,7 +509,7 @@ storage fault or power loss during the rename/sync interval can leave
 uncertain state. No absolute durability claim across WSL, host and hardware.
 See the [recovery matrix](transactional-import-failure-matrix.md).
 
-## Future CLI only
+## Single-package CLI
 
 ```bash
 content-engine package import \

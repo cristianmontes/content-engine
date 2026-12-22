@@ -1,0 +1,24 @@
+{
+  "destinationState": "VERIFIED",
+  "episodeId": "sample",
+  "findings": [],
+  "incomingProvenance": {
+    "archiveBytes": 8192,
+    "archiveSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "editorial": {
+      "audience": "explicit",
+      "conflicts": [],
+      "format": "explicit",
+      "objective": "explicit",
+      "policyFingerprint": null,
+      "policyId": null
+    }
+  },
+  "normalizedFingerprint": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+  "publicationState": "PUBLISHED",
+  "recoveryAction": "NONE",
+  "retryable": false,
+  "schemaVersion": "1.0",
+  "status": "IMPORTED",
+  "storedProvenance": null
+}

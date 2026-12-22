@@ -7,8 +7,9 @@ separate ownership and repositories.
 ## Current status
 
 The 0.1.0 CLI supports workspace storage, script planning and manual script
-import. Phase 5.1.E.3.B supports read-only inspection, validation and in-memory
-import planning for Creative Studio ZIPs. Package persistence remains future work.
+import. Phase 5.1.E.4.B adds single-package transactional import. Inspect, validate
+and plan remain read-only. Only synthetic imports have been exercised.
+Production validation is reserved for E.4.C.
 
 Supported Python: **>=3.12,<3.13** (initial environment: Python 3.12.3 on Ubuntu
 under WSL2). FFmpeg and FFprobe must be on PATH for doctor to pass. Their versions
@@ -127,6 +128,87 @@ a normalized fingerprint. No status implies approval, import or destination
 availability. See the [Python API](docs/architecture.md#read-only-import-planning)
 and [mapping table](docs/adr/0005-creative-package-planning.md).
 
+## Transactional package import
+
+This command writes to disk. Use a dedicated local Linux root with stable,
+trusted ancestors and a synthetic ZIP for testing. Use an absolute input path
+outside the root. Keep the original ZIP separately. The command never moves
+inbox files. For a read-only preview use `package plan` first.
+
+```bash
+root="$(mktemp -d)/episodes"
+content-engine package import /path/to/synthetic.zip \
+  --profile examples/profiles/mythology-cinematic-v1.json \
+  --policy examples/policies/mythology-shorts-v1.json \
+  --root "$root" --json
+content-engine workspace verify --root "$root" sample --json
+```
+
+The ZIP's containing directory is protected automatically. The workspace
+root must be disjoint from that directory, including ancestors and descendants.
+For example, use sibling directories `inbox/` and `episodes/`. To protect a
+larger transport tree including processing and archive directories, pass
+`--transport-root /path/to/transport`. It must be an existing directory
+containing the ZIP. Profile and policy directories are not transport roots.
+Use stable paths without symlinks or parent traversal.
+
+Use the returned episodeId in place of sample. The profile and root are
+required. The same manual --audience, --objective and --format resolution
+rules as planning apply. Removing --json gives a human summary. Each call
+captures a private ZIP and requires fresh full validation including FFmpeg.
+A previous plan cannot authorize a write. No approval or rendering occurs.
+
+| Exit | Status | Operator response |
+| --- | --- | --- |
+| 0 | IMPORTED | A new verified workspace is visible. |
+| 0 | ALREADY_IMPORTED | Reused without modifying the existing episode. |
+| 1 | BLOCKED | Correct the input or unsupported filesystem capability. |
+| 1 | FAILED | Check publicationState, destinationState and recoveryAction before proceeding. |
+| 2 | Usage error | Check command arguments. |
+| 3 | REVIEW | Resolve missing information, references or decoder availability. |
+| 4 | CONFLICT | Preserve the existing workspace. Check identity and integrity independently. |
+
+Original member bytes live in artifacts/source/. The normalized script is
+artifacts/scripts/import-script.json. The optional canonical policy and
+immutable receipt live under artifacts/import/ as editorial-policy.json and
+receipt.json. Root brief.json and profile.json are canonical snapshots.
+The receipt binds the original registration prefix. Later narration and
+render registrations remain in the same workspace manifest. The CLI
+workspace verify command checks the receipt when registered, including
+source and semantic identities, without the inbox or additional decoding.
+
+Recompression can produce ARCHIVE_REPACKAGED. A changed policy label or
+equivalent manual values can produce EDITORIAL_PROVENANCE_CHANGED. Compare
+storedProvenance and incomingProvenance. Both warnings permit reuse only
+after the original members, profile, normalized identity, versions and
+workspace pass verification. A changed original, including metadata, or
+a changed profile (including displayName) conflicts.
+
+### Import recovery
+
+A FAILED result can have PUBLISHED state. UNKNOWN means the rename outcome
+is uncertain. Preserve the root, .locks and .transactions in both cases.
+Never delete a lock file, pending marker, abandoned transaction or final
+workspace to force a retry. For RECONCILE inspect the destination and repeat
+the single request with stable inputs to run locked reconciliation. Only
+a proven publication can be reused. A proven unpublished stage returns
+RETRY for a separate fresh invocation. Unresolved evidence requires operator
+inspection and trusted backups. A killed process may leave no response.
+CLEANUP_PENDING calls for manual inspection of private remnants.
+For STORAGE_FULL check both free space and inodes. A busy writer can time
+out after five seconds. A timeout with a visible pending marker requires
+RECONCILE. Allow the active writer to finish first. Inconclusive workspace
+reads also require reconciliation. For DECODER_FAILURE inspect the local
+FFmpeg runtime before trying again. Only RETRY sets retryable to true.
+
+Use a private, user-owned root without group or world write permission.
+Pre-provision the production root. For isolated tests the final component
+may be created under an existing trusted parent. Linux requires procfs,
+hard links, working advisory locks, directory sync and same-mount atomic
+rename without replacement. Network shares and Windows drive mounts are
+unsupported. See [implementation and limits](docs/architecture.md#transactional-import)
+and the [recovery matrix](docs/research/transactional-import-failure-matrix.md).
+
 ## Development and quality gates
 
 ```bash
@@ -156,7 +238,7 @@ Run from the repository root in the activated environment.
 ```bash
 content-engine validate brief examples/brief.json
 content-engine schema export script
-for name in artifact brief profile provenance script workspace manifest plan
+for name in artifact brief profile provenance script workspace manifest plan import-manifest import-result
 do
     content-engine validate "$name" "examples/$name.json" || exit 1
     content-engine schema export "$name" | diff - "schemas/$name.schema.json" || exit 1
@@ -172,6 +254,8 @@ file to review changes. The checked-in [schemas](schemas/) come from Pydantic
 | Name | Model | Illustrative input |
 | --- | --- | --- |
 | editorial-policy | EditorialPolicy | [Mythology shorts](examples/policies/mythology-shorts-v1.json) |
+| import-manifest | ImportManifest | [Synthetic receipt](examples/import-manifest.json) |
+| import-result | ImportResult | [Synthetic outcome](examples/import-result.json) |
 | plan | PlanReport | [Synthetic proposal](examples/plan.json) |
 | brief | EpisodeBrief | [Prometheus request](examples/brief.json) |
 | profile | ContentProfile | [Editorial preferences](examples/profile.json) |

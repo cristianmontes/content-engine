@@ -13,7 +13,7 @@ provider integrations have been implemented.
 
 Phase 5.1.E.2 implements an anti-corruption layer in
 `content_engine.creative_packages`. The external producer is Creative Studio.
-The consumer is a local read-only check. This is distinct from the proposed
+The read-only checks also supply the transactional importer. This is distinct from the proposed
 renderer handoff. The historical [audit](research/creative-package-contract-audit.md)
 describes the sample. The development tool remains independent of the CLI.
 
@@ -322,10 +322,115 @@ manifest or establish media semantics.
 See [ADR-0003](adr/0003-workspace-storage.md) for failure boundaries and
 the [CLI guide](../README.md#workspace-workflow) for operation.
 
-[Accepted ADR 0007](adr/0007-transactional-creative-package-import.md)
-defines private staging and atomic publication without replacement for a
-complete Creative Package workspace. Transactional import remains unimplemented.
-Current package planning is read-only.
+## Transactional import
+
+E.4.B implements [ADR 0007](adr/0007-transactional-creative-package-import.md)
+for one episode at a time. The read-only planner and its fingerprint
+algorithms remain unchanged in meaning. See the [CLI and recovery guide](../README.md#transactional-package-import).
+The Python entry point takes a typed request.
+
+```python
+from pathlib import Path
+from content_engine.creative_packages import ImportRequest, import_package
+
+request = ImportRequest(
+    archive=Path("/path/to/synthetic.zip"),
+    workspace_root=Path("/path/to/private-workspaces"),
+    profile=Path("examples/profiles/mythology-cinematic-v1.json"),
+    policy=Path("examples/policies/mythology-shorts-v1.json"),
+)
+result = import_package(request)
+```
+
+[Importer](../src/content_engine/creative_packages/importer.py) reads validated
+inputs once, captures the archive and builds a fresh full plan. Private
+[transactions](../src/content_engine/creative_packages/transaction.py) have
+0700 directories, an owner record bound to the directory inode and a live
+lease. The bounded member reader replays the private ZIP. Each stream must
+match its planned reference before registration. Temporary episode storage
+uses ordinary initialization and registrations with separate private locks.
+
+[Receipt verification](../src/content_engine/creative_packages/receipt.py)
+checks storage integrity, the hash of workspace metadata, canonical snapshots,
+earlier dependencies, the receipt registration and a hash of the ordered
+initial registration prefix. It reconstructs the original member fingerprint
+and normalization from stored bytes. Stored header checks reuse the document
+and semantic pipeline without claiming fresh media decoding. Import compares
+these original hashes and sizes with freshly decoded and validated input.
+Read-only offline verification cannot recheck absent historical ZIP bytes,
+recover an erased receipt and history, or authenticate coordinated tampering.
+
+[Linux primitives](../src/content_engine/storage/linux.py) use stable per-ID
+flock files across initialization, registration, manual script import and
+the transactional commit. A fresh READY plan precedes the first locked
+check for pending publication and existing destinations. Only an absent
+episode needs private materialization. Release the episode lock during
+that work and repeat both checks under the final lock.
+All managed writers respect pending markers. Under lock recheck the root,
+mount IDs, owner evidence, stage identity and tree observations. Sync files
+and directories bottom up and persist .locks/&lt;episode&gt;.pending before
+renameat2(RENAME_NOREPLACE). Sync both affected parents after rename and
+verify the visible episode before clearing and syncing the marker directory.
+The marker carries a safe token, expected identities and inode evidence.
+Reconciliation verifies the historical transaction independently and never
+promotes an abandoned stage. Retain old private evidence for inspection.
+The [result invariants](research/transactional-import-failure-matrix.md#result-invariants)
+separate this attempt from an already occupied name.
+
+### Corrective implementation in E.4.B.1
+
+The optional ImportRequest.transport_root (CLI `--transport-root`) extends
+protection from the ZIP directory to a specified existing ancestor.
+Reject overlap before root creation. Check path components and existing
+directory identities. Workspace ancestors must belong to the caller or
+root. Reject group/world writable ancestors except sticky directories
+such as /tmp. Keep ancestors and mounts stable and exclude bind aliases
+into protected subtrees. Inode comparisons cannot discover every alternate
+mount of a deeper subtree. Provision a dedicated root for each installation.
+
+New managed directories request 0700 and files 0600, including intermediate
+parents. Existing permissions are never repaired automatically. Admission
+checks registered prefixes and physical components using the same NFC and
+case folding as deep verification. Apply the same depth and import history
+size bounds before registering additional artifacts.
+
+Incomplete owner setup leaves private remnants for inspection with
+CLEANUP_PENDING. Explicit verification errors distinguish invalid evidence
+from incomplete reads. Operational decoder errors yield FAILED with
+DECODER_FAILURE. Missing FFmpeg and timeouts still require REVIEW.
+Reused results validate archive sizes and require exactly the applicable
+provenance warnings. These cross-field checks run in the typed validator.
+
+In a temporary synthetic experiment, three pairs of processes reused one
+episode with a 64 MiB downstream file and a mocked decoder. Entry through
+the writer context took 3–4 ms uncontended and 180–205 ms for the second
+process. Lock sections lasted 196–218 ms, including 195–217 ms for deep
+verification. End-to-end reuse took 239–435 ms. This small cached sample
+supports keeping the five-second timeout for now. Large renders, slow disks
+and sustained contention require separate measurements.
+
+Manual ingestion calls _register under an existing writer lock. Receipt
+verification depends on _normalize and _check_members. Changes to these
+internal interfaces must preserve lock ownership and compatibility with
+historical receipt versions.
+
+### Verified scope and residual risks
+
+Synthetic tests on temporary WSL2 ext4 storage exercised exclusive rename,
+hard links, file and directory fsync, independent-process locks, races and
+process exit on both sides of rename. See [failure tests](../tests/test_import_recovery.py)
+and [import tests](../tests/test_package_import.py). The importer checks
+mount IDs using procfs and admits ext4, xfs, btrfs, tmpfs and overlay for
+local capability probes. Admission alone does not qualify a production
+mount. Volatile or layered filesystems are unsuitable for durable masters.
+
+Keep the owner, ancestors and mount stable. Descriptor-relative operations
+protect control files, capture and publication. Existing workspace helpers
+also use path-based calls under the cooperative writer model. Unmanaged
+same-user changes can race those calls. Do not mix older writers with a
+managed root. Sync requests cannot guarantee host power-loss recovery.
+Suspected storage loss or ambiguous evidence requires operator review.
+No production root or real package import was tested in E.4.B.
 
 ## Proposed artifact lifecycle
 

@@ -2,6 +2,7 @@
 
 import struct
 import zlib
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -79,10 +80,21 @@ class _Snapshot:
 
 def _run(path: Path, mode: Mode, limits: Limits, profile: VisualProfile) -> _Snapshot:
     r = PackageReport(mode=mode, depth="full" if mode == "validate" else "headers")
+    return _check_members(r, members(path, limits, r), limits, profile)
+
+
+def _check_members(
+    r: PackageReport,
+    items: Iterator[tuple[str, bytes]],
+    limits: Limits,
+    profile: VisualProfile,
+) -> _Snapshot:
+    """Apply the same document and relationship checks to measured members."""
+    mode = r.mode
     docs: dict[str, Document] = {}
     encountered = set()
     try:
-        for name, raw in members(path, limits, r):
+        for name, raw in items:
             if name.endswith(".png"):
                 examine(raw, r, limits, profile)
             else:

@@ -1,7 +1,8 @@
 # ADR 0007 — Publish a fully verified episode workspace once
 
 Accepted for Phase 5.1.E.4.A, including the refinements from Phase 5.1.E.4.A.1.
-This decision covers the architecture. The transactional importer remains unimplemented.
+Implementation status for E.4.B is recorded in the
+[architecture guide](../architecture.md#transactional-import).
 
 ## Context
 
@@ -77,6 +78,6 @@ includes ContentProfile.displayName. Changing only that label also changes
 normalizedFingerprint and would cause CONFLICT under this decision.
 Any future exclusion requires a separate compatibility review.
 
-Implementation belongs to E.4.B.
+E.4.B covers implementation and synthetic testing.
 Before E.4.C qualify the selected mount and authorize an isolated Icarus
 trial. Prometheus remains under REVIEW for its external references.

@@ -1,5 +1,6 @@
 """Staged initialization and read-only workspace inspection."""
 
+import os
 from datetime import UTC, datetime
 from hashlib import sha256
 from pathlib import Path
@@ -7,8 +8,15 @@ from tempfile import TemporaryDirectory
 
 from ..domain import ArtifactReference, ContentProfile, EpisodeBrief
 from ..domain.common import Record
+from .linux import CREATE, directory, rename_exclusive, writer
 from .manifest import ArtifactManifest, Timestamp, WorkspaceMetadata
-from .paths import StorageError, canonical_json, regular, workspace_path
+from .paths import (
+    StorageError,
+    canonical_json,
+    private_parents,
+    regular,
+    workspace_path,
+)
 
 
 def initialize(
@@ -38,16 +46,34 @@ def initialize(
         profile_sha256=sha256(pdata).hexdigest(),
     )
     manifest = ArtifactManifest(schema_version="1.0", workspace_id=name, entries=())
-    target.parent.mkdir(parents=True, exist_ok=True)
+    private_parents(target.parent)
     with TemporaryDirectory(dir=target.parent, prefix=".init-") as staging:
-        stage = Path(staging)
-        (stage / "artifacts").mkdir()
-        (stage / "reports").mkdir()
-        (stage / "brief.json").write_bytes(bdata)
-        (stage / "profile.json").write_bytes(pdata)
-        (stage / "manifest.json").write_bytes(canonical_json(manifest))
-        (stage / "workspace.json").write_bytes(canonical_json(metadata))
-        stage.rename(target)
+        parent = Path(staging)
+        stage = parent / "draft"
+        stage.mkdir(mode=0o700)
+
+        (stage / "artifacts").mkdir(mode=0o700)
+        (stage / "reports").mkdir(mode=0o700)
+        for filename, data in (
+            ("brief.json", bdata),
+            ("profile.json", pdata),
+            ("manifest.json", canonical_json(manifest)),
+            ("workspace.json", canonical_json(metadata)),
+        ):
+            with os.fdopen(os.open(stage / filename, CREATE, 0o600), "wb") as out:
+                if out.write(data) != len(data):
+                    raise StorageError("Incomplete workspace write")
+        # The only ordinary rename is inside this private, fresh directory.
+        stage.rename(parent / "ready")
+        with (
+            writer(target.parent, name),
+            directory(parent) as src,
+            directory(target.parent) as dst,
+        ):
+            try:
+                rename_exclusive(src, "ready", dst, name)
+            except FileExistsError as exc:
+                raise StorageError("Workspace already exists") from exc
     return metadata
 
 
