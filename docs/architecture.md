@@ -322,6 +322,11 @@ manifest or establish media semantics.
 See [ADR-0003](adr/0003-workspace-storage.md) for failure boundaries and
 the [CLI guide](../README.md#workspace-workflow) for operation.
 
+[Accepted ADR 0007](adr/0007-transactional-creative-package-import.md)
+defines private staging and atomic publication without replacement for a
+complete Creative Package workspace. Transactional import remains unimplemented.
+Current package planning is read-only.
+
 ## Proposed artifact lifecycle
 
 Filesystem-based persistence is sufficient for the MVP. Intermediate artifacts
