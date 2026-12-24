@@ -8,8 +8,9 @@ separate ownership and repositories.
 
 The 0.1.0 CLI supports workspace storage, script planning and manual script
 import. Phase 5.1.E.4.B adds single-package transactional import. Inspect, validate
-and plan remain read-only. Only synthetic imports have been exercised.
-Production validation is reserved for E.4.C.
+and plan remain read-only. The [E.4.C integration benchmark](docs/research/icarus-transactional-import-benchmark.md)
+verified Icarus import and reuse in isolation. Prometheus remained under review.
+Production filesystem qualification is pending.
 
 Supported Python: **>=3.12,<3.13** (initial environment: Python 3.12.3 on Ubuntu
 under WSL2). FFmpeg and FFprobe must be on PATH for doctor to pass. Their versions
