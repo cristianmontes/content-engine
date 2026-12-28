@@ -10,7 +10,7 @@ The 0.1.0 CLI supports workspace storage, script planning and manual script
 import. Phase 5.1.E.4.B adds single-package transactional import. Inspect, validate
 and plan remain read-only. The [E.4.C integration benchmark](docs/research/icarus-transactional-import-benchmark.md)
 verified Icarus import and reuse in isolation. Prometheus remained under review.
-Phase 5.1.F.2.C adds [read-only batch discovery](#read-only-batch-discovery).
+Phases F.3 and F.4 add [batch preparation and script export](#batch-preparation-and-script-export).
 Production filesystem qualification is pending.
 
 Supported Python: **>=3.12,<3.13** (initial environment: Python 3.12.3 on Ubuntu
@@ -134,7 +134,7 @@ and [mapping table](docs/adr/0005-creative-package-planning.md).
 
 Run from this repository in the activated environment. Point the transport
 root at the studio containing `inbox/`. Use a separate workspace root.
-The workspace root and missing parents stay absent.
+The following commands leave missing workspace directories absent.
 
 ```bash
 studio="$HOME/workspace/creative-studio"
@@ -148,10 +148,10 @@ content-engine batch prepare --studio "$studio" --root "$root" \
 
 Both commands accept `--studio` or `--transport-root`, repeatable mapped
 `--episode` IDs and `--json`. Inspect checks headers and package integrity.
-Prepare requires a profile and `--dry-run`. Supply a policy or use
+Prepare requires a profile. Supply a policy or use
 `--audience`, `--objective` and `--format` as in package planning.
 Full validation uses the existing local FFmpeg PNG decoder. Missing decoding
-or unresolved intent requires review. Neither command publishes anything.
+or unresolved intent requires review. Both examples above are read-only.
 
 Only direct portable ZIP filenames are considered, regardless of ZIP suffix
 case. Other regular files are skipped. Unsafe entries are reported.
@@ -183,6 +183,24 @@ content-engine validate batch-report "$report"
 
 See the [read-only benchmark](docs/research/batch-discovery-dry-run-benchmark.md)
 and [scope and limitations](docs/architecture.md#read-only-batch-evaluation).
+
+## Batch preparation and script export
+
+**Omitting `--dry-run` writes to both roots.** Use a trusted local Studio
+and a separate workspace root with an existing parent. To execute the
+[preview example](#read-only-batch-discovery) for Icarus, run
+
+```bash
+content-engine batch prepare --studio "$studio" --root "$root" \
+  --profile "$profile" --policy "$policy" --episode icarus --json
+```
+
+Omit `--episode` to include the entire inbox. Each eligible episode is
+imported or verified independently. Its canonical UTF-8 narration appears
+at `$studio/narration-scripts/{episodeId}/{exportSha256}.txt`. An episode
+can finish even when the batch exits for review or failure. Inspect each
+import's recovery action. Rerun after interruption to verify and reuse
+matching files. Resolve modified exports manually. Audio remains unevaluated.
 
 ## Transactional package import
 
@@ -332,7 +350,7 @@ file to review changes. The checked-in [schemas](schemas/) come from Pydantic
 The [readiness and batch contracts](docs/architecture.md#batch-preparation-and-external-narration)
 validate supplied evidence in memory. The mixed report is a valid document
 even though its aggregate outcome is CONFLICT. Generic validation returns
-0 for that document. Managed exports and audio checks remain future work.
+0 for that document. Audio discovery and checks remain future work.
 
 All examples are illustrative and unapproved. The Spanish excerpt combines
 the first sentence of voice laboratory Script C with Script A. It does not

@@ -50,7 +50,7 @@ class WorkspaceBoundary:
         if self.root == self.anchor:
             fs.trusted(info, folder=True)
         else:
-            _trust_ancestor(info)
+            trust_ancestor(info)
 
     def check_observation(self) -> None:
         """A preview must not adopt new components observed after preflight."""
@@ -61,7 +61,8 @@ class WorkspaceBoundary:
                 raise StorageError("Destination boundary changed")
 
 
-def _trust_ancestor(info: os.stat_result) -> None:
+def trust_ancestor(info: os.stat_result) -> None:
+    """Apply shared owner and sticky-bit rules to a writable tree ancestor."""
     if info.st_uid not in (0, os.geteuid()) or (
         info.st_mode & 0o022 and not info.st_mode & stat.S_ISVTX
     ):
@@ -111,7 +112,7 @@ def workspace_boundary(
         raise InputError("ROOT_OVERLAP")
     for path, info in chain.items():
         if path != root:
-            _trust_ancestor(info)
+            trust_ancestor(info)
     anchor = next(reversed(chain))
     with fs.directory(anchor) as fd:
         if fs.identity(os.fstat(fd)) != fs.identity(chain[anchor]):

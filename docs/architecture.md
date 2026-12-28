@@ -459,8 +459,8 @@ registries or speculative interfaces during bootstrap.
 
 [ADR 0008](adr/0008-batch-preparation-and-external-narration.md) is accepted
 for Phase 5.1.F.1.A. Phase 5.1.F.2.B implements the in-memory contracts.
-Explicit sequential jobs
-will reuse [transactional import](#transactional-import) per episode and
+Explicit sequential jobs in F.3 and F.4
+reuse [transactional import](#transactional-import) per episode and
 publish immutable canonical text separately in transport storage.
 Provider-independent audio filenames identify candidates only.
 The [readiness design](research/external-narration-readiness-design.md)
@@ -588,7 +588,7 @@ itself.
 
 Phase 5.1.F.2.C adds a [thin CLI](../src/content_engine/batch_cli.py)
 over [sequential evaluation](../src/content_engine/batch_service.py).
-The only preparation path requires dry-run. No transaction, staging,
+In dry-run mode no transaction, staging,
 writer lock, control file, recovery, export or audio discovery runs.
 The service assumes stable, cooperative local Linux storage. It pins the
 inbox without following links, sorts names by normalized spelling and
@@ -656,16 +656,31 @@ visible path component or an episode appearing between reads yields
 DESTINATION_UNVERIFIABLE. Both fail the row. Existing imports still require
 receipt verification. Observation takes no writer lock and performs no
 recovery. Changes between samples or after a final read can escape detection.
-Future F.3 execution must revalidate under coordination.
+Execution revalidates under transaction coordination.
 
 The [batch tests](../tests/test_batch_service.py) compare both callers
 against explicit configuration outcomes and inject changes at observation
 boundaries, checking filesystem preservation. F-09 remains open pending
 progressively larger synthetic inventory and metadata benchmarks.
-F.3 still needs private capture bound to the selected archive digest, mapped
-ID and effective configuration, fresh full validation and locked checks.
-F.4 owns export, F.5 audio discovery and association, and F.6 integration
-and narration readiness validation. No production storage is qualified here.
+
+### Executed preparation and narration export
+
+Without `--dry-run`, F.3 discovers and groups inputs afresh. It skips
+ambiguous, ineligible and conflicting rows. Each selected import compares
+the reloaded profile and policy, private archive digest and freshly mapped
+episode with the selection before publication. ADR 0007 owns locked
+destination checks and pending reconciliation. Each row retains its import
+result independently of later failures. Successful episodes stay published.
+
+The [F.4 exporter](../src/content_engine/narration_export.py) reacquires
+the episode lock, verifies the receipt and reads its registered script.
+It encodes `narrative_text()` unchanged as UTF-8, with double LF between
+segments, no BOM and no final newline. It syncs a private file, renames
+without replacement, checks the winner and syncs the directory. Only then
+does it register immutable v1 evidence against the receipt and script.
+A retry can complete missing evidence for identical bytes. Conflicts and
+orphan registrations require inspection. The roots share no atomic commit.
+Discovery stays NOT_EVALUATED until F.5. Production qualification is pending.
 
 ## MVP direction and non-goals
 

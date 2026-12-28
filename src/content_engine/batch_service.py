@@ -1,4 +1,4 @@
-"""Read-only, sequential inventory and import previews for a trusted local studio."""
+"""Sequential discovery, preview and preparation for a trusted local studio."""
 
 import os
 import stat
@@ -16,7 +16,8 @@ from .batch import BatchEpisodeResult, BatchReport, Outcome, summarize
 from .creative_packages import planning, receipt
 from .creative_packages.archive import Reject, _directory, _layout, stream_members
 from .creative_packages.boundaries import WorkspaceBoundary, workspace_boundary
-from .creative_packages.importer import _load, _reuse_warnings
+from .creative_packages.import_models import ImportRequest, ImportSelection
+from .creative_packages.importer import _load, _reuse_warnings, import_package
 from .creative_packages.mapping import Identifiers, MappingError
 from .creative_packages.normalization import fingerprint
 from .creative_packages.plan_models import ImportPlan
@@ -32,6 +33,12 @@ from .creative_packages.transaction import InputError, Stamp, source, stamp
 from .domain import ContentProfile, EditorialPolicy
 from .domain.artifacts import PortablePath
 from .domain.common import Identifier
+from .narration_export import (
+    ExportConflict,
+    IncompatibleText,
+    export_script,
+    qualify_studio,
+)
 from .readiness import Eligibility, EpisodeReadiness, WorkspaceState
 from .storage import linux as fs
 from .storage.paths import StorageError, collision_key
@@ -42,7 +49,7 @@ _LIMITS = Limits()
 
 @dataclass(frozen=True)
 class Preview:
-    """Inputs for simulation only. No execution switch exists in the service."""
+    """Configuration shared by preview and fresh execution."""
 
     root: Path
     profile: Path
@@ -381,10 +388,126 @@ def _check_changes(
             )
 
 
+def _execute(
+    row: BatchEpisodeResult, studio: Path, config: _Config, safe: bool
+) -> BatchEpisodeResult:
+    ready = row.readiness
+    if not ready or (
+        row.outcome not in ("PLANNED", "COMPLETED") and ready.workspace != "PENDING"
+    ):
+        return row
+    assert row.source_path and row.archive_sha256
+    options = config.preview
+    workspace: WorkspaceState = "NOT_EVALUATED"
+    eligibility: Eligibility = "READY"
+    outcome: Outcome = "FAILED"
+    script: Literal["NOT_EVALUATED", "EXPORTED", "CONFLICT", "UNAVAILABLE"] = (
+        "NOT_EVALUATED"
+    )
+    export = None
+    created = False
+    result = None
+    findings: list[Finding] = []
+    if not safe:
+        findings.append(
+            _issue("EXECUTION_ABORTED", "Check inventory and storage before retrying.")
+        )
+    else:
+        try:
+            request = ImportRequest(
+                archive=studio / row.source_path,
+                transport_root=studio,
+                workspace_root=config.boundary.root,
+                profile=options.profile,
+                policy=options.policy,
+                audience=options.audience,
+                objective=options.objective,
+                format_name=options.format_name,
+                selection=ImportSelection(
+                    episode_id=ready.episode_id,
+                    archive_sha256=row.archive_sha256,
+                    profile=config.profile,
+                    policy=config.policy,
+                ),
+            )
+            result = import_package(request)
+        except ValidationError:
+            findings.append(_issue("INVALID_REQUEST", "Check import parameters."))
+    if result:
+        if result.destination_state in ("VERIFIED", "INVALID"):
+            workspace = result.destination_state
+        elif result.destination_state == "ABSENT":
+            workspace = "MISSING"
+        if result.status == "IMPORTED" or result.status == "ALREADY_IMPORTED":
+            try:
+                export, created = export_script(studio, config.boundary.root, result)
+                script = "EXPORTED"
+                outcome = "COMPLETED"
+            except ExportConflict:
+                script = "CONFLICT"
+                outcome = "CONFLICT"
+                findings.append(
+                    _issue("EXPORT_CONFLICT", "Inspect existing narration evidence.")
+                )
+            except IncompatibleText:
+                outcome = "REVIEW"
+                findings.append(
+                    _issue(
+                        "EXPORT_TEXT_REVIEW", "Check narrative boundaries.", "REVIEW"
+                    )
+                )
+            except (StorageError, OSError, MappingError, ValidationError, InputError):
+                script = "UNAVAILABLE"
+                findings.append(
+                    _issue(
+                        "EXPORT_FAILED",
+                        "Verify workspace and export storage before retrying.",
+                    )
+                )
+        else:
+            outcome = result.status
+            if result.status in ("BLOCKED", "REVIEW"):
+                eligibility = result.status
+            elif result.status == "FAILED":
+                eligibility = "UNAVAILABLE"
+    return BatchEpisodeResult(
+        schema_version="1.0",
+        operation="prepare",
+        source_path=row.source_path,
+        archive_sha256=row.archive_sha256,
+        outcome=outcome,
+        findings=tuple(findings),
+        import_result=result,
+        export_created=created,
+        readiness=EpisodeReadiness(
+            schema_version="1.0",
+            episode_id=ready.episode_id,
+            workspace=workspace,
+            eligibility=eligibility,
+            script=script,
+            export=export,
+            discovery="NOT_EVALUATED",
+        ),
+    )
+
+
+def prepare_batch(
+    studio: Path, *, preview: Preview, episodes: tuple[str, ...] = ()
+) -> BatchReport:
+    """Discover from scratch, then execute independent transactions in ID order."""
+    return _evaluate(studio, preview=preview, episodes=episodes, execute=True)
+
+
 def evaluate_batch(
     studio: Path, *, preview: Preview | None = None, episodes: tuple[str, ...] = ()
 ) -> BatchReport:
     """Observe an inventory and optionally project preparation, never execute it."""
+    return _evaluate(studio, preview=preview, episodes=episodes, execute=False)
+
+
+def _evaluate(
+    studio: Path, *, preview: Preview | None, episodes: tuple[str, ...], execute: bool
+) -> BatchReport:
     mode: Mode = "prepare" if preview else "inspect"
     selected = set(episodes)
     config = None
@@ -448,12 +571,26 @@ def evaluate_batch(
             findings.append(
                 _issue("INBOX_UNAVAILABLE", "Check studio and inbox access.")
             )
+    if execute and config:
+        safe = not any(
+            f.code in ("INVENTORY_CHANGED", "INBOX_UNAVAILABLE") for f in findings
+        )
+        try:
+            qualify_studio(studio)
+        except (StorageError, OSError):
+            findings.append(
+                _issue(
+                    "EXPORT_ROOT_UNSAFE", "Check Studio and narration-scripts storage."
+                )
+            )
+            safe = False
+        rows = [_execute(row, studio, config, safe) for row in rows]
     results = tuple(rows)
     diagnostics = tuple(findings)
     totals, outcome = summarize(results, diagnostics)
     key = fingerprint(
         [
-            mode,
+            "execute" if execute else mode,
             sorted(selected),
             config.profile.model_dump(mode="json") if config else None,
             config.policy.model_dump(mode="json") if config and config.policy else None,
@@ -468,7 +605,7 @@ def evaluate_batch(
         schema_version="1.0",
         operation_id="batch-" + key,
         operation=mode,
-        dry_run=preview is not None,
+        dry_run=preview is not None and not execute,
         results=results,
         findings=diagnostics,
         totals=totals,

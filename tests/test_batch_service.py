@@ -1,4 +1,4 @@
-"""Read-only batch behavior on disposable studio and workspace trees."""
+"""Batch discovery, preparation and export on disposable studio and workspace trees."""
 
 import os
 import subprocess
@@ -12,7 +12,7 @@ from zipfile import ZipFile
 import pytest
 from typer.testing import CliRunner
 
-from content_engine import batch_service
+from content_engine import batch_service, narration_export
 from content_engine.batch import BatchReport
 from content_engine.batch_service import Preview, evaluate_batch
 from content_engine.cli import app
@@ -23,6 +23,9 @@ from content_engine.creative_packages import (
     receipt,
 )
 from content_engine.creative_packages.boundaries import WorkspaceBoundary
+from content_engine.creative_packages.import_models import ImportResult
+from content_engine.creative_packages.transaction import read_at
+from content_engine.domain import ScriptDocument
 from content_engine.storage import linux as fs
 from content_engine.storage.paths import canonical_json
 from tests.test_creative_packages import DECODER, Files, _cover, _edit, _files
@@ -161,8 +164,12 @@ def test_read_only(studio: Path, preview: Preview, decoder: Mock) -> None:
 
 def test_cli_modes(studio: Path, preview: Preview, decoder: Mock) -> None:
     package(studio)
-    with patch("content_engine.batch_cli.evaluate_batch", side_effect=AssertionError):
-        assert CliRunner().invoke(app, args(studio, preview)).exit_code == 2
+    with patch("content_engine.batch_cli.prepare_batch", side_effect=AssertionError):
+        assert (
+            CliRunner().invoke(app, [*args(studio, preview), "--dry-run"]).exit_code
+            == 0
+        )
+    decoder.reset_mock()
     result = cli(["batch", "inspect", "--transport-root", str(studio)], 0)
     assert not result.dry_run and not result.totals.eligible
     decoder.assert_not_called()
@@ -522,3 +529,207 @@ def test_concurrent_observation(studio: Path, preview: Preview, event: str) -> N
     else:
         assert injected and row.readiness.workspace == "UNAVAILABLE"
         assert "DESTINATION_UNVERIFIABLE" in {f.code for f in row.findings}
+
+
+def test_execute(studio: Path, preview: Preview) -> None:
+    preview.root.parent.mkdir()
+    package(studio)
+    first = cli(args(studio, preview), 0).results[0]
+    assert first.import_result and first.import_result.status == "IMPORTED"
+    assert first.export_created and first.readiness and first.readiness.export
+    export = first.readiness.export
+    path = studio / export.relative_path
+    data = path.read_bytes()
+    assert sha256(data).hexdigest() == export.export_sha256
+    assert data == (
+        ScriptDocument.model_validate_json(
+            (preview.root / "sample" / export.script.relative_path).read_bytes()
+        )
+        .narrative_text()
+        .encode()
+    )
+    before = _inventory(studio)
+    manifest = preview.root / "sample/manifest.json"
+    history = manifest.read_bytes()
+    again = cli(args(studio, preview), 0).results[0]
+    assert again.import_result and again.import_result.status == "ALREADY_IMPORTED"
+    assert again.readiness == first.readiness and not again.export_created
+    assert_unchanged(studio, before)
+    assert manifest.read_bytes() == history
+    path.write_bytes(b"edited")
+    conflict = cli(args(studio, preview), 4).results[0]
+    assert conflict.readiness and conflict.readiness.script == "CONFLICT"
+    assert path.read_bytes() == b"edited" and manifest.read_bytes() == history
+
+
+def test_resume_export(studio: Path, preview: Preview) -> None:
+    preview.root.parent.mkdir()
+    package(studio)
+    package(studio, "other.zip", "other")
+    with patch.object(
+        narration_export, "_register", side_effect=OSError("interrupted")
+    ):
+        # Limit injection to one episode.
+        failed = cli([*args(studio, preview), "--episode", "other"], 1).results[0]
+    assert failed.import_result and failed.import_result.status == "IMPORTED"
+    assert (
+        failed.readiness and not failed.export_created and not failed.readiness.export
+    )
+    (path,) = (studio / "narration-scripts/other").glob("*.txt")
+    before = path.stat()
+    report = cli(args(studio, preview), 0)
+    assert report.totals.completed == 2
+    recovered = report.results[0]
+    assert (
+        recovered.import_result and recovered.import_result.status == "ALREADY_IMPORTED"
+    )
+    assert (
+        recovered.readiness
+        and recovered.readiness.export
+        and not recovered.export_created
+    )
+    assert path.stat().st_ino == before.st_ino
+    receipt.verify_import(preview.root / "other")
+
+
+def test_partial_and_lock(studio: Path, preview: Preview) -> None:
+    preview.root.mkdir(parents=True)
+    package(studio, "locked.zip", "first")
+    package(studio)
+    (studio / "inbox/broken.zip").write_bytes(b"bad")
+    with fs.writer(preview.root, "first"), patch.object(fs, "LOCK_TIMEOUT", 0):
+        result = cli(args(studio, preview), 1)
+    assert (
+        result.totals.invalid == result.totals.completed == result.totals.failures == 1
+    )
+    locked = result.results[0]
+    assert locked.import_result and locked.import_result.recovery_action == "RETRY"
+    assert not (preview.root / "first").exists()
+    assert result.results[1].export_created
+    assert cli([*args(studio, preview), "--episode", "first"], 1).totals.completed == 1
+
+
+def test_skip_review_and_duplicates(studio: Path, preview: Preview) -> None:
+    package(studio)
+    with patch.object(batch_service, "import_package", side_effect=AssertionError):
+        assert (
+            cli([*args(studio, preview), "--audience", "different"], 3).totals.review
+            == 1
+        )
+        package(studio, "duplicate.zip")
+        assert cli(args(studio, preview), 4).totals.conflicts == 2
+    assert not (studio / "narration-scripts").exists()
+
+
+@pytest.mark.parametrize("change", ["archive", "profile"])
+def test_execution_drift(studio: Path, preview: Preview, change: str) -> None:
+    preview.root.parent.mkdir()
+    package(studio)
+    profile = studio / "profile.json"
+    profile.write_bytes(PROFILE.read_bytes())
+    preview = replace(preview, profile=profile)
+
+    def changed(req: ImportRequest) -> ImportResult:
+        if change == "archive":
+            package(studio, episode="different")
+        else:
+            profile.write_bytes(profile.read_bytes().replace(b"Mitolog", b"Alternate"))
+        return import_package(req)
+
+    with patch.object(batch_service, "import_package", changed):
+        result = cli(args(studio, preview), 1).results[0]
+    assert result.import_result and result.import_result.status == "FAILED"
+    assert result.import_result.findings[-1].code in (
+        "ARCHIVE_CHANGED",
+        "CONFIGURATION_CHANGED",
+    )
+    assert (
+        not (preview.root / "sample").exists()
+        and not (preview.root / "different").exists()
+    )
+
+
+@pytest.mark.parametrize("kind", ["alias", "link", "directory"])
+def test_export_occupant(studio: Path, preview: Preview, kind: str) -> None:
+    preview.root.parent.mkdir()
+    package(studio)
+    result = cli(args(studio, preview), 0).results[0]
+    assert result.readiness and result.readiness.export
+    path = studio / result.readiness.export.relative_path
+    path.unlink()
+    if kind == "alias":
+        path.with_suffix(".TXT").write_bytes(b"manual")
+    elif kind == "link":
+        path.symlink_to(PROFILE.absolute())
+    else:
+        path.mkdir()
+    before = _inventory(studio)
+    assert cli(args(studio, preview), 4).totals.conflicts == 1
+    assert_unchanged(studio, before)
+
+
+def test_batch_reconciles_before_export(studio: Path, preview: Preview) -> None:
+    preview.root.parent.mkdir()
+    package(studio)
+    with patch.object(importer, "_sync_parents", side_effect=OSError()):
+        row = cli(args(studio, preview), 1).results[0]
+    assert row.import_result and row.import_result.recovery_action == "RECONCILE"
+    assert not (studio / "narration-scripts").exists()
+    marker = preview.root / ".locks/sample.pending"
+    assert marker.exists()
+    dry = cli([*args(studio, preview), "--dry-run"], 1).results[0]
+    assert dry.readiness and dry.readiness.workspace == "PENDING" and marker.exists()
+    recovered = cli(args(studio, preview), 0).results[0]
+    assert (
+        recovered.import_result and recovered.import_result.status == "ALREADY_IMPORTED"
+    )
+    assert recovered.export_created and not marker.exists()
+
+
+@pytest.mark.parametrize("same", [True, False])
+def test_export_competing_publisher(studio: Path, preview: Preview, same: bool) -> None:
+    preview.root.parent.mkdir()
+    package(studio)
+    rename = fs.rename_exclusive
+
+    def compete(src: int, old: str, dst: int, new: str) -> None:
+        if new.endswith(".txt"):
+            data = read_at(src, old, 1024 * 1024) if same else b"other"
+            with os.fdopen(os.open(new, fs.CREATE, 0o600, dir_fd=dst), "wb") as f:
+                f.write(data)
+        rename(src, old, dst, new)
+
+    with patch.object(fs, "rename_exclusive", compete):
+        row = cli(args(studio, preview), 0 if same else 4).results[0]
+    assert row.readiness and not row.export_created
+    assert row.readiness.script == ("EXPORTED" if same else "CONFLICT")
+    if not same:
+        (path,) = (studio / "narration-scripts/sample").glob("*.txt")
+        assert path.read_bytes() == b"other"
+
+
+def test_unsafe_export_root(studio: Path, preview: Preview) -> None:
+    preview.root.parent.mkdir()
+    package(studio)
+    (studio / "narration-scripts").symlink_to(
+        studio / "inbox", target_is_directory=True
+    )
+    before = _inventory(studio)
+    with patch.object(batch_service, "import_package", side_effect=AssertionError):
+        assert cli(args(studio, preview), 1).findings[0].code == "EXPORT_ROOT_UNSAFE"
+    assert not preview.root.exists()
+    assert_unchanged(studio, before)
+
+
+def test_human_and_changed_package(studio: Path, preview: Preview) -> None:
+    preview.root.parent.mkdir()
+    package(studio)
+    first = CliRunner().invoke(app, args(studio, preview))
+    assert first.exit_code == 0 and "Import IMPORTED" in first.stdout
+    assert "Created narration-scripts/sample/" in first.stdout
+    package(studio, files=_files(2))
+    before = _inventory(studio.parent)
+    with patch.object(batch_service, "import_package", side_effect=AssertionError):
+        conflict = cli(args(studio, preview), 4).results[0]
+    assert conflict.outcome == "CONFLICT" and not conflict.import_result
+    assert_unchanged(studio.parent, before)

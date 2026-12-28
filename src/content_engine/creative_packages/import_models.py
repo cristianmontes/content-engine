@@ -5,6 +5,7 @@ from typing import Literal, Self
 
 from pydantic import Field, PositiveInt, model_validator
 
+from ..domain import ContentProfile, EditorialPolicy
 from ..domain.common import Contract, Identifier, Record, Sha256, Text
 from .contracts import Id
 from .plan_models import EditorialProvenance
@@ -18,9 +19,19 @@ type DestinationState = Literal["UNCHECKED", "ABSENT", "PRESENT", "VERIFIED", "I
 type RecoveryAction = Literal["NONE", "RETRY", "RECONCILE", "HUMAN_REVIEW"]
 
 
+class ImportSelection(Record):
+    """Freeze discovery inputs for comparison with a private transaction."""
+
+    episode_id: Identifier
+    archive_sha256: Sha256
+    profile: ContentProfile
+    policy: EditorialPolicy | None
+
+
 class ImportRequest(Record):
     """Internal caller input. No prior report is accepted."""
 
+    selection: ImportSelection | None = None
     archive: Path
     profile: Path
     workspace_root: Path

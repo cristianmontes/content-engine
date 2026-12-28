@@ -1,4 +1,4 @@
-"""Read-only batch commands."""
+"""Sequential batch commands."""
 
 from pathlib import Path
 from typing import Annotated
@@ -6,11 +6,11 @@ from typing import Annotated
 import typer
 
 from .batch import BatchReport
-from .batch_service import Preview, evaluate_batch
+from .batch_service import Preview, evaluate_batch, prepare_batch
 from .creative_packages.report import Finding
 from .storage.paths import canonical_json
 
-batch_app = typer.Typer(help="Inspect or simulate a studio inbox without writing.")
+batch_app = typer.Typer(help="Inspect, simulate or prepare a studio inbox.")
 Studio = Annotated[
     Path, typer.Option("--transport-root", "--studio", help="Studio containing inbox/.")
 ]
@@ -34,6 +34,8 @@ def _show(report: BatchReport, machine: bool) -> None:
             "Dry-run preparation (read-only)"
             if report.dry_run
             else "Inspection (read-only, headers)"
+            if report.operation == "inspect"
+            else "Transactional preparation"
         )
         for row in report.results:
             typer.echo(f"{row.source_path} | {row.episode_id or '-'} | {row.outcome}")
@@ -42,6 +44,16 @@ def _show(report: BatchReport, machine: bool) -> None:
                     f"  Eligibility {row.readiness.eligibility} | "
                     f"Workspace {row.readiness.workspace}"
                 )
+            if row.import_result:
+                typer.echo(
+                    f"  Import {row.import_result.status} | "
+                    f"Recovery {row.import_result.recovery_action}"
+                )
+                for item in row.import_result.findings:
+                    _diagnostic(item)
+            if row.readiness and row.readiness.export:
+                action = "Created" if row.export_created else "Reused"
+                typer.echo(f"  {action} {row.readiness.export.relative_path}")
             for item in row.findings:
                 _diagnostic(item)
         for item in report.findings:
@@ -76,11 +88,10 @@ def prepare_command(
     episode: Episodes = None,
     json_output: JsonOutput = False,
 ) -> None:
-    """Simulate import plans. Requires --dry-run. Execution is unavailable."""
-    if not dry_run:
-        raise typer.BadParameter("Only --dry-run is supported.")
+    """Prepare and export narration. Use --dry-run for read-only preview."""
+    run = evaluate_batch if dry_run else prepare_batch
     preview = Preview(root, profile, policy, audience, objective, format_name)
     _show(
-        evaluate_batch(studio, preview=preview, episodes=tuple(episode or ())),
+        run(studio, preview=preview, episodes=tuple(episode or ())),
         json_output,
     )

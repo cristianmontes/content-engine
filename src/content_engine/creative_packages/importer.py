@@ -380,7 +380,10 @@ def _prepare(
     original = capture(req.archive, src)
     os.fsync(src)
     a.phase = "PLAN_FAILED"
-    plan = a.plan = _plan(
+    selected = req.selection
+    if selected and original[0] != selected.archive_sha256:
+        return a.result("FAILED", "HUMAN_REVIEW", "ARCHIVE_CHANGED")
+    plan = _plan(
         private / "source.zip",
         profile=profile,
         policy=policy,
@@ -388,6 +391,12 @@ def _prepare(
         objective=req.objective,
         format_name=req.format_name,
     )
+    if selected and (
+        plan.archive_sha256 != selected.archive_sha256
+        or plan.episode_id != selected.episode_id
+    ):
+        return a.result("FAILED", "HUMAN_REVIEW", "SELECTION_CHANGED")
+    a.plan = plan
     a.findings.extend(plan.findings)
     if any(f.code == "DECODER_FAILURE" for f in plan.findings):
         return a.result("FAILED", "HUMAN_REVIEW")
@@ -458,6 +467,10 @@ def _run(a: _Attempt, req: ImportRequest) -> ImportResult:
     policy = (
         _load(req.policy, EditorialPolicy, "POLICY_INVALID") if req.policy else None
     )
+    if req.selection and (
+        profile != req.selection.profile or policy != req.selection.policy
+    ):
+        return a.result("FAILED", "HUMAN_REVIEW", "CONFIGURATION_CHANGED")
     with workspace_boundary(
         req.workspace_root,
         inbox=req.archive.parent,
