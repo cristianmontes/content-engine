@@ -56,7 +56,7 @@ from its own full read. No package storage API exists here.
 The `variants` list reports observed shapes such as structured timing,
 framing and attempt metadata. It does not identify a workflow or infer a
 producer from filenames. The external wire models and report remain separate
-from the seven persisted local contracts and their schema export command.
+from the registered local contracts and their schema export command.
 See [ADR-0004](adr/0004-creative-package-validation.md) for policies.
 
 ## Read-only import planning
@@ -144,7 +144,7 @@ or draft display text. Array order is authoritative and segment IDs must be
 unique. `narrative_text()` joins unchanged text with two LF characters.
 Review status and cross-document consistency belong to future workflows.
 
-All seven root documents require string schemaVersion `1.0`. Reject other
+All registered root documents require string schemaVersion `1.0`. Reject other
 versions and unknown fields, including nested segment extras. Changes that
 break existing readers require a new version and explicit migration review.
 Use `model_validate_json` and `model_dump_json(by_alias=True)`. Python uses
@@ -458,7 +458,8 @@ registries or speculative interfaces during bootstrap.
 ## Batch preparation and external narration
 
 [ADR 0008](adr/0008-batch-preparation-and-external-narration.md) is accepted
-for Phase 5.1.F.1.A. Implementation is pending. Explicit sequential jobs
+for Phase 5.1.F.1.A. Phase 5.1.F.2.B implements the in-memory contracts.
+Explicit sequential jobs
 will reuse [transactional import](#transactional-import) per episode and
 publish immutable canonical text separately in transport storage.
 Provider-independent audio filenames identify candidates only.
@@ -466,7 +467,122 @@ The [readiness design](research/external-narration-readiness-design.md)
 separates verified technical evidence, explicit association, human review
 and publication rights. Missing audio is expected. The
 [rollout](adr/0008-batch-preparation-and-external-narration.md#implementation-roadmap)
-starts with importer corrections. Production storage still requires qualification.
+started with the [importer corrections](research/production-readiness-audit.md#f2a-resolution).
+Production storage still requires qualification.
+
+### Evidence and readiness contracts
+
+The [registry](../src/content_engine/contracts.py) exposes six local v1
+documents to the generic validation and schema commands. See the
+[synthetic examples](../README.md#contract-workflow). A future producer
+supplies observations and evidence. A report consumer must recheck actual
+resources before acting. Validation never opens referenced paths, computes
+file digests, signs decisions or executes a batch.
+
+[Readiness models](../src/content_engine/readiness.py) describe one selection
+per episode. Export and candidate paths are relative to the transport root.
+The selected script reference is relative to its workspace.
+
+- NarrationScriptExport binds an episode and receipt digest to the registered
+  JSON script, its document ID and language. The script reference carries
+  the document hash. The canonical and exported hashes must agree for
+  format 1.0. The path includes that hash and episode ID. Follow the
+  [exact encoding and count rules](research/external-narration-readiness-design.md#text-export-and-repeatability).
+  The contract checks UTF-8 length bounds and permits zero words. Word
+  count cannot exceed the original code point count. Equal byte and
+  character counts imply ASCII, where distinct word runs require separators,
+  so at most `(characterCount + 1) // 2` words fit. The tighter bound does
+  not generalize to Unicode. For example, NFC expands each character in
+  `क़क़` into a letter and combining mark, yielding two word runs from two
+  original code points. Exact counts and digests require the original bytes.
+  Reports omit spoken text.
+- NarrationCandidate records a UTC observation of one direct entry under
+  `narrations/`. The exact stem identifies a possible episode. Derive the
+  suffix from the path and compare WAV, MP3, M4A and FLAC ignoring case.
+  STABLE requires a positive measured length and digest. Even stable bytes
+  provide no codec or speech evidence. Report empty, incomplete, unsafe,
+  ambiguous, unmatched or unsupported observations separately. Use sanitized
+  findings for names outside the portable path grammar. A status operation
+  can complete while observing INCOMPLETE. This transient observation
+  counts as a candidate, distinct from missing audio. Even matching size
+  and digest cannot make that association current or support any downstream
+  assessment. Preserve historical intent until a fresh stable observation.
+  Empty, unsafe or unsupported entries require explicit handling.
+- NarrationAssociation records immutable intent using an operator ID or a
+  trusted handoff digest, the full export identity, audio digest and length,
+  origin and UTC time. Provider ID and license reference are optional.
+  Resolve an association ID to one immutable record. The producer is
+  responsible for ID uniqueness, authenticating actors and checking rights.
+- EpisodeReadiness represents the MVP observations independently. Eligibility
+  preserves the package decision. Workspace verification precedes selection
+  and export. Discovery distinguishes a checked empty inventory from an
+  unavailable check. Multiple candidates conflict even with equal bytes.
+  A READY package with verified export and missing audio waits normally.
+  A candidate may precede an export. Only a unique stable match to current
+  export and audio evidence gives a current association. Changed receipt,
+  script, export or recording makes the previous pairing stale. Uncertain
+  observations cannot establish currency. Waiting, association status and
+  readiness for audio validation are derived properties. REVIEW cannot pass
+  the eligibility gate.
+- The four downstream dimensions reference distinct scoped assessments
+  against the current pairing. Technical and semantic checks and editorial
+  approval remain independent. Publication PASS requires all three prior
+  passes, eligibility, a rights reference and its own decision. This scope
+  covers approval of the paired narration. Each assessment identifies an
+  actor, evidence and UTC time. UNKNOWN means inconclusive, NOT_EVALUATED
+  means no check and UNAVAILABLE means a missing prerequisite. No automatic
+  approvals, media inspection or commercial clearance are implemented.
+
+### Batch report consistency
+
+[BatchEpisodeResult and BatchReport](../src/content_engine/batch.py) carry
+inspect, prepare or status observations. Each row identifies a source path
+or a selected episode. A malformed source can omit readiness and therefore
+has no invented episode ID. Executed preparation can embed the original
+ImportResult with both provenances, publication state and recovery action.
+A later failure preserves earlier publication. Existing verified resources
+can appear in previews. Only prepare supports dry-run, which forbids import
+results and newly created exports. PLANNED requires dry-run.
+
+Order identified rows by mapped ID, then case-folded portable source path
+and original spelling. Unidentified rows follow. Retain distinct paths
+for every duplicate episode as untouched conflicts. Reject repeated paths.
+Within each readiness snapshot reject repeated exact candidate paths,
+even with different metadata. Retain distinct spellings such as
+`sample.WAV` and `sample.wav` as separate conflicting candidates even
+when hashes match. Sort by lowercase path then original spelling without
+consulting the filesystem. Preserve diagnostic order.
+
+Row validation considers findings from the row, all its candidates and
+the embedded import result. Freeze copies of those diagnostics so that
+later severity changes cannot invalidate the report. COMPLETED, PLANNED
+and WAITING reject ERROR and REVIEW findings. A REVIEW row permits REVIEW
+but rejects ERROR. Report operational errors as FAILED. CONFLICT can carry
+ERROR findings describing the conflict, including an importer's destination
+conflict. Its recovery evidence remains intact. The producer must report
+independent operational failures separately, using a global ERROR when
+the conflict row must be retained. Diagnostic codes are open strings, so
+classification relies on outcome and scope. Global ERROR always takes
+precedence and global REVIEW requires at least review.
+
+The pure `summarize` function recomputes totals and outcome on validation.
+
+| Counter | Unit |
+| --- | --- |
+| inputs | Rows with a source path, including malformed inputs |
+| episodes | Distinct known IDs, including duplicate groups once |
+| eligible, verifiedWorkspaces, candidates | READY episodes, verified workspaces and individual candidate entries respectively, excluding ambiguous duplicate episode groups |
+| completed, planned, waiting, review, invalid, blocked, conflicts, failures | Mutually exclusive row outcomes, one per row. Each conflicting source counts separately. |
+
+Inventory measures overlap with outcome counts. For example, a waiting
+episode may also be eligible and verified. Global findings add no input
+or failure rows. The report retains partial successes. Operational failure,
+invalid or blocked input (including inside a duplicate group) or global
+ERROR takes precedence (1), then conflict (4), then row or global review
+(3), then completed checks including ordinary waits and empty inventory
+(0). Usage error 2 belongs to argument parsing. The derived exit code
+describes the reported operation. Generic validation checks the document
+itself. Discovery, preparation, export and audio workflows remain pending.
 
 ## MVP direction and non-goals
 

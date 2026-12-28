@@ -1,0 +1,10 @@
+{
+  "audioSha256": null,
+  "episodeId": "sample",
+  "findings": [],
+  "observedAt": "2026-01-01T12:00:00Z",
+  "relativePath": "narrations/sample.WAV",
+  "schemaVersion": "1.0",
+  "sizeBytes": 4096,
+  "status": "UNVERIFIED"
+}

@@ -1,0 +1,23 @@
+{
+  "canonicalSha256": "c13b87d5bab378f3af2ff707f2c9047330c7d4aefad3679931f6505c0c898374",
+  "characterCount": 25,
+  "episodeId": "sample",
+  "exportSha256": "c13b87d5bab378f3af2ff707f2c9047330c7d4aefad3679931f6505c0c898374",
+  "formatVersion": "1.0",
+  "language": "en",
+  "receiptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "relativePath": "narration-scripts/sample/c13b87d5bab378f3af2ff707f2c9047330c7d4aefad3679931f6505c0c898374.txt",
+  "schemaVersion": "1.0",
+  "script": {
+    "artifactId": "script-one",
+    "kind": "script",
+    "mediaType": "application/json",
+    "relativePath": "artifacts/scripts/script-one.json",
+    "schemaVersion": "1.0",
+    "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "sizeBytes": 512
+  },
+  "scriptId": "sample-script",
+  "sizeBytes": 25,
+  "wordCount": 4
+}

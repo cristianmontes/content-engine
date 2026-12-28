@@ -2,6 +2,7 @@
 
 import json
 
+from .batch import BatchEpisodeResult, BatchReport
 from .creative_packages.import_models import ImportManifest, ImportResult
 from .creative_packages.plan_models import PlanReport
 from .domain import (
@@ -13,9 +14,21 @@ from .domain import (
     ScriptDocument,
 )
 from .domain.common import Contract
+from .readiness import (
+    EpisodeReadiness,
+    NarrationAssociation,
+    NarrationCandidate,
+    NarrationScriptExport,
+)
 from .storage.manifest import ArtifactManifest, WorkspaceMetadata
 
 CONTRACTS: dict[str, type[Contract]] = {
+    "batch-episode-result": BatchEpisodeResult,
+    "batch-report": BatchReport,
+    "episode-readiness": EpisodeReadiness,
+    "narration-association": NarrationAssociation,
+    "narration-candidate": NarrationCandidate,
+    "narration-script-export": NarrationScriptExport,
     "artifact": ArtifactReference,
     "plan": PlanReport,
     "import-manifest": ImportManifest,

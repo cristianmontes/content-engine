@@ -1,0 +1,1126 @@
+{
+  "$defs": {
+    "Aggregate": {
+      "enum": [
+        "COMPLETED",
+        "REVIEW",
+        "CONFLICT",
+        "FAILED"
+      ],
+      "type": "string"
+    },
+    "ArtifactReference": {
+      "additionalProperties": false,
+      "description": "Identify existing bytes relative to a future workspace root.",
+      "properties": {
+        "artifactId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Artifactid",
+          "type": "string"
+        },
+        "kind": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Kind",
+          "type": "string"
+        },
+        "mediaType": {
+          "pattern": "\\S",
+          "title": "Mediatype",
+          "type": "string"
+        },
+        "relativePath": {
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*$",
+          "title": "Relativepath",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "sizeBytes": {
+          "minimum": 0,
+          "title": "Sizebytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "artifactId",
+        "kind",
+        "relativePath",
+        "sha256",
+        "sizeBytes",
+        "mediaType"
+      ],
+      "title": "ArtifactReference",
+      "type": "object"
+    },
+    "Assessment": {
+      "additionalProperties": false,
+      "description": "Reference a separate scoped check or decision on an immutable association.",
+      "properties": {
+        "actorId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Actorid",
+          "type": "string"
+        },
+        "assessedAt": {
+          "format": "date-time",
+          "title": "Assessedat",
+          "type": "string"
+        },
+        "associationId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Associationid",
+          "type": "string"
+        },
+        "evidenceId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Evidenceid",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "PASS",
+            "FAIL"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        }
+      },
+      "required": [
+        "associationId",
+        "evidenceId",
+        "actorId",
+        "assessedAt",
+        "verdict"
+      ],
+      "title": "Assessment",
+      "type": "object"
+    },
+    "BatchEpisodeResult": {
+      "additionalProperties": false,
+      "description": "One input or explicitly selected episode, including unidentified errors.",
+      "properties": {
+        "archiveSha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Archivesha256"
+        },
+        "exportCreated": {
+          "default": false,
+          "title": "Exportcreated",
+          "type": "boolean"
+        },
+        "findings": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "importResult": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImportResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "operation": {
+          "$ref": "#/$defs/Operation"
+        },
+        "outcome": {
+          "$ref": "#/$defs/Outcome"
+        },
+        "readiness": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EpisodeReadiness"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "sourcePath": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sourcepath"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "operation",
+        "outcome"
+      ],
+      "title": "BatchEpisodeResult",
+      "type": "object"
+    },
+    "BatchTotals": {
+      "additionalProperties": false,
+      "description": "Exclusive row counts plus independent episode and inventory measures.",
+      "properties": {
+        "blocked": {
+          "minimum": 0,
+          "title": "Blocked",
+          "type": "integer"
+        },
+        "candidates": {
+          "minimum": 0,
+          "title": "Candidates",
+          "type": "integer"
+        },
+        "completed": {
+          "minimum": 0,
+          "title": "Completed",
+          "type": "integer"
+        },
+        "conflicts": {
+          "minimum": 0,
+          "title": "Conflicts",
+          "type": "integer"
+        },
+        "eligible": {
+          "minimum": 0,
+          "title": "Eligible",
+          "type": "integer"
+        },
+        "episodes": {
+          "minimum": 0,
+          "title": "Episodes",
+          "type": "integer"
+        },
+        "failures": {
+          "minimum": 0,
+          "title": "Failures",
+          "type": "integer"
+        },
+        "inputs": {
+          "minimum": 0,
+          "title": "Inputs",
+          "type": "integer"
+        },
+        "invalid": {
+          "minimum": 0,
+          "title": "Invalid",
+          "type": "integer"
+        },
+        "planned": {
+          "minimum": 0,
+          "title": "Planned",
+          "type": "integer"
+        },
+        "review": {
+          "minimum": 0,
+          "title": "Review",
+          "type": "integer"
+        },
+        "verifiedWorkspaces": {
+          "minimum": 0,
+          "title": "Verifiedworkspaces",
+          "type": "integer"
+        },
+        "waiting": {
+          "minimum": 0,
+          "title": "Waiting",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "inputs",
+        "episodes",
+        "eligible",
+        "verifiedWorkspaces",
+        "candidates",
+        "completed",
+        "planned",
+        "waiting",
+        "review",
+        "invalid",
+        "blocked",
+        "conflicts",
+        "failures"
+      ],
+      "title": "BatchTotals",
+      "type": "object"
+    },
+    "DestinationState": {
+      "enum": [
+        "UNCHECKED",
+        "ABSENT",
+        "PRESENT",
+        "VERIFIED",
+        "INVALID"
+      ],
+      "type": "string"
+    },
+    "EditorialProvenance": {
+      "additionalProperties": false,
+      "description": "Public field-level evidence without the underlying editorial text.",
+      "properties": {
+        "audience": {
+          "$ref": "#/$defs/Origin"
+        },
+        "conflicts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Conflicts",
+          "type": "array"
+        },
+        "format": {
+          "$ref": "#/$defs/Origin"
+        },
+        "objective": {
+          "$ref": "#/$defs/Origin"
+        },
+        "policyFingerprint": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Policyfingerprint"
+        },
+        "policyId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Policyid"
+        }
+      },
+      "required": [
+        "policyId",
+        "policyFingerprint",
+        "audience",
+        "objective",
+        "format",
+        "conflicts"
+      ],
+      "title": "EditorialProvenance",
+      "type": "object"
+    },
+    "Eligibility": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PlanStatus"
+        },
+        {
+          "const": "INVALID",
+          "type": "string"
+        },
+        {
+          "$ref": "#/$defs/Unassessed"
+        }
+      ]
+    },
+    "EpisodeReadiness": {
+      "additionalProperties": false,
+      "description": "One episode's observations, with no stored lifecycle or write permission.",
+      "properties": {
+        "association": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NarrationAssociation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "authorization": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Assessment"
+            },
+            {
+              "$ref": "#/$defs/Unassessed"
+            }
+          ],
+          "default": "NOT_EVALUATED",
+          "title": "Authorization"
+        },
+        "candidates": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/NarrationCandidate"
+          },
+          "title": "Candidates",
+          "type": "array"
+        },
+        "discovery": {
+          "anyOf": [
+            {
+              "enum": [
+                "MISSING",
+                "FOUND",
+                "CONFLICT"
+              ],
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Unassessed"
+            }
+          ],
+          "title": "Discovery"
+        },
+        "editorial": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Assessment"
+            },
+            {
+              "$ref": "#/$defs/Unassessed"
+            }
+          ],
+          "default": "NOT_EVALUATED",
+          "title": "Editorial"
+        },
+        "eligibility": {
+          "$ref": "#/$defs/Eligibility"
+        },
+        "episodeId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Episodeid",
+          "type": "string"
+        },
+        "export": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/NarrationScriptExport"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "script": {
+          "anyOf": [
+            {
+              "enum": [
+                "MISSING",
+                "SELECTED",
+                "EXPORTED",
+                "CONFLICT"
+              ],
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Unassessed"
+            }
+          ],
+          "title": "Script"
+        },
+        "semantic": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Assessment"
+            },
+            {
+              "$ref": "#/$defs/Unassessed"
+            }
+          ],
+          "default": "NOT_EVALUATED",
+          "title": "Semantic"
+        },
+        "technical": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Assessment"
+            },
+            {
+              "$ref": "#/$defs/Unassessed"
+            }
+          ],
+          "default": "NOT_EVALUATED",
+          "title": "Technical"
+        },
+        "workspace": {
+          "anyOf": [
+            {
+              "enum": [
+                "MISSING",
+                "VERIFIED",
+                "INVALID",
+                "PENDING"
+              ],
+              "type": "string"
+            },
+            {
+              "$ref": "#/$defs/Unassessed"
+            }
+          ],
+          "title": "Workspace"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "episodeId",
+        "eligibility",
+        "workspace",
+        "script",
+        "discovery"
+      ],
+      "title": "EpisodeReadiness",
+      "type": "object"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "document": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Document"
+        },
+        "field": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Field"
+        },
+        "identifier": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Identifier"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        }
+      },
+      "required": [
+        "code",
+        "severity",
+        "message"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "ImportEvidence": {
+      "additionalProperties": false,
+      "description": "Public provenance independent of effective semantic identity.",
+      "properties": {
+        "archiveBytes": {
+          "exclusiveMinimum": 0,
+          "title": "Archivebytes",
+          "type": "integer"
+        },
+        "archiveSha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Archivesha256",
+          "type": "string"
+        },
+        "editorial": {
+          "$ref": "#/$defs/EditorialProvenance"
+        }
+      },
+      "required": [
+        "archiveSha256",
+        "archiveBytes",
+        "editorial"
+      ],
+      "title": "ImportEvidence",
+      "type": "object"
+    },
+    "ImportResult": {
+      "additionalProperties": false,
+      "description": "Outcome of this call, independent of any previous publication.",
+      "properties": {
+        "destinationState": {
+          "$ref": "#/$defs/DestinationState"
+        },
+        "episodeId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Episodeid"
+        },
+        "findings": {
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "incomingProvenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImportEvidence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "normalizedFingerprint": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Normalizedfingerprint"
+        },
+        "publicationState": {
+          "$ref": "#/$defs/PublicationState"
+        },
+        "recoveryAction": {
+          "$ref": "#/$defs/RecoveryAction"
+        },
+        "retryable": {
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/ImportStatus"
+        },
+        "storedProvenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ImportEvidence"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "status",
+        "episodeId",
+        "normalizedFingerprint",
+        "publicationState",
+        "destinationState",
+        "recoveryAction",
+        "retryable",
+        "storedProvenance",
+        "incomingProvenance",
+        "findings"
+      ],
+      "title": "ImportResult",
+      "type": "object"
+    },
+    "ImportStatus": {
+      "enum": [
+        "IMPORTED",
+        "ALREADY_IMPORTED",
+        "REVIEW",
+        "BLOCKED",
+        "CONFLICT",
+        "FAILED"
+      ],
+      "type": "string"
+    },
+    "NarrationAssociation": {
+      "additionalProperties": false,
+      "description": "Immutable intent to pair a recording with a particular export revision.",
+      "properties": {
+        "associatedAt": {
+          "format": "date-time",
+          "title": "Associatedat",
+          "type": "string"
+        },
+        "associationId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Associationid",
+          "type": "string"
+        },
+        "audioBytes": {
+          "exclusiveMinimum": 0,
+          "title": "Audiobytes",
+          "type": "integer"
+        },
+        "audioSha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Audiosha256",
+          "type": "string"
+        },
+        "export": {
+          "$ref": "#/$defs/NarrationScriptExport"
+        },
+        "handoffSha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Handoffsha256"
+        },
+        "licenseReference": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Licensereference"
+        },
+        "method": {
+          "enum": [
+            "OPERATOR",
+            "TRUSTED_HANDOFF"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "operatorId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Operatorid"
+        },
+        "origin": {
+          "enum": [
+            "HUMAN",
+            "PROCESSED",
+            "EXTERNAL",
+            "OTHER",
+            "UNKNOWN"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "providerId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Providerid"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "associationId",
+        "export",
+        "audioSha256",
+        "audioBytes",
+        "associatedAt",
+        "method",
+        "origin"
+      ],
+      "title": "NarrationAssociation",
+      "type": "object"
+    },
+    "NarrationCandidate": {
+      "additionalProperties": false,
+      "description": "Observe a transport entry without claiming media validity or ownership.",
+      "properties": {
+        "audioSha256": {
+          "anyOf": [
+            {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Audiosha256"
+        },
+        "episodeId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Episodeid"
+        },
+        "findings": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "observedAt": {
+          "format": "date-time",
+          "title": "Observedat",
+          "type": "string"
+        },
+        "relativePath": {
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*$",
+          "title": "Relativepath",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "sizeBytes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sizebytes"
+        },
+        "status": {
+          "enum": [
+            "UNVERIFIED",
+            "STABLE",
+            "EMPTY",
+            "INCOMPLETE",
+            "UNSUPPORTED",
+            "AMBIGUOUS",
+            "UNSAFE",
+            "UNMATCHED"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "episodeId",
+        "relativePath",
+        "observedAt",
+        "sizeBytes",
+        "status"
+      ],
+      "title": "NarrationCandidate",
+      "type": "object"
+    },
+    "NarrationScriptExport": {
+      "additionalProperties": false,
+      "description": "Identify the selected registered document and its exact neutral v1 bytes.",
+      "properties": {
+        "canonicalSha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Canonicalsha256",
+          "type": "string"
+        },
+        "characterCount": {
+          "exclusiveMinimum": 0,
+          "title": "Charactercount",
+          "type": "integer"
+        },
+        "episodeId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Episodeid",
+          "type": "string"
+        },
+        "exportSha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Exportsha256",
+          "type": "string"
+        },
+        "formatVersion": {
+          "const": "1.0",
+          "title": "Formatversion",
+          "type": "string"
+        },
+        "language": {
+          "pattern": "^[a-z]{2,3}(-([A-Z]{2}|[0-9]{3}))?$",
+          "title": "Language",
+          "type": "string"
+        },
+        "receiptSha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Receiptsha256",
+          "type": "string"
+        },
+        "relativePath": {
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*$",
+          "title": "Relativepath",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "script": {
+          "$ref": "#/$defs/ArtifactReference"
+        },
+        "scriptId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Scriptid",
+          "type": "string"
+        },
+        "sizeBytes": {
+          "exclusiveMinimum": 0,
+          "title": "Sizebytes",
+          "type": "integer"
+        },
+        "wordCount": {
+          "minimum": 0,
+          "title": "Wordcount",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "episodeId",
+        "receiptSha256",
+        "script",
+        "scriptId",
+        "language",
+        "canonicalSha256",
+        "formatVersion",
+        "exportSha256",
+        "relativePath",
+        "sizeBytes",
+        "characterCount",
+        "wordCount"
+      ],
+      "title": "NarrationScriptExport",
+      "type": "object"
+    },
+    "Operation": {
+      "enum": [
+        "inspect",
+        "prepare",
+        "status"
+      ],
+      "type": "string"
+    },
+    "Origin": {
+      "enum": [
+        "policy",
+        "explicit",
+        "both",
+        "missing",
+        "conflict"
+      ],
+      "type": "string"
+    },
+    "Outcome": {
+      "enum": [
+        "COMPLETED",
+        "PLANNED",
+        "WAITING",
+        "REVIEW",
+        "INVALID",
+        "BLOCKED",
+        "CONFLICT",
+        "FAILED"
+      ],
+      "type": "string"
+    },
+    "PlanStatus": {
+      "enum": [
+        "READY",
+        "REVIEW",
+        "BLOCKED"
+      ],
+      "type": "string"
+    },
+    "PublicationState": {
+      "enum": [
+        "NOT_PUBLISHED",
+        "PUBLISHED",
+        "UNKNOWN"
+      ],
+      "type": "string"
+    },
+    "RecoveryAction": {
+      "enum": [
+        "NONE",
+        "RETRY",
+        "RECONCILE",
+        "HUMAN_REVIEW"
+      ],
+      "type": "string"
+    },
+    "Severity": {
+      "enum": [
+        "ERROR",
+        "REVIEW",
+        "WARNING",
+        "INFO"
+      ],
+      "type": "string"
+    },
+    "Unassessed": {
+      "enum": [
+        "UNKNOWN",
+        "NOT_EVALUATED",
+        "UNAVAILABLE"
+      ],
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Validate a canonical inventory, its aggregate and operation scope.",
+  "properties": {
+    "dryRun": {
+      "title": "Dryrun",
+      "type": "boolean"
+    },
+    "findings": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Finding"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "operation": {
+      "$ref": "#/$defs/Operation"
+    },
+    "operationId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Operationid",
+      "type": "string"
+    },
+    "outcome": {
+      "$ref": "#/$defs/Aggregate"
+    },
+    "results": {
+      "items": {
+        "$ref": "#/$defs/BatchEpisodeResult"
+      },
+      "title": "Results",
+      "type": "array"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "totals": {
+      "$ref": "#/$defs/BatchTotals"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "operationId",
+    "operation",
+    "dryRun",
+    "results",
+    "totals",
+    "outcome"
+  ],
+  "title": "BatchReport",
+  "type": "object"
+}

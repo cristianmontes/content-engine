@@ -1,0 +1,257 @@
+{
+  "$defs": {
+    "ArtifactReference": {
+      "additionalProperties": false,
+      "description": "Identify existing bytes relative to a future workspace root.",
+      "properties": {
+        "artifactId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Artifactid",
+          "type": "string"
+        },
+        "kind": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Kind",
+          "type": "string"
+        },
+        "mediaType": {
+          "pattern": "\\S",
+          "title": "Mediatype",
+          "type": "string"
+        },
+        "relativePath": {
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*$",
+          "title": "Relativepath",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "sizeBytes": {
+          "minimum": 0,
+          "title": "Sizebytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "artifactId",
+        "kind",
+        "relativePath",
+        "sha256",
+        "sizeBytes",
+        "mediaType"
+      ],
+      "title": "ArtifactReference",
+      "type": "object"
+    },
+    "NarrationScriptExport": {
+      "additionalProperties": false,
+      "description": "Identify the selected registered document and its exact neutral v1 bytes.",
+      "properties": {
+        "canonicalSha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Canonicalsha256",
+          "type": "string"
+        },
+        "characterCount": {
+          "exclusiveMinimum": 0,
+          "title": "Charactercount",
+          "type": "integer"
+        },
+        "episodeId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Episodeid",
+          "type": "string"
+        },
+        "exportSha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Exportsha256",
+          "type": "string"
+        },
+        "formatVersion": {
+          "const": "1.0",
+          "title": "Formatversion",
+          "type": "string"
+        },
+        "language": {
+          "pattern": "^[a-z]{2,3}(-([A-Z]{2}|[0-9]{3}))?$",
+          "title": "Language",
+          "type": "string"
+        },
+        "receiptSha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Receiptsha256",
+          "type": "string"
+        },
+        "relativePath": {
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*$",
+          "title": "Relativepath",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "script": {
+          "$ref": "#/$defs/ArtifactReference"
+        },
+        "scriptId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Scriptid",
+          "type": "string"
+        },
+        "sizeBytes": {
+          "exclusiveMinimum": 0,
+          "title": "Sizebytes",
+          "type": "integer"
+        },
+        "wordCount": {
+          "minimum": 0,
+          "title": "Wordcount",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "episodeId",
+        "receiptSha256",
+        "script",
+        "scriptId",
+        "language",
+        "canonicalSha256",
+        "formatVersion",
+        "exportSha256",
+        "relativePath",
+        "sizeBytes",
+        "characterCount",
+        "wordCount"
+      ],
+      "title": "NarrationScriptExport",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Immutable intent to pair a recording with a particular export revision.",
+  "properties": {
+    "associatedAt": {
+      "format": "date-time",
+      "title": "Associatedat",
+      "type": "string"
+    },
+    "associationId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Associationid",
+      "type": "string"
+    },
+    "audioBytes": {
+      "exclusiveMinimum": 0,
+      "title": "Audiobytes",
+      "type": "integer"
+    },
+    "audioSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Audiosha256",
+      "type": "string"
+    },
+    "export": {
+      "$ref": "#/$defs/NarrationScriptExport"
+    },
+    "handoffSha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Handoffsha256"
+    },
+    "licenseReference": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Licensereference"
+    },
+    "method": {
+      "enum": [
+        "OPERATOR",
+        "TRUSTED_HANDOFF"
+      ],
+      "title": "Method",
+      "type": "string"
+    },
+    "operatorId": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Operatorid"
+    },
+    "origin": {
+      "enum": [
+        "HUMAN",
+        "PROCESSED",
+        "EXTERNAL",
+        "OTHER",
+        "UNKNOWN"
+      ],
+      "title": "Origin",
+      "type": "string"
+    },
+    "providerId": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Providerid"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "associationId",
+    "export",
+    "audioSha256",
+    "audioBytes",
+    "associatedAt",
+    "method",
+    "origin"
+  ],
+  "title": "NarrationAssociation",
+  "type": "object"
+}

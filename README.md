@@ -239,7 +239,9 @@ Run from the repository root in the activated environment.
 ```bash
 content-engine validate brief examples/brief.json
 content-engine schema export script
-for name in artifact brief profile provenance script workspace manifest plan import-manifest import-result
+for name in artifact brief profile provenance script workspace manifest plan import-manifest import-result \
+    episode-readiness narration-script-export narration-candidate narration-association \
+    batch-episode-result batch-report
 do
     content-engine validate "$name" "examples/$name.json" || exit 1
     content-engine schema export "$name" | diff - "schemas/$name.schema.json" || exit 1
@@ -254,6 +256,12 @@ file to review changes. The checked-in [schemas](schemas/) come from Pydantic
 
 | Name | Model | Illustrative input |
 | --- | --- | --- |
+| episode-readiness | EpisodeReadiness | [Waiting for audio](examples/episode-readiness.json) |
+| narration-script-export | NarrationScriptExport | [Canonical v1 export identity](examples/narration-script-export.json) |
+| narration-candidate | NarrationCandidate | [Unverified file](examples/narration-candidate.json) |
+| narration-association | NarrationAssociation | [Operator pairing](examples/narration-association.json) |
+| batch-episode-result | BatchEpisodeResult | [Episode with an unverified candidate](examples/batch-episode-result.json) |
+| batch-report | BatchReport | [Mixed inventory with a duplicate group](examples/batch-report.json) |
 | editorial-policy | EditorialPolicy | [Mythology shorts](examples/policies/mythology-shorts-v1.json) |
 | import-manifest | ImportManifest | [Synthetic receipt](examples/import-manifest.json) |
 | import-result | ImportResult | [Synthetic outcome](examples/import-result.json) |
@@ -265,6 +273,12 @@ file to review changes. The checked-in [schemas](schemas/) come from Pydantic
 | provenance | GenerationProvenance | [Manual preparation](examples/provenance.json) |
 | workspace | WorkspaceMetadata | [Editorial snapshots](examples/workspace.json) |
 | manifest | ArtifactManifest | [Registered script](examples/manifest.json) |
+
+The [readiness and batch contracts](docs/architecture.md#batch-preparation-and-external-narration)
+validate supplied evidence in memory. The mixed report is a valid document
+even though its aggregate outcome is CONFLICT. Generic validation returns
+0 for that document. Batch commands, file discovery, managed exports and
+audio checks remain future work.
 
 All examples are illustrative and unapproved. The Spanish excerpt combines
 the first sentence of voice laboratory Script C with Script A. It does not
