@@ -455,6 +455,19 @@ domain logic and Video Engine remain independent of them. Business logic must
 also remain independent of CLI implementation. Do not add provider frameworks,
 registries or speculative interfaces during bootstrap.
 
+## Batch preparation and external narration
+
+[ADR 0008](adr/0008-batch-preparation-and-external-narration.md) is accepted
+for Phase 5.1.F.1.A. Implementation is pending. Explicit sequential jobs
+will reuse [transactional import](#transactional-import) per episode and
+publish immutable canonical text separately in transport storage.
+Provider-independent audio filenames identify candidates only.
+The [readiness design](research/external-narration-readiness-design.md)
+separates verified technical evidence, explicit association, human review
+and publication rights. Missing audio is expected. The
+[rollout](adr/0008-batch-preparation-and-external-narration.md#implementation-roadmap)
+starts with importer corrections. Production storage still requires qualification.
+
 ## MVP direction and non-goals
 
 Prefer local CLI execution, filesystem artifacts and explicit human controls.
