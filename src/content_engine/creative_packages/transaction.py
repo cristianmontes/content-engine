@@ -7,6 +7,7 @@ import secrets
 import stat
 from collections.abc import Iterator
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, BinaryIO, Literal
 
@@ -209,10 +210,37 @@ def probe(fd: int) -> None:
     os.fsync(fd)
 
 
-def start(parent: int) -> Owner:
+@dataclass
+class Allocation:
+    """A directory may exist but its ownership has not yet been verified."""
+
+    pending: bool = False
+
+
+def start(parent: int, allocation: Allocation | None = None) -> Owner:
     """Allocate a private inode under a non-user-controlled name."""
     token = secrets.token_hex(16)
-    os.mkdir(token, 0o700, dir_fd=parent)
+    try:
+        os.mkdir(token, 0o700, dir_fd=parent)
+    except OSError as exc:
+        # A definite local refusal leaves no new resource, even on collision.
+        if allocation is not None:
+            allocation.pending = exc.errno not in (
+                errno.EEXIST,
+                errno.ENOSPC,
+                errno.EDQUOT,
+                errno.EACCES,
+                errno.EPERM,
+                errno.EROFS,
+                errno.EMLINK,
+                errno.ENOENT,
+                errno.ENOTDIR,
+                errno.ENAMETOOLONG,
+                errno.EBADF,
+            )
+        raise
+    if allocation is not None:
+        allocation.pending = True
     info = os.stat(token, dir_fd=parent, follow_symlinks=False)
     return Owner(
         schema_version="1.0", token=token, device=info.st_dev, inode=info.st_ino

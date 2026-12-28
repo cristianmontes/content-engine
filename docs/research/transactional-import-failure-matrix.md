@@ -129,6 +129,8 @@ state or next invocation, since the original process cannot return a result.
 | Staged checksum or semantic mismatch | FAILED | STAGE_VERIFY_FAILED, commit withheld | Clean if safe | Diagnose first | Yes |
 | Pre-commit sync fails | FAILED | STAGE_SYNC_FAILED, check filesystem | Clean | After diagnosis | Yes |
 | Lock timeout with a visible pending marker | FAILED, NOT_PUBLISHED, UNCHECKED, RECONCILE | IMPORT_BUSY, allow active writer to finish | Preserve marker | Reconcile | If persistent |
+| Private mkdir definitively refused | FAILED | STORAGE_FULL for ENOSPC, no CLEANUP_PENDING | No new directory | After correction | Yes |
+| Episode lock release fails after verified reuse or publication | FAILED, VERIFIED, RECONCILE | LOCK_RELEASE_FAILED, preserve publication state | Clean owned scratch only | Reconcile | Yes |
 | Unproven initial ownership | FAILED | CLEANUP_PENDING with primary diagnostic | Inspect | After inspection | Yes |
 | Competing import at lock | ALREADY_IMPORTED or CONFLICT after recheck, FAILED on timeout | IMPORT_BUSY on timeout | Keep | Bounded fresh retry | Only conflict or persistent timeout |
 | Existing incomplete workspace, corrupt receipt, mismatched identity or modified registered bytes | CONFLICT | DESTINATION_CONFLICT, preserve existing episode | Keep | Only after explicit resolution | Yes |

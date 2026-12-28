@@ -12,6 +12,7 @@ from io import BytesIO
 from pathlib import Path
 from time import monotonic
 from unittest.mock import DEFAULT, MagicMock, patch
+from zipfile import ZIP_DEFLATED
 
 import pytest
 from pydantic import ValidationError
@@ -694,3 +695,109 @@ def test_unchecked(req: ImportRequest) -> None:
         "RECONCILE",
     )
     assert state(folder) == before
+
+
+@pytest.mark.parametrize("case", ["publish", "reuse", "archive", "editorial", "both"])
+def test_lock_release(req: ImportRequest, case: str) -> None:
+    folder = req.workspace_root / "sample"
+    stored = None
+    extra: tuple[str, ...] = ()
+    expected: set[str] = set()
+    if case != "publish":
+        stored = cli(req, 0).incoming_provenance
+    if case in ("archive", "both"):
+        _zip(req.archive.parent, _files(), ZIP_DEFLATED)
+        expected.add("ARCHIVE_REPACKAGED")
+    if case in ("editorial", "both"):
+        extra = ("--audience", str(manual(req).audience))
+        expected.add("EDITORIAL_PROVENANCE_CHANGED")
+    before = state(folder)
+    raw = req.archive.read_bytes()
+    close = os.close
+    lock = req.workspace_root / ".locks/sample.lock"
+
+    def fail_after_close(fd: int) -> None:
+        target = folder.exists() and Path(f"/proc/self/fd/{fd}").readlink() == lock
+        close(fd)
+        if target:
+            raise OSError(errno.EIO, "private")
+
+    with patch.object(os, "close", fail_after_close):
+        result = cli(req, 1, extra)
+    assert result.status == "FAILED" and "LOCK_RELEASE_FAILED" in codes(result)
+    assert result.destination_state == "VERIFIED"
+    assert result.publication_state == (
+        "PUBLISHED" if case == "publish" else "NOT_PUBLISHED"
+    )
+    assert result.recovery_action == "RECONCILE" and not result.retryable
+    assert result.stored_provenance == stored and result.incoming_provenance
+    assert not pending(req).exists()
+    if case == "publish":
+        before = state(folder)
+    again = cli(req, 0, extra)
+    assert again.status == "ALREADY_IMPORTED"
+    assert again.incoming_provenance == result.incoming_provenance
+    assert codes(result) - {"LOCK_RELEASE_FAILED"} == codes(again) - expected
+    assert (
+        codes(again) & {"ARCHIVE_REPACKAGED", "EDITORIAL_PROVENANCE_CHANGED"}
+        == expected
+    )
+    assert state(folder) == before and req.archive.read_bytes() == raw
+    assert not list((req.workspace_root / ".transactions").iterdir())
+
+
+@pytest.mark.parametrize("point", ["token", "full", "collision", "uncertain", "stat"])
+def test_private_mkdir(req: ImportRequest, point: str) -> None:
+    folder = first(req)
+    before = state(folder)
+    raw = req.archive.read_bytes()
+    base = req.workspace_root / ".transactions"
+    token = "a" * 32
+    foreign = base / (token if point == "collision" else "unrelated")
+    foreign.mkdir()
+    (foreign / "keep").write_bytes(b"untouched")
+    untouched = state(foreign)
+    with ExitStack() as stack:
+        generate = stack.enter_context(patch("secrets.token_hex", return_value=token))
+        if point == "token":
+            generate.side_effect = OSError(errno.EIO, "private")
+        if point in ("full", "uncertain", "stat"):
+            operation = "stat" if point == "stat" else "mkdir"
+
+            def fail(name: object, *args: object, **kwargs: object) -> object:
+                if name == token:
+                    raise OSError(
+                        errno.EIO if point == "uncertain" else errno.ENOSPC, "private"
+                    )
+                return DEFAULT
+
+            stack.enter_context(
+                patch.object(
+                    os, operation, side_effect=fail, wraps=getattr(os, operation)
+                )
+            )
+        with patch.object(importer, "cleanup") as cleanup:
+            result = import_package(req)
+            cleanup.assert_not_called()
+    assert result.status == "FAILED" and result.publication_state == "NOT_PUBLISHED"
+    assert (
+        "STORAGE_FULL" if point in ("full", "stat") else "OWNER_SETUP_FAILED"
+    ) in codes(result)
+    assert ("CLEANUP_PENDING" in codes(result)) == (point in ("uncertain", "stat"))
+    assert (base / token).exists() == (point in ("stat", "collision"))
+    assert state(foreign) == untouched and state(folder) == before
+    assert req.archive.read_bytes() == raw
+
+
+def test_reuse_cleanup_warning(req: ImportRequest) -> None:
+    folder = first(req)
+    before = state(folder)
+    with patch.object(importer, "cleanup", side_effect=OSError(errno.EIO, "raw-error")):
+        result = import_package(manual(req))
+    payload = result.model_dump_json(by_alias=True)
+    assert "raw-error" not in payload
+    assert ImportResult.model_validate_json(payload) == result
+    assert result.status == "ALREADY_IMPORTED"
+    assert {"CLEANUP_PENDING", "EDITORIAL_PROVENANCE_CHANGED"} <= codes(result)
+    assert state(folder) == before
+    assert len(list((req.workspace_root / ".transactions").iterdir())) == 1

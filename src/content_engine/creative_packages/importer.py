@@ -30,6 +30,7 @@ from .plan_models import ImportPlan
 from .planning import _plan
 from .report import Finding, Limits
 from .transaction import (
+    Allocation,
     InputError,
     Owner,
     Pending,
@@ -58,7 +59,7 @@ class _Attempt:
     preserve: bool = False
     stage_inode: int | None = None
     reconciling: bool = False
-    allocating: bool = False
+    allocation: Allocation = field(default_factory=Allocation)
     phase: str = "ROOT_UNSAFE"
 
     def warn(self, code: str, message: str) -> None:
@@ -80,6 +81,11 @@ class _Attempt:
                 )
             )
         p = self.plan
+        incoming = receipt.evidence(p) if p and p.status == "READY" else None
+        findings = list(self.findings)
+        if status == "ALREADY_IMPORTED":
+            assert self.prior and incoming
+            findings.extend(_reuse_warnings(self.prior, incoming))
         return ImportResult(
             schema_version="1.0",
             status=status,
@@ -90,15 +96,13 @@ class _Attempt:
             recovery_action=action,
             retryable=action == "RETRY",
             stored_provenance=self.prior,
-            incoming_provenance=receipt.evidence(p)
-            if p and p.status == "READY"
-            else None,
-            findings=tuple(self.findings),
+            incoming_provenance=incoming,
+            findings=tuple(findings),
         )
 
     def failed(self, exc: Exception) -> ImportResult:
         code = self.phase
-        if isinstance(exc, OSError):
+        if isinstance(exc, OSError) and code != "LOCK_RELEASE_FAILED":
             code = {
                 errno.ENOSPC: "STORAGE_FULL",
                 errno.EDQUOT: "STORAGE_FULL",
@@ -143,18 +147,28 @@ def _load[T: Contract](path: Path, model: type[T], code: str) -> T:
         raise InputError(code) from exc
 
 
-def _compare(a: _Attempt, verified: receipt.Verified, plan: ImportPlan) -> ImportResult:
-    a.destination = "VERIFIED"
-    prior = a.prior = verified.receipt.evidence()
-    if not verified.equivalent(plan):
-        return a.result("CONFLICT", "HUMAN_REVIEW", "DESTINATION_CONFLICT")
-    if prior.archive_sha256 != plan.archive_sha256:
-        a.warn("ARCHIVE_REPACKAGED", "Verified members match a different ZIP.")
-    if prior.editorial != plan.editorial:
-        a.warn(
+def _reuse_warnings(prior: ImportEvidence, incoming: ImportEvidence) -> list[Finding]:
+    """Keep success-only differences out of any later operational failure."""
+    warnings: list[Finding] = []
+
+    def warn(code: str, message: str) -> None:
+        warnings.append(Finding(code=code, severity="WARNING", message=message))
+
+    if prior.archive_sha256 != incoming.archive_sha256:
+        warn("ARCHIVE_REPACKAGED", "Verified members match a different ZIP.")
+    if prior.editorial != incoming.editorial:
+        warn(
             "EDITORIAL_PROVENANCE_CHANGED",
             "Equivalent editorial values have different origins.",
         )
+    return warnings
+
+
+def _compare(a: _Attempt, verified: receipt.Verified, plan: ImportPlan) -> ImportResult:
+    a.destination = "VERIFIED"
+    a.prior = verified.receipt.evidence()
+    if not verified.equivalent(plan):
+        return a.result("CONFLICT", "HUMAN_REVIEW", "DESTINATION_CONFLICT")
     return a.result("ALREADY_IMPORTED", "NONE")
 
 
@@ -386,6 +400,7 @@ def _prepare(
     a.phase = "LOCK_UNAVAILABLE"
     with fs.writer(root, name, reconcile=True) as locks:
         decision = _existing(a, root, dst, locks, name, plan)
+        a.phase = "LOCK_RELEASE_FAILED"
         if decision is not None:
             return decision
     # Absence is no longer authoritative after releasing the lock.
@@ -430,10 +445,11 @@ def _prepare(
     fs.bound(private, src)
     with fs.writer(root, name, reconcile=True) as locks:
         decision = _existing(a, root, dst, locks, name, plan)
-        if decision is not None:
-            return decision
-        a.destination = "ABSENT"
-        return _publish(a, root, dst, locks, src, marker, stamps, plan)
+        if decision is None:
+            a.destination = "ABSENT"
+            decision = _publish(a, root, dst, locks, src, marker, stamps, plan)
+        a.phase = "LOCK_RELEASE_FAILED"
+        return decision
 
 
 def _protect_transport(req: ImportRequest, root: Path) -> None:
@@ -488,8 +504,7 @@ def _run(a: _Attempt, req: ImportRequest) -> ImportResult:
         base = fs.control(root, ".transactions")
         with fs.directory(base) as parent:
             a.phase = "OWNER_SETUP_FAILED"
-            a.allocating = True
-            owner = start(parent)
+            owner = start(parent, a.allocation)
             private = base / owner.token
             with fs.directory(private) as src:
                 fs.acquire(src)
@@ -500,8 +515,9 @@ def _run(a: _Attempt, req: ImportRequest) -> ImportResult:
                 fs.bound(base, parent)
                 fs.bound(private, src)
                 check_owner(src, owner)
-                a.allocating = False
+                a.allocation.pending = False
                 allowed = {"owner.json", "source.zip", "probe", "PROBE", "moved"}
+                cleanup_failed = False
                 try:
                     result = _prepare(
                         a, req, root, dst, private, src, owner, allowed, profile, policy
@@ -519,11 +535,15 @@ def _run(a: _Attempt, req: ImportRequest) -> ImportResult:
                                 receipt.require(actual.st_ino == a.stage_inode)
                             cleanup(parent, src, owner, allowed)
                         except (OSError, StorageError, ValidationError):
+                            cleanup_failed = True
                             a.warn(
                                 "CLEANUP_PENDING",
                                 "Inspect private transaction remnants.",
                             )
-                return result.model_copy(update={"findings": tuple(a.findings)})
+                a.phase = "TRANSACTION_CLOSE_FAILED"
+                if cleanup_failed:
+                    return a.result(result.status, result.recovery_action)
+                return result
 
 
 def import_package(request: ImportRequest) -> ImportResult:
@@ -534,7 +554,7 @@ def import_package(request: ImportRequest) -> ImportResult:
     except InputError as exc:
         return a.result("BLOCKED", "HUMAN_REVIEW", str(exc))
     except (OSError, StorageError, ValidationError, MappingError, Reject) as exc:
-        if a.allocating:
+        if a.allocation.pending:
             a.warn(
                 "CLEANUP_PENDING", "Inspect transaction allocation and owner record."
             )

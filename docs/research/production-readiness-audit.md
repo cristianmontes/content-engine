@@ -87,7 +87,7 @@ five-second lock timeout pending production evidence. Qualify actual mounts
 and preserve the trusted-owner model. A process crash test cannot establish
 power-loss durability. Prior review observations F-01 (late lock release
 can break JSON after reuse warnings) and F-02 (false cleanup warning when
-allocation failed) remain open before unattended automation.
+allocation failed) were open at audit time. See the [F.2.A resolution](#f2a-resolution).
 
 Before and after inventories matched for the inbox (14 ZIPs plus its root)
 and the entire prior integration run (117 entries including its root).
@@ -98,9 +98,10 @@ reading may update them. Raw inventories stayed outside the repository.
 ## F.2.A importer corrections
 
 The [original review findings recorded in the Icarus benchmark](icarus-transactional-import-benchmark.md#limits-and-outstanding-technical-debt)
-remain open. Neither occurred naturally in that run. Both are non-blocking
-for isolated validation and mandatory before unattended automation. Resolve
-them independently of batch features in the following order.
+were open at the audit baseline. Neither occurred naturally in that run.
+Both were non-blocking for isolated validation. The audit required these
+corrections before unattended automation, independently of batch features,
+in the following order.
 
 1. **F-01, higher priority, loss of structured failure output.**
    [Importer](../../src/content_engine/creative_packages/importer.py)
@@ -126,3 +127,33 @@ them independently of batch features in the following order.
    assert STORAGE_FULL, no private directory, no publication and no cleanup
    warning. Contrast with stat or open failure after creation and ambiguous
    allocation, where the warning and conservative recovery must remain.
+
+## F.2.A resolution
+
+Both findings above were open at the F.1 audit baseline. F.2.A resolves
+them in the single-episode importer. The original integration measurements
+remain unchanged. The [regression tests](../../tests/test_import_corrections.py)
+use disposable roots, synthetic packages and injected local failures.
+
+- **F-01.** Before correction, a close error after either provenance
+  difference or both produced a validation error and empty JSON output.
+  The importer now derives comparison warnings only for ALREADY_IMPORTED.
+  A failed lock release after a completed decision reports LOCK_RELEASE_FAILED,
+  exit 1 and one validated FAILED document. Verified reuse retains both
+  provenances and NOT_PUBLISHED for this attempt. A completed rename retains
+  PUBLISHED. Both tested cases retain VERIFIED and require RECONCILE.
+  Tests cover unchanged reuse, each difference, both together, publication,
+  subsequent verified reuse and coexistence with a real cleanup warning.
+- **F-02.** Tracking allocation before token generation caused a false
+  CLEANUP_PENDING on token failure, ENOSPC at mkdir and collision with a
+  foreign directory. The transaction now records possible residue at mkdir.
+  Definite local refusals retain the primary error alone. Ambiguous I/O and
+  failure after creation still require inspection. Tests distinguish these
+  cases, preserve unrelated files and check that cleanup never runs before
+  ownership verification.
+
+These checks assume cooperative writers and the existing qualified local
+filesystem model. Simulating an error after closing a descriptor does not
+prove release after every possible kernel failure. Unknown allocation
+outcomes may still require manual inspection. Production mount qualification
+and unattended batch execution remain outside this correction.
