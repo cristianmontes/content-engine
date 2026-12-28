@@ -4,9 +4,11 @@ from pathlib import Path
 from typing import Annotated
 
 import typer
+from pydantic import ValidationError
 
 from .batch import BatchReport
 from .batch_service import Preview, evaluate_batch, prepare_batch
+from .batch_status import Confirmation, export_id, status_batch
 from .creative_packages.report import Finding
 from .storage.paths import canonical_json
 
@@ -35,6 +37,8 @@ def _show(report: BatchReport, machine: bool) -> None:
             if report.dry_run
             else "Inspection (read-only, headers)"
             if report.operation == "inspect"
+            else "Narration readiness"
+            if report.operation == "status"
             else "Transactional preparation"
         )
         for row in report.results:
@@ -44,6 +48,20 @@ def _show(report: BatchReport, machine: bool) -> None:
                     f"  Eligibility {row.readiness.eligibility} | "
                     f"Workspace {row.readiness.workspace}"
                 )
+                if report.operation == "status":
+                    r = row.readiness
+                    typer.echo(
+                        f"  Audio {r.discovery} | Association {r.association_status}"
+                    )
+                    if r.export:
+                        typer.echo(f"  Export ID {export_id(r.export)}")
+                    for candidate in r.candidates:
+                        typer.echo(
+                            f"  {candidate.relative_path} | {candidate.status} | "
+                            f"{candidate.audio_sha256 or '-'}"
+                        )
+                        for issue in candidate.findings:
+                            _diagnostic(issue)
             if row.import_result:
                 typer.echo(
                     f"  Import {row.import_result.status} | "
@@ -52,7 +70,13 @@ def _show(report: BatchReport, machine: bool) -> None:
                 for item in row.import_result.findings:
                     _diagnostic(item)
             if row.readiness and row.readiness.export:
-                action = "Created" if row.export_created else "Reused"
+                action = (
+                    "Verified"
+                    if report.operation == "status"
+                    else "Created"
+                    if row.export_created
+                    else "Reused"
+                )
                 typer.echo(f"  {action} {row.readiness.export.relative_path}")
             for item in row.findings:
                 _diagnostic(item)
@@ -95,3 +119,46 @@ def prepare_command(
         run(studio, preview=preview, episodes=tuple(episode or ())),
         json_output,
     )
+
+
+@batch_app.command("discover")
+@batch_app.command("status")
+def status_command(
+    studio: Studio,
+    root: Annotated[Path, typer.Option("--root")],
+    episode: Episodes = None,
+    json_output: JsonOutput = False,
+) -> None:
+    """Discover external recordings and inspect readiness without writing."""
+    _show(status_batch(studio, root, episodes=tuple(episode or ())), json_output)
+
+
+@batch_app.command("associate")
+def associate_command(
+    studio: Studio,
+    root: Annotated[Path, typer.Option("--root")],
+    episode: Annotated[str, typer.Option("--episode")],
+    operator: Annotated[str, typer.Option("--operator")],
+    export: Annotated[str, typer.Option("--export-id")],
+    audio: Annotated[str, typer.Option("--audio-sha256")],
+    origin: Annotated[str, typer.Option("--origin")] = "UNKNOWN",
+    provider: Annotated[str | None, typer.Option("--provider")] = None,
+    json_output: JsonOutput = False,
+) -> None:
+    """Confirm transfer completion and bind the reviewed identities without approval."""
+    try:
+        intent = Confirmation.model_validate(
+            dict(
+                episode_id=episode,
+                operator_id=operator,
+                export_id=export,
+                audio_sha256=audio,
+                origin=origin,
+                provider_id=provider,
+            )
+        )
+    except ValidationError as exc:
+        raise typer.BadParameter(
+            "Check identifiers, origin and audio SHA-256."
+        ) from exc
+    _show(status_batch(studio, root, confirmation=intent), json_output)

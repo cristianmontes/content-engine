@@ -11,6 +11,7 @@ import. Phase 5.1.E.4.B adds single-package transactional import. Inspect, valid
 and plan remain read-only. The [E.4.C integration benchmark](docs/research/icarus-transactional-import-benchmark.md)
 verified Icarus import and reuse in isolation. Prometheus remained under review.
 Phases F.3 and F.4 add [batch preparation and script export](#batch-preparation-and-script-export).
+F.5 and F.6 add [manual narration intake](#manual-narration-intake).
 Production filesystem qualification is pending.
 
 Supported Python: **>=3.12,<3.13** (initial environment: Python 3.12.3 on Ubuntu
@@ -202,6 +203,45 @@ can finish even when the batch exits for review or failure. Inspect each
 import's recovery action. Rerun after interruption to verify and reuse
 matching files. Resolve modified exports manually. Audio remains unevaluated.
 
+## Manual narration intake
+
+Create a trusted `$studio/narrations/` directory alongside `inbox/` and
+`narration-scripts/`. Keep `$root` separate. An empty drop is a normal wait.
+Use one completed regular file per mapped episode. WAV, MP3, M4A and FLAC
+extensions ignore case. The episode stem must match exactly.
+
+For example, use the variables from [discovery](#read-only-batch-discovery).
+Read the verified script path shown by status. If using ElevenLabs manually,
+supply that exact text and download the finished MP3 outside Studio.
+Set `audio` to the download path. The temporary copy and rename below keep
+partial transfers out of discovery and preserve existing files.
+
+```bash
+mkdir -p -m 700 "$studio/narrations"
+opts=(--studio "$studio" --root "$root")
+content-engine batch status "${opts[@]}" --episode icarus
+drop="$studio/narrations"
+tmp=$(mktemp "$drop/.incoming.XXXXXXXX") &&
+  cp -- "$audio" "$tmp" && mv -nT -- "$tmp" "$drop/icarus.mp3" && test ! -e "$tmp"
+content-engine batch discover "${opts[@]}" --episode icarus
+```
+
+Stop if the move failed or the temporary file remains. Check the displayed
+export ID and recording SHA-256 against the intended script and download.
+Set `export_id` and `audio_sha` to those values and use your own operator ID.
+
+```bash
+content-engine batch associate "${opts[@]}" --episode icarus \
+  --operator editor-1 --origin EXTERNAL --provider elevenlabs \
+  --export-id "$export_id" --audio-sha256 "$audio_sha"
+content-engine batch status "${opts[@]}" --json
+```
+
+Status and discover are read-only aliases. A unique unbound file requires
+review (exit 3). Association confirms transfer completion and intent only.
+Changed bindings require manual review. Keep original recordings available.
+No provider connection, transcription, licensing or approval is performed.
+
 ## Transactional package import
 
 This command writes to disk. Use a dedicated local Linux root with stable,
@@ -350,7 +390,7 @@ file to review changes. The checked-in [schemas](schemas/) come from Pydantic
 The [readiness and batch contracts](docs/architecture.md#batch-preparation-and-external-narration)
 validate supplied evidence in memory. The mixed report is a valid document
 even though its aggregate outcome is CONFLICT. Generic validation returns
-0 for that document. Audio discovery and checks remain future work.
+0 for that document. Release decisions require independent review.
 
 All examples are illustrative and unapproved. The Spanish excerpt combines
 the first sentence of voice laboratory Script C with Script A. It does not

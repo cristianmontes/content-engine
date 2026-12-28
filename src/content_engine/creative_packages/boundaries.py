@@ -75,7 +75,7 @@ def workspace_boundary(
     *,
     inbox: Path,
     transport_root: Path | None,
-    profile: Path,
+    profile: Path | None,
     policy: Path | None,
 ) -> Iterator[WorkspaceBoundary]:
     """Check static exclusions and existing storage without allocating anything."""

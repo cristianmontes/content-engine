@@ -506,7 +506,12 @@ def evaluate_batch(
 
 
 def _evaluate(
-    studio: Path, *, preview: Preview | None, episodes: tuple[str, ...], execute: bool
+    studio: Path,
+    *,
+    preview: Preview | None,
+    episodes: tuple[str, ...],
+    execute: bool,
+    content: dict[str, str] | None = None,
 ) -> BatchReport:
     mode: Mode = "prepare" if preview else "inspect"
     selected = set(episodes)
@@ -531,6 +536,12 @@ def _evaluate(
                     _scan(inbox / name, mode, prior, selected)
                     for name, prior in stamps.items()
                 )
+                if content is not None:
+                    for entry in entries:
+                        if entry.snapshot and entry.snapshot.report.content_fingerprint:
+                            content[entry.path] = (
+                                entry.snapshot.report.content_fingerprint
+                            )
                 counts = Counter(e.episode for e in entries if e.episode)
                 for episode in sorted(selected - counts.keys()):
                     findings.append(

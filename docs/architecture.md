@@ -531,7 +531,7 @@ The selected script reference is relative to its workspace.
   covers approval of the paired narration. Each assessment identifies an
   actor, evidence and UTC time. UNKNOWN means inconclusive, NOT_EVALUATED
   means no check and UNAVAILABLE means a missing prerequisite. No automatic
-  approvals, media inspection or commercial clearance are implemented.
+  approvals, full media validation or commercial clearance are implemented.
 
 ### Batch report consistency
 
@@ -680,7 +680,25 @@ without replacement, checks the winner and syncs the directory. Only then
 does it register immutable v1 evidence against the receipt and script.
 A retry can complete missing evidence for identical bytes. Conflicts and
 orphan registrations require inspection. The roots share no atomic commit.
-Discovery stays NOT_EVALUATED until F.5. Production qualification is pending.
+Preparation leaves external recording discovery NOT_EVALUATED.
+
+### External recording intake and status
+
+F.5 and F.6 [status](../src/content_engine/batch_status.py) checks the
+inbox against verified import content and registered export bytes. It
+[groups immediate drop entries](../src/content_engine/narration_intake.py)
+before filtering. Noncanonical aliases are reported separately from exact
+episode candidates. The snapshot uses filesystem change time in UTC for
+`observedAt` so unchanged files yield repeatable reports. Pinned SHA-256
+reads and an FFprobe stream and packet check reject unsafe or unreadable
+inputs. This limited check cannot establish complete decodability.
+
+An operator confirms the recording digest and the complete F.4 export ID
+under the episode writer lock. Recheck inputs before registering a single
+immutable association dependent on that export. Reuse an identical pairing.
+Keep stale evidence for manual reconciliation. CURRENT permits subsequent
+validation only. Technical, semantic, editorial, rights and release decisions
+remain separate. Production storage qualification and F-09 remain open.
 
 ## MVP direction and non-goals
 
