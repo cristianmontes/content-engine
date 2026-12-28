@@ -274,6 +274,28 @@ def _plan(
     """Plan against the exact full-validation read. No report input or bypass."""
     bounds = limits or Limits()
     snapshot = _run(path, "validate", bounds, visual_profile or VisualProfile())
+    return _plan_snapshot(
+        snapshot,
+        bounds,
+        profile=profile,
+        policy=policy,
+        audience=audience,
+        objective=objective,
+        format_name=format_name,
+    )
+
+
+def _plan_snapshot(
+    snapshot: _Snapshot,
+    bounds: Limits,
+    *,
+    profile: Path | ContentProfile,
+    policy: Path | EditorialPolicy | None,
+    audience: str | None,
+    objective: str | None,
+    format_name: str | None,
+) -> ImportPlan:
+    """Consume a single internal validation pass, never a serialized report."""
     r = snapshot.report
     findings = list(r.findings)
     selected = None

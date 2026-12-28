@@ -186,38 +186,45 @@ def members(
     ):
         raise Reject("ARCHIVE_UNREADABLE")
     with path.open("rb") as stream:
-        initial = os.fstat(stream.fileno())
-        size = initial.st_size
-        report.archive_bytes = size
-        if size > limits.source_bytes:
-            raise Reject("ARCHIVE_LIMIT_EXCEEDED")
-        h = hashlib.sha256()
-        remaining = size
-        while remaining:
-            part = _read(stream, min(remaining, 65536))
-            remaining -= len(part)
-            h.update(part)
-        report.archive_sha256 = h.hexdigest()
-        entries, end = _directory(stream, size, limits)
-        report.root = _layout(stream, entries, end)
-        for item in sorted(entries, key=lambda x: x.name):
-            name = item.name.split("/", 1)[1]
-            raw = _inflate(stream, item)
-            report.inventory.append(
-                Member(
-                    path=name,
-                    size_bytes=len(raw),
-                    compressed_bytes=item.packed,
-                    method=item.method,
-                    sha256=hashlib.sha256(raw).hexdigest(),
-                )
+        yield from stream_members(stream, limits, report)
+
+
+def stream_members(
+    stream: BinaryIO, limits: Limits, report: PackageReport
+) -> Iterator[tuple[str, bytes]]:
+    """Validate and measure a freshly opened, caller-pinned regular input."""
+    initial = os.fstat(stream.fileno())
+    size = initial.st_size
+    report.archive_bytes = size
+    if size > limits.source_bytes:
+        raise Reject("ARCHIVE_LIMIT_EXCEEDED")
+    h = hashlib.sha256()
+    remaining = size
+    while remaining:
+        part = _read(stream, min(remaining, 65536))
+        remaining -= len(part)
+        h.update(part)
+    report.archive_sha256 = h.hexdigest()
+    entries, end = _directory(stream, size, limits)
+    report.root = _layout(stream, entries, end)
+    for item in sorted(entries, key=lambda x: x.name):
+        name = item.name.split("/", 1)[1]
+        raw = _inflate(stream, item)
+        report.inventory.append(
+            Member(
+                path=name,
+                size_bytes=len(raw),
+                compressed_bytes=item.packed,
+                method=item.method,
+                sha256=hashlib.sha256(raw).hexdigest(),
             )
-            yield name, raw
-        final = os.fstat(stream.fileno())
-        if (initial.st_size, initial.st_mtime_ns, initial.st_ctime_ns) != (
-            final.st_size,
-            final.st_mtime_ns,
-            final.st_ctime_ns,
-        ):
-            report.archive_sha256 = None
-            raise Reject("ARCHIVE_CHANGED")
+        )
+        yield name, raw
+    final = os.fstat(stream.fileno())
+    if (initial.st_size, initial.st_mtime_ns, initial.st_ctime_ns) != (
+        final.st_size,
+        final.st_mtime_ns,
+        final.st_ctime_ns,
+    ):
+        report.archive_sha256 = None
+        raise Reject("ARCHIVE_CHANGED")

@@ -17,6 +17,7 @@ from .domain.common import Contract, Identifier, Language, Record, Sha256
 from .storage.manifest import Timestamp
 
 type Unassessed = Literal["UNKNOWN", "NOT_EVALUATED", "UNAVAILABLE"]
+WorkspaceState = Literal["MISSING", "VERIFIED", "INVALID", "PENDING"] | Unassessed
 type Eligibility = PlanStatus | Literal["INVALID"] | Unassessed
 
 
@@ -169,7 +170,7 @@ class EpisodeReadiness(Contract):
 
     episode_id: Identifier
     eligibility: Eligibility
-    workspace: Literal["MISSING", "VERIFIED", "INVALID", "PENDING"] | Unassessed
+    workspace: WorkspaceState
     script: Literal["MISSING", "SELECTED", "EXPORTED", "CONFLICT"] | Unassessed
     export: NarrationScriptExport | None = None
     discovery: Literal["MISSING", "FOUND", "CONFLICT"] | Unassessed

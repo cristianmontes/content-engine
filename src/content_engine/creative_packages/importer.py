@@ -11,10 +11,11 @@ from pydantic import ValidationError
 from ..domain import ContentProfile, EditorialPolicy
 from ..domain.common import Contract
 from ..storage import linux as fs
-from ..storage.paths import StorageError, checked
+from ..storage.paths import StorageError
 from ..storage.workspace import initialize
 from . import receipt
 from .archive import Reject
+from .boundaries import workspace_boundary
 from .import_models import (
     DestinationState,
     ImportEvidence,
@@ -452,51 +453,27 @@ def _prepare(
         return decision
 
 
-def _protect_transport(req: ImportRequest, root: Path) -> None:
-    """Exclude both containment directions, including existing inode aliases."""
-    try:
-        inbox = checked(req.archive.parent)
-        if not inbox.is_dir():
-            raise InputError("ARCHIVE_UNREADABLE")
-    except (StorageError, OSError) as exc:
-        raise InputError("ARCHIVE_UNREADABLE") from exc
-    protected = inbox
-    if req.transport_root is not None:
-        protected = checked(req.transport_root)
-        if not inbox.is_relative_to(protected) or not protected.is_dir():
-            raise InputError("TRANSPORT_ROOT_INVALID")
-    if root.is_relative_to(protected) or protected.is_relative_to(root):
-        raise InputError("ROOT_OVERLAP")
-    for base, other in ((inbox, root), (protected, root), (root, inbox)):
-        if base.exists() and any(
-            base.samefile(p) for p in (other, *other.parents) if p.exists()
-        ):
-            raise InputError("ROOT_OVERLAP")
-    for parent in root.parents:
-        info = parent.stat()
-        if info.st_uid not in (0, os.geteuid()) or (
-            info.st_mode & 0o022 and not info.st_mode & stat.S_ISVTX
-        ):
-            raise StorageError("Untrusted workspace ancestor")
-
-
 def _run(a: _Attempt, req: ImportRequest) -> ImportResult:
     profile = _load(req.profile, ContentProfile, "PROFILE_INVALID")
     policy = (
         _load(req.policy, EditorialPolicy, "POLICY_INVALID") if req.policy else None
     )
-    root = checked(req.workspace_root)
-    _protect_transport(req, root)
-    for path in (req.profile, req.policy, req.archive):
-        if path and path.absolute().is_relative_to(root):
-            raise InputError("ROOT_OVERLAP")
-    if not root.exists():
-        with fs.directory(root.parent) as parent:
+    with workspace_boundary(
+        req.workspace_root,
+        inbox=req.archive.parent,
+        transport_root=req.transport_root,
+        profile=req.profile,
+        policy=req.policy,
+    ) as boundary:
+        root = boundary.root
+        if boundary.anchor != root:
+            if boundary.anchor != root.parent:
+                raise StorageError("Workspace parent must exist for creation")
             try:
-                os.mkdir(root.name, mode=0o700, dir_fd=parent)
+                os.mkdir(root.name, mode=0o700, dir_fd=boundary.fd)
             except FileExistsError:
                 pass
-            os.fsync(parent)
+            os.fsync(boundary.fd)
     with fs.directory(root) as dst:
         fs.trusted(os.fstat(dst), folder=True)
         fs.require_local(dst)

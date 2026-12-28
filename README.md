@@ -10,6 +10,7 @@ The 0.1.0 CLI supports workspace storage, script planning and manual script
 import. Phase 5.1.E.4.B adds single-package transactional import. Inspect, validate
 and plan remain read-only. The [E.4.C integration benchmark](docs/research/icarus-transactional-import-benchmark.md)
 verified Icarus import and reuse in isolation. Prometheus remained under review.
+Phase 5.1.F.2.C adds [read-only batch discovery](#read-only-batch-discovery).
 Production filesystem qualification is pending.
 
 Supported Python: **>=3.12,<3.13** (initial environment: Python 3.12.3 on Ubuntu
@@ -128,6 +129,60 @@ JSON mode emits one public report per parsed invocation. Only READY receives
 a normalized fingerprint. No status implies approval, import or destination
 availability. See the [Python API](docs/architecture.md#read-only-import-planning)
 and [mapping table](docs/adr/0005-creative-package-planning.md).
+
+## Read-only batch discovery
+
+Run from this repository in the activated environment. Point the transport
+root at the studio containing `inbox/`. Use a separate workspace root.
+The workspace root and missing parents stay absent.
+
+```bash
+studio="$HOME/workspace/creative-studio"
+root="$HOME/workspace/content-engine-workspaces"
+profile=examples/profiles/mythology-cinematic-v1.json
+policy=examples/policies/mythology-shorts-v1.json
+content-engine batch inspect --transport-root "$studio"
+content-engine batch prepare --studio "$studio" --root "$root" \
+  --profile "$profile" --policy "$policy" --dry-run --episode icarus
+```
+
+Both commands accept `--studio` or `--transport-root`, repeatable mapped
+`--episode` IDs and `--json`. Inspect checks headers and package integrity.
+Prepare requires a profile and `--dry-run`. Supply a policy or use
+`--audience`, `--objective` and `--format` as in package planning.
+Full validation uses the existing local FFmpeg PNG decoder. Missing decoding
+or unresolved intent requires review. Neither command publishes anything.
+
+Only direct portable ZIP filenames are considered, regardless of ZIP suffix
+case. Other regular files are skipped. Unsafe entries are reported.
+Identity comes from package evidence. Selectors retain all duplicate groups
+and unidentified inputs. A missing selection requires review. Empty
+unfiltered inventories succeed. PLANNED means a ready proposal with an
+absent destination. COMPLETED can indicate successful inspection or an
+equivalent verified workspace. Neither grants publication permission.
+
+Keep Studio and the workspace root outside each other.
+Place the profile and policy outside the workspace. Preview permits missing
+parent directories and creates nothing. Import requires an existing parent.
+Preview rechecks pending markers and destination identity before reporting
+absence. Concurrent changes can invalidate the result after the last check.
+
+Exit codes use precedence 1 (failure, invalid or blocked), 4 (conflict),
+3 (review), then 0 (completed evaluation). Incorrect usage returns 2.
+For optional report capture outside both roots, the shell writes stdout
+to a fresh temporary file. Check the operation exit separately from validation.
+
+```bash
+report=$(mktemp) || exit 1
+status=0
+content-engine batch prepare --studio "$studio" --root "$root" \
+  --profile "$profile" --policy "$policy" --dry-run --json > "$report" || status=$?
+printf 'Operation exit %s\n' "$status"
+content-engine validate batch-report "$report"
+```
+
+See the [read-only benchmark](docs/research/batch-discovery-dry-run-benchmark.md)
+and [scope and limitations](docs/architecture.md#read-only-batch-evaluation).
 
 ## Transactional package import
 
@@ -277,8 +332,7 @@ file to review changes. The checked-in [schemas](schemas/) come from Pydantic
 The [readiness and batch contracts](docs/architecture.md#batch-preparation-and-external-narration)
 validate supplied evidence in memory. The mixed report is a valid document
 even though its aggregate outcome is CONFLICT. Generic validation returns
-0 for that document. Batch commands, file discovery, managed exports and
-audio checks remain future work.
+0 for that document. Managed exports and audio checks remain future work.
 
 All examples are illustrative and unapproved. The Spanish excerpt combines
 the first sentence of voice laboratory Script C with Script A. It does not

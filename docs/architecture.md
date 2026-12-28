@@ -474,7 +474,7 @@ Production storage still requires qualification.
 
 The [registry](../src/content_engine/contracts.py) exposes six local v1
 documents to the generic validation and schema commands. See the
-[synthetic examples](../README.md#contract-workflow). A future producer
+[synthetic examples](../README.md#contract-workflow). The producer
 supplies observations and evidence. A report consumer must recheck actual
 resources before acting. Validation never opens referenced paths, computes
 file digests, signs decisions or executes a batch.
@@ -582,7 +582,90 @@ ERROR takes precedence (1), then conflict (4), then row or global review
 (3), then completed checks including ordinary waits and empty inventory
 (0). Usage error 2 belongs to argument parsing. The derived exit code
 describes the reported operation. Generic validation checks the document
-itself. Discovery, preparation, export and audio workflows remain pending.
+itself.
+
+### Read-only batch evaluation
+
+Phase 5.1.F.2.C adds a [thin CLI](../src/content_engine/batch_cli.py)
+over [sequential evaluation](../src/content_engine/batch_service.py).
+The only preparation path requires dry-run. No transaction, staging,
+writer lock, control file, recovery, export or audio discovery runs.
+The service assumes stable, cooperative local Linux storage. It pins the
+inbox without following links, sorts names by normalized spelling and
+original bytes, then records identity, length, mtime and ctime before
+opening regular single-link ZIPs. Nonportable names become global errors
+with a name digest because v1 cannot represent them as source paths.
+Such names and unrelated regular files are outside row counts.
+
+The existing bounded reader hashes each ZIP once. Inspection checks headers.
+Preparation validates PNGs once and passes that same internal snapshot to
+the planner. With selectors, a preliminary directory and layout read lets
+unselected roots skip frame decoding. The authoritative identity still
+requires a parsed manifest agreeing with the archive root, mapped using
+the existing episode ID rules. Retain typed documents and inventory metadata
+for grouping, never a batch of image buffers. Process identified plans in
+mapped ID order, skipping ambiguous groups. Filtered totals describe retained
+rows, including unidentified inputs and all duplicate groups. Missing IDs
+appear in global findings. Final input checks withdraw changed projections
+and signal inventory drift. This cannot exclude changes after the last read.
+
+A READY plan still needs namespace preflight. Inspect the destination only
+for an unambiguous eligible plan. Missing gives PLANNED. Verified equivalent
+imports give COMPLETED with applicable provenance warnings. Changed content
+or confirmed incomplete evidence gives CONFLICT. An inaccessible destination
+or pending marker requires intervention and yields FAILED. Deep receipt
+verification rechecks stored originals independently. Missing workspaces
+never trigger initialization. Script selection, export, audio observations
+and downstream decisions remain unevaluated. No row claims a new import,
+export or narration wait.
+
+The deterministic operation ID hashes mode, selectors, loaded editorial
+inputs and reported evidence. It identifies a projection, not a unique
+invocation or a write permit. Timings and narrative counts stay outside the
+v1 report. See the [benchmark](research/batch-discovery-dry-run-benchmark.md).
+
+### Workspace checks in Phase 5.1.F.2.C.2
+
+**F-07 corrected.** Independent preview checks missed equivalent Linux
+paths, unsafe ancestors and configuration files inside managed storage.
+After loading the configuration, both callers now use the read-only
+[workspace boundary](../src/content_engine/creative_packages/boundaries.py).
+It treats leading `//` as `/` on Linux, rejects traversal and linked
+components, checks containment in both directions against Studio and its
+inbox, and excludes profile and policy files under the destination.
+Device and inode comparisons supplement path comparisons. Existing
+ancestors require root or caller ownership and the sticky bit if writable
+by group or others. The closest existing directory is pinned and checked
+for local storage, identity and applicable trust, including the stricter
+existing root policy. Overlap remains ROOT_OVERLAP. Preview reports unsafe
+storage globally as WORKSPACE_ROOT_UNSAFE before scanning packages.
+
+Only execution can create the root, relative to an existing pinned parent.
+Missing intermediate directories allow a preview but prevent initialization.
+The importer still synchronizes the parent, opens and validates the root
+even after competing creation, and independently checks the source, plan
+and destination under transaction coordination. Publication and recovery
+remain importer responsibilities.
+
+**F-08 corrected.** An early return on an absent episode previously skipped
+the second pending check. Preview now retains the boundary during scanning,
+checks for pending intent again after observing absence, repeats the episode
+lookup relative to the pinned root and verifies the directory binding.
+An observed marker yields PENDING_PUBLICATION. A changed binding, a newly
+visible path component or an episode appearing between reads yields
+DESTINATION_UNVERIFIABLE. Both fail the row. Existing imports still require
+receipt verification. Observation takes no writer lock and performs no
+recovery. Changes between samples or after a final read can escape detection.
+Future F.3 execution must revalidate under coordination.
+
+The [batch tests](../tests/test_batch_service.py) compare both callers
+against explicit configuration outcomes and inject changes at observation
+boundaries, checking filesystem preservation. F-09 remains open pending
+progressively larger synthetic inventory and metadata benchmarks.
+F.3 still needs private capture bound to the selected archive digest, mapped
+ID and effective configuration, fresh full validation and locked checks.
+F.4 owns export, F.5 audio discovery and association, and F.6 integration
+and narration readiness validation. No production storage is qualified here.
 
 ## MVP direction and non-goals
 
