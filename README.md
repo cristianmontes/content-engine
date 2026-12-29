@@ -286,7 +286,7 @@ content-engine av timeline "${av[@]}" --fps 30 --json
 ```
 
 Default gain is zero. For optional constant gain add `--lufs -16` to the
-shared array for all four commands. Inspect measured output and silence
+shared array for every command, including review. Inspect measured output and silence
 intervals with `--json`. The local Spanish recognizer requires the existing
 `~/workspace/video-tools/.venv`, its `transcribe.py` and the complete
 Systran faster-whisper-small snapshot in the default Hugging Face cache.
@@ -295,6 +295,35 @@ There is no model installation step. See [timing rules](docs/architecture.md#sin
 Exit 0 records or reuses evidence. Exit 3 requires review, 4 indicates stale
 or missing prerequisites, 2 indicates usage or permission errors and 1
 indicates processing failure. A match never grants publication rights.
+
+### Review alignment before timing
+
+Keep the same `av` array and recording. `av align` always returns the raw
+evidence, including its original REVIEW result. Inspect the effective
+[review rules](docs/architecture.md#alignment-decisions) after alignment.
+
+```bash
+content-engine av review "${av[@]}"
+content-engine av review "${av[@]}" --json > "$run/review-export.json"
+```
+
+Use a fresh output path. Listen to the affected interval before deciding.
+Set `issue` to one listed SHA-256, `operator` to your operator ID and
+`reason` to your listening notes. Choose a listed `decision` for that issue.
+Use `confirmed` for a verified low-confidence match, `asr-error` for a
+verified recognition substitution, or `spoken-error` / `spoken-omission`
+for a real narration defect. Defects remain blocked. Decisions are permanent.
+
+```bash
+content-engine av resolve "${av[@]}" --issue "$issue" --decision "$decision" \
+  --operator "$operator" --reason "$reason"
+content-engine av review "${av[@]}" --json
+content-engine av timeline "${av[@]}" --fps 30 --json
+```
+
+Exit 3 can mean the decision was recorded and other blockers remain.
+An identical retry reuses evidence. Conflict or stale identity returns 4.
+Timeline pins the effective report and reuses the existing transcript.
 
 ## Transactional package import
 

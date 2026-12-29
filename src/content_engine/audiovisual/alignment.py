@@ -1,8 +1,11 @@
 """Global token alignment and cumulative frame boundaries, without retiming audio."""
 
+from __future__ import annotations
+
 import re
 import unicodedata
 from decimal import ROUND_HALF_UP, Decimal
+from typing import TYPE_CHECKING
 
 from ..creative_packages.receipt import digest
 from .models import (
@@ -14,6 +17,9 @@ from .models import (
     Timeline,
     Transcript,
 )
+
+if TYPE_CHECKING:
+    from .review import Effective
 
 _TOKEN = re.compile(r"[^\W_]+(?:[-'’][^\W_]+)*")
 
@@ -111,7 +117,11 @@ def align(
 
 
 def timeline(
-    binding: Binding, alignment: Alignment, wav_sha256: str, samples: int, fps: int = 30
+    binding: Binding,
+    alignment: Alignment | Effective,
+    wav_sha256: str,
+    samples: int,
+    fps: int = 30,
 ) -> Timeline:
     """Split internal pauses at their midpoint. Edge scenes retain all outer silence."""
     frames = (samples * fps + 47999) // 48000
@@ -136,24 +146,35 @@ def timeline(
     last_end = Decimal(0)
     previous = None
     order = []
-    for edit in alignment.edits:
-        word = edit.heard
+    if isinstance(alignment, Alignment):
+        spans = [(e.scene_id, e.heard) for e in alignment.edits]
+    else:
+        spans = []
+        for group in alignment.groups:
+            identities = {e.scene_id for e in group.edits if e.scene_id}
+            if len(identities) != 1 or group.state == "BLOCKED":
+                return finish("UNRESOLVED_BOUNDARY")
+            # One shared span can retain multiple observed intervals. Never
+            # synthesize a timestamp for a canonical word without one.
+            identity = identities.pop()
+            spans.extend((identity, e.heard) for e in group.edits if e.heard)
+    for scene_id, word in spans:
         if (
             word is None
             or word.end <= word.start
             or Decimal(str(word.start)) < last_end
         ):
             return finish("INVALID_WORD_BOUNDARY")
-        if not edit.scene_id:
+        if not scene_id:
             return finish("UNRESOLVED_BOUNDARY")
-        if previous != edit.scene_id:
+        if previous != scene_id:
             if previous:
                 midpoint = (last_end + Decimal(str(word.start))) / 2
                 cuts.append(
                     int((midpoint * fps).to_integral_value(rounding=ROUND_HALF_UP))
                 )
-            order.append(edit.scene_id)
-            previous = edit.scene_id
+            order.append(scene_id)
+            previous = scene_id
         last_end = Decimal(str(word.end))
     if last_end * 48000 > samples or order != [s.scene_id for s in alignment.scenes]:
         return finish("UNRESOLVED_BOUNDARY")

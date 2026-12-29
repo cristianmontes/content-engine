@@ -8,7 +8,7 @@ from typing import Literal
 
 from pydantic import TypeAdapter
 
-from ..batch_status import _evidence
+from ..batch_status import _evidence, export_id
 from ..creative_packages import receipt
 from ..creative_packages.boundaries import workspace_boundary
 from ..creative_packages.contracts import Storyboard
@@ -25,7 +25,7 @@ from ..storage import linux as fs
 from ..storage.artifacts import _register
 from ..storage.paths import MAX_IMPORT_DOCUMENT, StorageError, canonical_json
 from ..storage.workspace import read_manifest
-from . import audio, transcription
+from . import audio, review, transcription
 from .alignment import align, timeline
 from .models import (
     Alignment,
@@ -37,8 +37,8 @@ from .models import (
     Transcript,
 )
 
-type Stage = Literal["prepare", "transcribe", "align", "timeline"]
-type Result = PreparedAudio | Transcript | Alignment | Timeline
+type Stage = Literal["prepare", "transcribe", "align", "timeline", "review", "resolve"]
+type Result = PreparedAudio | Transcript | Alignment | Timeline | review.Effective
 
 
 class Stale(StorageError):
@@ -148,6 +148,7 @@ def _pipeline(
     target: float | None,
     fps: int,
     timeout: int,
+    request: review.Request | None,
 ) -> tuple[Result, bool]:
     script = link.export.script
     entries = {e.reference.artifact_id: e for e in read_manifest(folder).entries}
@@ -171,6 +172,9 @@ def _pipeline(
             script_sha256=script.sha256,
             cache_key=key,
         )
+        # Listing and deciding never publish a derived report. Timeline pins it.
+        if name == "review" and stage in ("review", "resolve"):
+            return build(binding), False
         artifact = f"{name}-{key}"
         relative = f"artifacts/av/{artifact}.json"
         entry = entries.get(artifact)
@@ -184,8 +188,10 @@ def _pipeline(
             receipt.require(
                 all(getattr(cached, k) == v for k, v in binding.model_dump().items())
             )
+            if name == "review":
+                receipt.require(cached == build(binding))
             return cached, True
-        if stage != name:
+        if stage != name and not (stage == "timeline" and name == "review"):
             raise Stale(f"Run {name} first")
         value = build(binding)
         guard()
@@ -302,15 +308,71 @@ def _pipeline(
     receipt.require(aligned.transcript_sha256 == receipt.digest(transcript))
     if stage == "align":
         return aligned, reused
+    raw_id = "align-" + aligned.cache_key
+    context = review.Context(
+        episode_id=folder.name,
+        export_id=export_id(link.export),
+        export_sha256=link.export.export_sha256,
+        wav_sha256=prepared.wav.sha256,
+        transcript_sha256=receipt.digest(transcript),
+        alignment_sha256=receipt.digest(aligned),
+    )
+    history = []
+    parents = [raw_id]
+    for entry in entries.values():
+        ref = entry.reference
+        if ref.kind != "alignment-decision":
+            continue
+        item = receipt._document(folder, ref.relative_path, review.Decision)
+        identity = "alignment-decision-" + item.request.issue
+        receipt.require(
+            ref.artifact_id == identity
+            and ref.relative_path == f"artifacts/av/{identity}.json"
+        )
+        if (
+            item.context.alignment_sha256 == context.alignment_sha256
+            or raw_id in entry.input_ids
+        ):
+            receipt.require(entry.input_ids == (raw_id,))
+            history.append(item)
+            parents.append(identity)
+    groups, new = review.resolve(
+        context, review.classify(aligned, context), tuple(history), request
+    )
+    if new:
+        guard()
+        identity = "alignment-decision-" + new.request.issue
+        _register(
+            folder.parent,
+            folder.name,
+            new,
+            artifact_id=identity,
+            kind="alignment-decision",
+            destination=f"artifacts/av/{identity}.json",
+            media_type="application/json",
+            input_ids=(raw_id,),
+        )
+        parents.append(identity)
+        history.append(new)
+    settings = [context.model_dump(), *[receipt.digest(x) for x in history]]
+
+    def build_review(binding: Binding) -> review.Effective:
+        return review.effective(binding, aligned, context, groups)
+
+    effective, _ = document(
+        "review", review.Effective, settings, tuple(parents), build_review
+    )
+    if stage in ("review", "resolve"):
+        return effective, new is None
     clock, reused = document(
         "timeline",
         Timeline,
-        [receipt.digest(aligned), fps],
-        ("align-" + aligned.cache_key,),
-        lambda b: timeline(b, aligned, prepared.wav.sha256, prepared.samples, fps),
+        [receipt.digest(effective), fps],
+        ("review-" + effective.cache_key,),
+        lambda b: timeline(b, effective, prepared.wav.sha256, prepared.samples, fps),
     )
     receipt.require(
-        clock.alignment_sha256 == receipt.digest(aligned)
+        clock.alignment_sha256 == receipt.digest(effective)
         and clock.samples == prepared.samples
         and clock.wav_sha256 == prepared.wav.sha256
         and clock.fps == fps
@@ -328,8 +390,11 @@ def execute(
     target: float | None = None,
     fps: int = 30,
     timeout: int = 600,
+    request: review.Request | None = None,
 ) -> tuple[Result, bool]:
     """Require permission and validate the active chain even on cache hits."""
+    if (stage == "resolve") != (request is not None):
+        raise ValueError("Invalid review options")
     if not authorized or not 1 <= fps <= 240 or timeout <= 0:
         raise ValueError("Authorization or settings missing")
     TypeAdapter(Identifier).validate_python(episode)
@@ -360,7 +425,16 @@ def execute(
 
         with TemporaryDirectory(dir=fs.control(root, ".av")) as temp:
             result = _pipeline(
-                stage, folder, Path(temp), link, path, guard, target, fps, timeout
+                stage,
+                folder,
+                Path(temp),
+                link,
+                path,
+                guard,
+                target,
+                fps,
+                timeout,
+                request,
             )
             guard()
             return result

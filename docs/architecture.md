@@ -755,13 +755,43 @@ under the workspace root. No automatic cleanup of abandoned runs is assumed.
   ignoring case, surrounding punctuation and acute accents while retaining ñ.
   WER counts all edits per canonical word. Coverage counts exact normalized
   matches per canonical word. Any edit, probability below 0.6, overlap,
-  zero-length word or missing scene anchor requires review. Matching does
+  zero-length word or missing scene anchor flags the raw alignment. Matching does
   not establish semantic equivalence, approval or clearance.
 * [Timeline](../examples/scene-timeline.json) uses one segment per scene.
   Cumulative cuts split interior pauses at the midpoint, rounded half up.
   Outer scenes include leading and trailing silence. The final exclusive
   frame is the ceiling of WAV frames times FPS divided by 48000.
   Unresolved or collapsed cuts yield REVIEW without usable scene ranges.
+
+### Alignment decisions
+
+The [review CLI](../README.md#review-alignment-before-timing) derives an
+effective report from immutable edits. WER, coverage, ASR probabilities,
+editorial text and original word intervals stay unchanged.
+
+* Compare contiguous runs of nonmatching edits using the existing token
+  normalization. Require identical concatenation of the complete run.
+  Split only at matching cumulative lengths on the raw path. Each group
+  needs a single segment and scene and one word on exactly one side.
+  Repeated competing neighbors, mixed unresolved edits and many-to-many
+  partitions block automatic equivalence. A fusion shares one interval.
+  A separation retains the observed intervals. No internal times are inferred.
+* Group recognition requires every probability to reach 0.6. A lower
+  probability on an exact single-word match is diagnostic only when both
+  immediate neighbors are reliable exact matches in that same scene.
+  Boundary words and weak groups require listening. Missing anchors,
+  overlapping or empty intervals and ambiguous mappings cannot be waived.
+* Decisions bind one issue to the episode, active export identity and hash,
+  WAV hash, transcript, raw alignment and exact edits with observed times.
+  A missing word has no observed interval. The episode writer appends the
+  operator ID, reason and UTC time. Only explicit confirmation of a weak
+  match or an isolated recognition substitution can clear that issue.
+  A spoken defect requires correction of the recording. No decision grants
+  rights, publication approval or general editorial approval.
+* Timeline registers the effective report against raw alignment and its
+  decisions. Its alignment hash identifies that report. Old timelines and
+  decisions remain historical. Content-addressed transcript reuse across
+  reassociations is deferred. A new association still changes cache keys.
 
 ## MVP direction and non-goals
 
