@@ -293,6 +293,10 @@ def run_editorial(
             )
 
         rows = sorted((*batch.revisions, *batch.unchanged), key=lambda r: r.episode_id)
+        if episode is not None:
+            selected = TypeAdapter(Identifier).validate_python(episode)
+            rows = [r for r in rows if r.episode_id == selected]
+            require(len(rows) == 1)
         results = [evaluate(row) for row in rows]
         if action == "apply":
             require(load_batch(document)[1] == digest)

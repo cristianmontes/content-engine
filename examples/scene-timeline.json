@@ -1,0 +1,32 @@
+{
+  "alignmentSha256": "92eabc73aadb2078ca669337731651bed91731c953255af1be89dd69c7c5f036",
+  "associationId": "association-a",
+  "cacheKey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "episodeId": "sample",
+  "fps": 30,
+  "reason": null,
+  "sampleRate": 48000,
+  "samples": 1440000,
+  "scenes": [
+    {
+      "endFrame": 12,
+      "provisionalSeconds": 4.0,
+      "sceneId": "s1",
+      "segmentId": "part1",
+      "startFrame": 0
+    },
+    {
+      "endFrame": 900,
+      "provisionalSeconds": 5.0,
+      "sceneId": "s2",
+      "segmentId": "part2",
+      "startFrame": 12
+    }
+  ],
+  "schemaVersion": "1.0",
+  "scriptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "sourceSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "status": "RESOLVED",
+  "totalFrames": 900,
+  "wavSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}

@@ -1,0 +1,259 @@
+{
+  "$defs": {
+    "Match": {
+      "additionalProperties": false,
+      "properties": {
+        "audioIndex": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Audioindex"
+        },
+        "canonicalIndex": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Canonicalindex"
+        },
+        "canonicalWord": {
+          "anyOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Canonicalword"
+        },
+        "heard": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Word"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "operation": {
+          "enum": [
+            "equal",
+            "insert",
+            "delete",
+            "substitute"
+          ],
+          "title": "Operation",
+          "type": "string"
+        },
+        "sceneId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sceneid"
+        },
+        "segmentId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Segmentid"
+        },
+        "uncertain": {
+          "title": "Uncertain",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "operation",
+        "canonicalIndex",
+        "canonicalWord",
+        "segmentId",
+        "sceneId",
+        "audioIndex",
+        "heard",
+        "uncertain"
+      ],
+      "title": "Match",
+      "type": "object"
+    },
+    "Probability": {
+      "maximum": 1,
+      "minimum": 0,
+      "type": "number"
+    },
+    "SceneText": {
+      "additionalProperties": false,
+      "properties": {
+        "provisionalSeconds": {
+          "exclusiveMinimum": 0,
+          "title": "Provisionalseconds",
+          "type": "number"
+        },
+        "sceneId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Sceneid",
+          "type": "string"
+        },
+        "segmentId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Segmentid",
+          "type": "string"
+        },
+        "text": {
+          "pattern": "\\S",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "segmentId",
+        "sceneId",
+        "text",
+        "provisionalSeconds"
+      ],
+      "title": "SceneText",
+      "type": "object"
+    },
+    "Word": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "minimum": 0,
+          "title": "End",
+          "type": "number"
+        },
+        "probability": {
+          "$ref": "#/$defs/Probability"
+        },
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "number"
+        },
+        "word": {
+          "pattern": "\\S",
+          "title": "Word",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "word",
+        "probability"
+      ],
+      "title": "Word",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "associationId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Associationid",
+      "type": "string"
+    },
+    "cacheKey": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Cachekey",
+      "type": "string"
+    },
+    "coverage": {
+      "$ref": "#/$defs/Probability"
+    },
+    "edits": {
+      "items": {
+        "$ref": "#/$defs/Match"
+      },
+      "title": "Edits",
+      "type": "array"
+    },
+    "episodeId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Episodeid",
+      "type": "string"
+    },
+    "scenes": {
+      "items": {
+        "$ref": "#/$defs/SceneText"
+      },
+      "minItems": 1,
+      "title": "Scenes",
+      "type": "array"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "scriptSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Scriptsha256",
+      "type": "string"
+    },
+    "sourceSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sourcesha256",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "MATCHED",
+        "REVIEW"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "transcriptSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Transcriptsha256",
+      "type": "string"
+    },
+    "wer": {
+      "minimum": 0,
+      "title": "Wer",
+      "type": "number"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "episodeId",
+    "associationId",
+    "scriptSha256",
+    "sourceSha256",
+    "cacheKey",
+    "transcriptSha256",
+    "scenes",
+    "edits",
+    "wer",
+    "coverage",
+    "status"
+  ],
+  "title": "Alignment",
+  "type": "object"
+}

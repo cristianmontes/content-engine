@@ -2,6 +2,7 @@
 
 import json
 
+from .audiovisual.models import Alignment, PreparedAudio, Timeline, Transcript
 from .batch import BatchEpisodeResult, BatchReport
 from .creative_packages.import_models import ImportManifest, ImportResult
 from .creative_packages.plan_models import PlanReport
@@ -23,6 +24,10 @@ from .readiness import (
 from .storage.manifest import ArtifactManifest, WorkspaceMetadata
 
 CONTRACTS: dict[str, type[Contract]] = {
+    "prepared-audio": PreparedAudio,
+    "audio-transcript": Transcript,
+    "editorial-alignment": Alignment,
+    "scene-timeline": Timeline,
     "batch-episode-result": BatchEpisodeResult,
     "batch-report": BatchReport,
     "episode-readiness": EpisodeReadiness,

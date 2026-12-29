@@ -1,0 +1,153 @@
+{
+  "$defs": {
+    "FrameRange": {
+      "additionalProperties": false,
+      "properties": {
+        "endFrame": {
+          "exclusiveMinimum": 0,
+          "title": "Endframe",
+          "type": "integer"
+        },
+        "provisionalSeconds": {
+          "exclusiveMinimum": 0,
+          "title": "Provisionalseconds",
+          "type": "number"
+        },
+        "sceneId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Sceneid",
+          "type": "string"
+        },
+        "segmentId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Segmentid",
+          "type": "string"
+        },
+        "startFrame": {
+          "minimum": 0,
+          "title": "Startframe",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "segmentId",
+        "sceneId",
+        "provisionalSeconds",
+        "startFrame",
+        "endFrame"
+      ],
+      "title": "FrameRange",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "alignmentSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Alignmentsha256",
+      "type": "string"
+    },
+    "associationId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Associationid",
+      "type": "string"
+    },
+    "cacheKey": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Cachekey",
+      "type": "string"
+    },
+    "episodeId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Episodeid",
+      "type": "string"
+    },
+    "fps": {
+      "maximum": 240,
+      "minimum": 1,
+      "title": "Fps",
+      "type": "integer"
+    },
+    "reason": {
+      "anyOf": [
+        {
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Reason"
+    },
+    "sampleRate": {
+      "const": 48000,
+      "title": "Samplerate",
+      "type": "integer"
+    },
+    "samples": {
+      "exclusiveMinimum": 0,
+      "title": "Samples",
+      "type": "integer"
+    },
+    "scenes": {
+      "items": {
+        "$ref": "#/$defs/FrameRange"
+      },
+      "title": "Scenes",
+      "type": "array"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "scriptSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Scriptsha256",
+      "type": "string"
+    },
+    "sourceSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sourcesha256",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "RESOLVED",
+        "REVIEW"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "totalFrames": {
+      "exclusiveMinimum": 0,
+      "title": "Totalframes",
+      "type": "integer"
+    },
+    "wavSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Wavsha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "episodeId",
+    "associationId",
+    "scriptSha256",
+    "sourceSha256",
+    "cacheKey",
+    "alignmentSha256",
+    "wavSha256",
+    "fps",
+    "samples",
+    "sampleRate",
+    "totalFrames",
+    "status",
+    "reason",
+    "scenes"
+  ],
+  "title": "Timeline",
+  "type": "object"
+}

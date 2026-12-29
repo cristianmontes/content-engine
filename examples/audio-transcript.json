@@ -1,0 +1,40 @@
+{
+  "associationId": "association-a",
+  "cacheKey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "computeType": "int8",
+  "device": "cpu",
+  "episodeId": "sample",
+  "model": "small",
+  "modelSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "result": {
+    "duration": 30.0,
+    "language": "es",
+    "segments": [
+      {
+        "end": 0.715,
+        "start": 0.1,
+        "text": "Hola mundo",
+        "words": [
+          {
+            "end": 0.305,
+            "probability": 0.9,
+            "start": 0.1,
+            "word": "Hola"
+          },
+          {
+            "end": 0.715,
+            "probability": 0.9,
+            "start": 0.51,
+            "word": "mundo"
+          }
+        ]
+      }
+    ]
+  },
+  "runtimeSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "schemaVersion": "1.0",
+  "scriptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "sourceSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "toolSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "wavSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}

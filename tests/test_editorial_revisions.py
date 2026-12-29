@@ -11,6 +11,7 @@ import pytest
 from typer.testing import CliRunner
 
 from content_engine import narration_export, narration_intake
+from content_engine.audiovisual.service import Stale, execute
 from content_engine.batch_service import Preview
 from content_engine.cli import app
 from content_engine.creative_packages.receipt import verify_import
@@ -186,6 +187,8 @@ def test_rollback_stale(tmp_path: Path) -> None:
         bound = cli(association(drop), 0).results[0].readiness
         assert bound and bound.association
         run_editorial(studio, root, "apply", document=doc)
+        with pytest.raises(Stale):
+            execute("prepare", studio, root, "sample", authorized=True)
         stale = cli(command(drop), 4).results[0].readiness
         assert (
             stale
@@ -257,4 +260,20 @@ def test_concurrent_rollback(tmp_path: Path) -> None:
     assert (
         run_editorial(studio, root, "status", episode="sample")[0].active_revision
         == "original"
+    )
+
+
+def test_selected_episode_preserves_batch_identity(tmp_path: Path) -> None:
+    studio, root, doc = prepare(tmp_path)
+    data = json.loads(doc.read_bytes())
+    data["unchanged"] = [{"episodeId": "other", "baseExportSha256": "a" * 64}]
+    doc.write_text(json.dumps(data))
+    digest = sha256(doc.read_bytes()).hexdigest()
+    with pytest.raises(RevisionConflict):
+        run_editorial(studio, root, "apply", document=doc, episode="missing")
+    (result,) = run_editorial(studio, root, "apply", document=doc, episode="sample")
+    assert result.changed and not (root / "other").exists()
+    assert any(
+        digest in file.read_text()
+        for file in (root / "sample/artifacts").rglob("revision-*.json")
     )

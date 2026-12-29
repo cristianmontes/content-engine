@@ -1,0 +1,239 @@
+{
+  "$defs": {
+    "ArtifactReference": {
+      "additionalProperties": false,
+      "description": "Identify existing bytes relative to a future workspace root.",
+      "properties": {
+        "artifactId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Artifactid",
+          "type": "string"
+        },
+        "kind": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Kind",
+          "type": "string"
+        },
+        "mediaType": {
+          "pattern": "\\S",
+          "title": "Mediatype",
+          "type": "string"
+        },
+        "relativePath": {
+          "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*(/[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*)*$",
+          "title": "Relativepath",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "sizeBytes": {
+          "minimum": 0,
+          "title": "Sizebytes",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "artifactId",
+        "kind",
+        "relativePath",
+        "sha256",
+        "sizeBytes",
+        "mediaType"
+      ],
+      "title": "ArtifactReference",
+      "type": "object"
+    },
+    "Measurements": {
+      "additionalProperties": false,
+      "properties": {
+        "channels": {
+          "maximum": 2,
+          "minimum": 1,
+          "title": "Channels",
+          "type": "integer"
+        },
+        "codec": {
+          "pattern": "\\S",
+          "title": "Codec",
+          "type": "string"
+        },
+        "duration": {
+          "exclusiveMinimum": 0,
+          "title": "Duration",
+          "type": "number"
+        },
+        "integratedLufs": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Integratedlufs"
+        },
+        "sampleRate": {
+          "exclusiveMinimum": 0,
+          "title": "Samplerate",
+          "type": "integer"
+        },
+        "silence": {
+          "items": {
+            "$ref": "#/$defs/Silence"
+          },
+          "title": "Silence",
+          "type": "array"
+        },
+        "truePeakDbtp": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Truepeakdbtp"
+        }
+      },
+      "required": [
+        "codec",
+        "sampleRate",
+        "channels",
+        "duration",
+        "integratedLufs",
+        "truePeakDbtp",
+        "silence"
+      ],
+      "title": "Measurements",
+      "type": "object"
+    },
+    "Silence": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "exclusiveMinimum": 0,
+          "title": "End",
+          "type": "number"
+        },
+        "start": {
+          "minimum": 0,
+          "title": "Start",
+          "type": "number"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "Silence",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "associationId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Associationid",
+      "type": "string"
+    },
+    "cacheKey": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Cachekey",
+      "type": "string"
+    },
+    "episodeId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Episodeid",
+      "type": "string"
+    },
+    "ffmpeg": {
+      "pattern": "\\S",
+      "title": "Ffmpeg",
+      "type": "string"
+    },
+    "ffprobe": {
+      "pattern": "\\S",
+      "title": "Ffprobe",
+      "type": "string"
+    },
+    "gainDb": {
+      "title": "Gaindb",
+      "type": "number"
+    },
+    "original": {
+      "$ref": "#/$defs/Measurements"
+    },
+    "output": {
+      "$ref": "#/$defs/Measurements"
+    },
+    "samples": {
+      "exclusiveMinimum": 0,
+      "title": "Samples",
+      "type": "integer"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "scriptSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Scriptsha256",
+      "type": "string"
+    },
+    "source": {
+      "$ref": "#/$defs/ArtifactReference"
+    },
+    "sourceSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sourcesha256",
+      "type": "string"
+    },
+    "targetLufs": {
+      "anyOf": [
+        {
+          "maximum": -5,
+          "minimum": -40,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Targetlufs"
+    },
+    "wav": {
+      "$ref": "#/$defs/ArtifactReference"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "episodeId",
+    "associationId",
+    "scriptSha256",
+    "sourceSha256",
+    "cacheKey",
+    "source",
+    "wav",
+    "samples",
+    "original",
+    "output",
+    "targetLufs",
+    "gainDb",
+    "ffmpeg",
+    "ffprobe"
+  ],
+  "title": "PreparedAudio",
+  "type": "object"
+}

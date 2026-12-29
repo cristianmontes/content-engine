@@ -12,6 +12,7 @@ and plan remain read-only. The [E.4.C integration benchmark](docs/research/icaru
 verified Icarus import and reuse in isolation. Prometheus remained under review.
 Phases F.3 and F.4 add [batch preparation and script export](#batch-preparation-and-script-export).
 F.5 and F.6 add [manual narration intake](#manual-narration-intake).
+E.8.C and E.8.D add [single-episode audio and timing](#audio-and-scene-timing).
 Production filesystem qualification is pending.
 
 Supported Python: **>=3.12,<3.13** (initial environment: Python 3.12.3 on Ubuntu
@@ -219,7 +220,9 @@ content-engine editorial select "${opts[@]}" --episode icarus --revision origina
 content-engine editorial select "${opts[@]}" --episode icarus --revision editorial-e6-v1
 ```
 
-Apply activates each revised script. Select appends an explicit choice.
+Add `--episode icarus` to preview and apply to restrict a multi-episode
+input while retaining validation and SHA-256 of the complete JSON.
+By default apply activates each revised script. Select appends an explicit choice.
 Use the active path from status when recording. Earlier exports remain
 available. Check `batch status` for stale associations after switching.
 
@@ -261,6 +264,37 @@ Status and discover are read-only aliases. A unique unbound file requires
 review (exit 3). Association confirms transfer completion and intent only.
 Changed bindings require manual review. Keep original recordings available.
 No provider connection, transcription, licensing or approval is performed.
+
+## Audio and scene timing
+
+Use the prepared episode and [current association](#manual-narration-intake).
+Confirm permission for the specific use before passing `--authorized`.
+For a replacement, archive the previous recording outside the drop first.
+Inspect `batch status` and repeat the association command above with the new
+digest, current export and `--supersede "$prior_association_id"`. This appends
+evidence and preserves previous artifacts.
+
+Use an isolated run with separate `studio` and `workspaces` directories.
+Set `run` to its absolute path. Each command requires the preceding result.
+
+```bash
+av=(--studio "$run/studio" --root "$run/workspaces" --episode icarus --authorized)
+content-engine av prepare "${av[@]}"
+content-engine av transcribe "${av[@]}" --timeout 600
+content-engine av align "${av[@]}" --json
+content-engine av timeline "${av[@]}" --fps 30 --json
+```
+
+Default gain is zero. For optional constant gain add `--lufs -16` to the
+shared array for all four commands. Inspect measured output and silence
+intervals with `--json`. The local Spanish recognizer requires the existing
+`~/workspace/video-tools/.venv`, its `transcribe.py` and the complete
+Systran faster-whisper-small snapshot in the default Hugging Face cache.
+There is no model installation step. See [timing rules](docs/architecture.md#single-episode-audio-and-timing).
+
+Exit 0 records or reuses evidence. Exit 3 requires review, 4 indicates stale
+or missing prerequisites, 2 indicates usage or permission errors and 1
+indicates processing failure. A match never grants publication rights.
 
 ## Transactional package import
 
@@ -374,6 +408,7 @@ content-engine validate brief examples/brief.json
 content-engine schema export script
 for name in artifact brief profile provenance script workspace manifest plan import-manifest import-result \
     episode-readiness narration-script-export narration-candidate narration-association \
+    prepared-audio audio-transcript editorial-alignment scene-timeline \
     batch-episode-result batch-report
 do
     content-engine validate "$name" "examples/$name.json" || exit 1

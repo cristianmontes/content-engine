@@ -65,10 +65,11 @@ def preview(
     studio: Studio,
     root: Root,
     document: Annotated[Path, typer.Option("--input")],
+    episode: Annotated[str | None, typer.Option("--episode")] = None,
     json_output: JsonOutput = False,
 ) -> None:
     """Verify original and proposed exports without writing."""
-    _run("preview", studio, root, json_output, document)
+    _run("preview", studio, root, json_output, document, episode)
 
 
 @editorial_app.command("apply")
@@ -76,10 +77,11 @@ def apply(
     studio: Studio,
     root: Root,
     document: Annotated[Path, typer.Option("--input")],
+    episode: Annotated[str | None, typer.Option("--episode")] = None,
     json_output: JsonOutput = False,
 ) -> None:
     """Preflight the batch and activate each revised episode."""
-    _run("apply", studio, root, json_output, document)
+    _run("apply", studio, root, json_output, document, episode)
 
 
 @editorial_app.command("status")

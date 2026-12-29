@@ -726,11 +726,48 @@ Keep stale evidence for manual reconciliation. CURRENT permits subsequent
 validation only. Technical, semantic, editorial, rights and release decisions
 remain separate. Production storage qualification and F-09 remain open.
 
+## Single-episode audio and timing
+
+[Explicit stages](../README.md#audio-and-scene-timing) hold the episode
+writer, verify import integrity, active script, canonical export and recording,
+and recheck evidence before registration. Replacement associations depend on
+the current export and immediate predecessor. The manifest orders the chain.
+Only the last association is current. Evidence stays under `artifacts/av/`.
+Rerun after interruption to reuse completed registrations. Unregistered
+orphans require inspection under ADR 0003. Private scratch lives in `.av/`
+under the workspace root. No automatic cleanup of abandoned runs is assumed.
+
+* [Prepared audio](../examples/prepared-audio.json) retains original bytes
+  and a 48 kHz signed 16-bit PCM WAV. FFprobe checks a single mono or stereo
+  audio stream up to one hour. FFmpeg fully decodes with error detection.
+  Duration comes from resampled frames. Integrated LUFS, dBTP and silence
+  below −50 dB for at least 250 ms are measured before and after conversion.
+  Optional gain targets −40 to −5 LUFS capped by −1.5 dBTP headroom.
+  Silence, speed and pitch remain intact.
+* [Transcript](../examples/audio-transcript.json) uses the video-tools
+  interpreter offline, small CPU INT8, Spanish, beam 5 and word probabilities.
+  The adapter verifies structure, timing and duration. Cache keys include
+  association, configuration, algorithm version and upstream document hashes.
+  Preparation includes tool versions. Recognition adds script, local model
+  and runtime fingerprints. Changing FPS invalidates only the timeline.
+* [Alignment](../examples/editorial-alignment.json) preserves editorial
+  strings and provisional durations. Global unit-cost edits compare words
+  ignoring case, surrounding punctuation and acute accents while retaining ñ.
+  WER counts all edits per canonical word. Coverage counts exact normalized
+  matches per canonical word. Any edit, probability below 0.6, overlap,
+  zero-length word or missing scene anchor requires review. Matching does
+  not establish semantic equivalence, approval or clearance.
+* [Timeline](../examples/scene-timeline.json) uses one segment per scene.
+  Cumulative cuts split interior pauses at the midpoint, rounded half up.
+  Outer scenes include leading and trailing silence. The final exclusive
+  frame is the ceiling of WAV frames times FPS divided by 48000.
+  Unresolved or collapsed cuts yield REVIEW without usable scene ranges.
+
 ## MVP direction and non-goals
 
 Prefer local CLI execution, filesystem artifacts and explicit human controls.
 Avoid premature abstractions and infrastructure. This phase excludes automated script or
-storyboard generation, image or narration generation, voice cloning, transcription,
+storyboard generation, image or narration generation, voice cloning,
 subtitles, episode packaging, production caching and orchestration.
 It also excludes HTTP APIs, databases, queues, Docker and web interfaces.
 These exclusions are scope boundaries, not promises about future implementation.

@@ -1,0 +1,58 @@
+{
+  "associationId": "association-a",
+  "cacheKey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "coverage": 1.0,
+  "edits": [
+    {
+      "audioIndex": 0,
+      "canonicalIndex": 0,
+      "canonicalWord": "Hola",
+      "heard": {
+        "end": 0.305,
+        "probability": 0.9,
+        "start": 0.1,
+        "word": "Hola"
+      },
+      "operation": "equal",
+      "sceneId": "s1",
+      "segmentId": "part1",
+      "uncertain": false
+    },
+    {
+      "audioIndex": 1,
+      "canonicalIndex": 1,
+      "canonicalWord": "mundo",
+      "heard": {
+        "end": 0.715,
+        "probability": 0.9,
+        "start": 0.51,
+        "word": "mundo"
+      },
+      "operation": "equal",
+      "sceneId": "s2",
+      "segmentId": "part2",
+      "uncertain": false
+    }
+  ],
+  "episodeId": "sample",
+  "scenes": [
+    {
+      "provisionalSeconds": 4.0,
+      "sceneId": "s1",
+      "segmentId": "part1",
+      "text": "¡Hola,"
+    },
+    {
+      "provisionalSeconds": 5.0,
+      "sceneId": "s2",
+      "segmentId": "part2",
+      "text": "mundo!"
+    }
+  ],
+  "schemaVersion": "1.0",
+  "scriptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "sourceSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "status": "MATCHED",
+  "transcriptSha256": "1bdddf0407c51331bff5e1f3a24c662a8ff6195fa771a7b3fe2cde8d1c4a24cb",
+  "wer": 0.0
+}

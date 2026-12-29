@@ -53,6 +53,8 @@ def _show(report: BatchReport, machine: bool) -> None:
                     typer.echo(
                         f"  Audio {r.discovery} | Association {r.association_status}"
                     )
+                    if r.association:
+                        typer.echo(f"  Association ID {r.association.association_id}")
                     if r.export:
                         typer.echo(f"  Export ID {export_id(r.export)}")
                     for candidate in r.candidates:
@@ -141,6 +143,10 @@ def associate_command(
     operator: Annotated[str, typer.Option("--operator")],
     export: Annotated[str, typer.Option("--export-id")],
     audio: Annotated[str, typer.Option("--audio-sha256")],
+    supersede: Annotated[
+        str | None,
+        typer.Option("--supersede", help="Exact prior association ID to replace."),
+    ] = None,
     origin: Annotated[str, typer.Option("--origin")] = "UNKNOWN",
     provider: Annotated[str | None, typer.Option("--provider")] = None,
     json_output: JsonOutput = False,
@@ -155,6 +161,7 @@ def associate_command(
                 audio_sha256=audio,
                 origin=origin,
                 provider_id=provider,
+                supersede=supersede,
             )
         )
     except ValidationError as exc:

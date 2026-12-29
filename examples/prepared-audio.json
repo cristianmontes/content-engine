@@ -1,0 +1,49 @@
+{
+  "associationId": "association-a",
+  "cacheKey": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "episodeId": "sample",
+  "ffmpeg": "ffmpeg 6.1",
+  "ffprobe": "ffprobe 6.1",
+  "gainDb": 0.0,
+  "original": {
+    "channels": 1,
+    "codec": "pcm_s16le",
+    "duration": 30.0,
+    "integratedLufs": -18.0,
+    "sampleRate": 48000,
+    "silence": [],
+    "truePeakDbtp": -4.0
+  },
+  "output": {
+    "channels": 1,
+    "codec": "pcm_s16le",
+    "duration": 30.0,
+    "integratedLufs": -18.0,
+    "sampleRate": 48000,
+    "silence": [],
+    "truePeakDbtp": -4.0
+  },
+  "samples": 1440000,
+  "schemaVersion": "1.0",
+  "scriptSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "source": {
+    "artifactId": "recording-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "kind": "recording",
+    "mediaType": "audio/wav",
+    "relativePath": "artifacts/av/recording-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav",
+    "schemaVersion": "1.0",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "sizeBytes": 2880044
+  },
+  "sourceSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "targetLufs": null,
+  "wav": {
+    "artifactId": "pcm-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "kind": "pcm",
+    "mediaType": "audio/wav",
+    "relativePath": "artifacts/av/pcm-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.wav",
+    "schemaVersion": "1.0",
+    "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "sizeBytes": 2880044
+  }
+}

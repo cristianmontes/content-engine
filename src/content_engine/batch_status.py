@@ -42,6 +42,7 @@ class Confirmation(Record):
     audio_sha256: Sha256
     origin: Literal["HUMAN", "PROCESSED", "EXTERNAL", "OTHER", "UNKNOWN"] = "UNKNOWN"
     provider_id: Identifier | None = None
+    supersede: Identifier | None = None
 
 
 def export_id(export: NarrationScriptExport) -> str:
@@ -67,14 +68,14 @@ def _evidence(
             )
             registered = True
         if ref.kind == "narration-association":
-            receipt.require(link is None)
+            previous = (link.association_id,) if link else ()
             link = receipt._document(folder, ref.relative_path, NarrationAssociation)
             receipt.require(
                 link.association_id == ref.artifact_id
                 and link.export.episode_id == folder.name
                 and ref.relative_path
                 == f"artifacts/narration/{link.association_id}.json"
-                and entry.input_ids == (export_id(link.export),)
+                and entry.input_ids == (export_id(link.export), *previous)
             )
     if not registered:
         return None, link
@@ -120,7 +121,9 @@ def _bind(
         kind="narration-association",
         destination=f"artifacts/narration/{key}.json",
         media_type="application/json",
-        input_ids=(request.export_id,),
+        input_ids=(request.export_id, request.supersede)
+        if request.supersede
+        else (request.export_id,),
     )
     return link
 
@@ -206,6 +209,22 @@ def _assess(
         if _pending(root, episode) or stamp(os.fstat(drop)) != observed:
             raise StorageError("Unstable evidence")
         item = candidates[0] if len(candidates) == 1 else None
+        # Retrying a completed replacement is safe only for the immediate
+        # predecessor and the exact same recording and export.
+        retry = bool(
+            request
+            and request.supersede
+            and link
+            and export == link.export
+            and item
+            and item.audio_sha256 == link.audio_sha256
+            and item.size_bytes == link.audio_bytes
+            and any(
+                e.reference.artifact_id == link.association_id
+                and e.input_ids == (request.export_id, request.supersede)
+                for e in read_manifest(folder).entries
+            )
+        )
         outcome: Outcome = "REVIEW"
         if unsafe:
             outcome = "FAILED"
@@ -218,14 +237,26 @@ def _assess(
             findings.append(
                 _issue("EXPORT_MISSING", "Prepare the canonical export.", "REVIEW")
             )
-        elif link and (
-            link.export != export
-            or (
-                item
-                and item.audio_sha256
-                and (
-                    item.audio_sha256 != link.audio_sha256
-                    or item.size_bytes != link.audio_bytes
+        elif (
+            request
+            and request.supersede
+            and not retry
+            and (not link or link.association_id != request.supersede)
+        ):
+            findings.append(_issue("PRIOR_MISMATCH", "Check current association ID."))
+            outcome = "CONFLICT"
+        elif (
+            link
+            and not (request and request.supersede)
+            and (
+                link.export != export
+                or (
+                    item
+                    and item.audio_sha256
+                    and (
+                        item.audio_sha256 != link.audio_sha256
+                        or item.size_bytes != link.audio_bytes
+                    )
                 )
             )
         ):
@@ -256,7 +287,12 @@ def _assess(
                 )
                 outcome = "CONFLICT"
             elif request or link:
-                if request and not link:
+                if request and (
+                    not link
+                    or link.export != export
+                    or link.audio_sha256 != item.audio_sha256
+                    or link.audio_bytes != item.size_bytes
+                ):
                     if (
                         observe(drop, episode, names[0], False) != item
                         or stamp(os.fstat(drop)) != observed
@@ -264,7 +300,7 @@ def _assess(
                         raise StorageError("Recording changed")
                     if _pending(root, episode) or _evidence(
                         studio, folder, verified
-                    ) != (export, None):
+                    ) != (export, link):
                         raise StorageError("Export changed")
                     boundary.check_observation()
                     fs.bound(studio / "narrations", drop)
