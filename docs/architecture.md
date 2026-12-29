@@ -682,6 +682,32 @@ A retry can complete missing evidence for identical bytes. Conflicts and
 orphan registrations require inspection. The roots share no atomic commit.
 Preparation leaves external recording discovery NOT_EVALUATED.
 
+### Editorial revisions
+
+The editor supplies [v1 JSON](../src/content_engine/editorial_history.py)
+with `schemaVersion`, `batchId`, `language`, `revisions` and `unchanged`.
+Each episode occurs once with its `episodeId` and original `baseExportSha256`.
+A revision adds `source`, `exportSha256`, `targetDurationSeconds` and ordered
+`segments`. Each segment retains its `segmentId` and mapped `sceneId`, with
+new `text` and positive `suggestedDurationSeconds`. V1 requires one segment
+per scene. Durations must total the target. Approved timings stay independent
+of generation budgets. The original storyboard remains immutable.
+
+[Application](../src/content_engine/editorial.py) preflights the batch and
+rechecks each change under the episode lock. The batch ID identifies a
+revision per episode. Its evidence binds exact input bytes by SHA-256,
+the import receipt, the original export and the supplied edits. A changed
+input needs a fresh ID. Register the derived script and F.4 export before
+appending a selection linked to its predecessor. Atomic manifest publication
+makes that choice visible. Status, association and preparation resolve the
+same chain. An episode with no selection uses its imported script.
+
+Commit scope is one episode. Rerun identical input to resume after completed
+registrations or a published text without evidence. An orphan inside the
+workspace blocks automatic adoption under [ADR 0003](adr/0003-workspace-storage.md).
+Inspect interrupted storage before retrying. Rollback adds a choice and
+retains all texts. No Video Engine configuration or media is produced.
+
 ### External recording intake and status
 
 F.5 and F.6 [status](../src/content_engine/batch_status.py) checks the

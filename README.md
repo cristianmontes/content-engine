@@ -203,6 +203,26 @@ can finish even when the batch exits for review or failure. Inspect each
 import's recovery action. Rerun after interruption to verify and reuse
 matching files. Resolve modified exports manually. Audio remains unevaluated.
 
+## Editorial script revisions
+
+Use a prepared Studio and separate workspace root. The input is a strict
+[editorial v1 document](docs/architecture.md#editorial-revisions). Review
+the preview before writing. All four commands accept `--json`.
+
+```bash
+opts=(--studio "$studio" --root "$root")
+input="$studio/editorial-revisions/editorial-e6-v1.json"
+content-engine editorial preview "${opts[@]}" --input "$input"
+content-engine editorial apply "${opts[@]}" --input "$input"
+content-engine editorial status "${opts[@]}" --episode icarus
+content-engine editorial select "${opts[@]}" --episode icarus --revision original
+content-engine editorial select "${opts[@]}" --episode icarus --revision editorial-e6-v1
+```
+
+Apply activates each revised script. Select appends an explicit choice.
+Use the active path from status when recording. Earlier exports remain
+available. Check `batch status` for stale associations after switching.
+
 ## Manual narration intake
 
 Create a trusted `$studio/narrations/` directory alongside `inbox/` and

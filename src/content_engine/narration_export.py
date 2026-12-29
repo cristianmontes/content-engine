@@ -9,7 +9,8 @@ from .creative_packages import receipt
 from .creative_packages.boundaries import trust_ancestor
 from .creative_packages.import_models import ImportResult
 from .creative_packages.transaction import read_at
-from .domain import ScriptDocument
+from .domain import ArtifactReference, ScriptDocument
+from .editorial_history import active, require
 from .readiness import NarrationScriptExport
 from .script_generation.budget import count_words
 from .storage import linux as fs
@@ -111,15 +112,35 @@ def _publish(folder: Path, name: str, data: bytes) -> bool:
 def _selection(
     folder: Path, verified: receipt.Verified
 ) -> tuple[NarrationScriptExport, bytes]:
+    manifest = read_manifest(folder)
+    choice = active(folder, verified, manifest)
+    selected = choice.script_id if choice else verified.receipt.script_id
+    result = _registered(folder, verified, selected)
+    if choice:
+        require(choice.export_id == "narration-v1-" + receipt.digest(result[0]))
+    return result
+
+
+def _registered(
+    folder: Path, verified: receipt.Verified, selected: str
+) -> tuple[NarrationScriptExport, bytes]:
     entries = read_manifest(folder).entries
     ref = next(
-        e.reference
-        for e in entries
-        if e.reference.artifact_id == verified.receipt.script_id
+        (e.reference for e in entries if e.reference.artifact_id == selected), None
     )
-    raw = (folder / ref.relative_path).read_bytes()
-    receipt.require(sha256(raw).hexdigest() == ref.sha256 == verified.script_hash)
-    script = ScriptDocument.model_validate_json(raw)
+    if not ref:
+        raise ExportConflict("Unknown registered script")
+    script = receipt._document(folder, ref.relative_path, ScriptDocument)
+    require(receipt.digest(script) == ref.sha256 and script.episode_id == folder.name)
+    if selected == verified.receipt.script_id:
+        require(ref.sha256 == verified.script_hash)
+    return describe(verified, ref, script)
+
+
+def describe(
+    verified: receipt.Verified, ref: ArtifactReference, script: ScriptDocument
+) -> tuple[NarrationScriptExport, bytes]:
+    """Derive the exact F.4 identity for a verified or proposed script."""
     text = script.narrative_text()
     if text.startswith("\ufeff") or text.endswith(("\n", "\r")):
         raise IncompatibleText("Cannot alter narrative boundaries")
@@ -127,7 +148,7 @@ def _selection(
     digest = sha256(data).hexdigest()
     return NarrationScriptExport(
         schema_version="1.0",
-        episode_id=folder.name,
+        episode_id=script.episode_id,
         receipt_sha256=verified.receipt_hash,
         script=ref,
         script_id=script.script_id,
@@ -135,7 +156,7 @@ def _selection(
         canonical_sha256=digest,
         format_version="1.0",
         export_sha256=digest,
-        relative_path=f"narration-scripts/{folder.name}/{digest}.txt",
+        relative_path=f"narration-scripts/{script.episode_id}/{digest}.txt",
         size_bytes=len(data),
         character_count=len(text),
         word_count=count_words(text),
@@ -158,40 +179,48 @@ def export_script(
             == (result.stored_provenance or result.incoming_provenance)
         )
         export, data = _selection(folder, verified)
-        key = "narration-v1-" + receipt.digest(export)
-        path = f"artifacts/narration/{key}.json"
-        inputs = ("import-receipt", export.script.artifact_id)
-        registered = False
-        for entry in read_manifest(folder).entries:
-            ref = entry.reference
-            if ref.artifact_id == key or collision_key(
-                ref.relative_path
-            ) == collision_key(path):
-                if (
-                    ref.artifact_id != key
-                    or ref.relative_path != path
-                    or ref.kind != "narration-export"
-                    or ref.media_type != "application/json"
-                    or entry.input_ids != inputs
-                    or (folder / path).read_bytes() != canonical_json(export)
-                ):
-                    raise ExportConflict("Conflicting export evidence")
-                registered = True
-        fs.bound(folder, fd)
-        qualify_studio(studio)
-        destination = _directory(_directory(studio, "narration-scripts"), episode)
-        created = _publish(destination, Path(export.relative_path).name, data)
-        fs.bound(folder, fd)
-        if not registered:
-            # The caller already holds the same non-reentrant episode lock.
-            _register(
-                root,
-                episode,
-                export,
-                artifact_id=key,
-                kind="narration-export",
-                destination=path,
-                media_type="application/json",
-                input_ids=inputs,
-            )
-        return export, created
+        return publish_export(studio, folder, fd, export, data)
+
+
+def publish_export(
+    studio: Path, folder: Path, fd: int, export: NarrationScriptExport, data: bytes
+) -> tuple[NarrationScriptExport, bool]:
+    """Publish and register under the caller's existing episode lease."""
+    root, episode = folder.parent, folder.name
+    key = "narration-v1-" + receipt.digest(export)
+    path = f"artifacts/narration/{key}.json"
+    inputs = ("import-receipt", export.script.artifact_id)
+    registered = False
+    for entry in read_manifest(folder).entries:
+        ref = entry.reference
+        if ref.artifact_id == key or collision_key(ref.relative_path) == collision_key(
+            path
+        ):
+            if (
+                ref.artifact_id != key
+                or ref.relative_path != path
+                or ref.kind != "narration-export"
+                or ref.media_type != "application/json"
+                or entry.input_ids != inputs
+                or (folder / path).read_bytes() != canonical_json(export)
+            ):
+                raise ExportConflict("Conflicting export evidence")
+            registered = True
+    fs.bound(folder, fd)
+    qualify_studio(studio)
+    destination = _directory(_directory(studio, "narration-scripts"), episode)
+    created = _publish(destination, Path(export.relative_path).name, data)
+    fs.bound(folder, fd)
+    if not registered:
+        # The caller already holds the same non-reentrant episode lock.
+        _register(
+            root,
+            episode,
+            export,
+            artifact_id=key,
+            kind="narration-export",
+            destination=path,
+            media_type="application/json",
+            input_ids=inputs,
+        )
+    return export, created
