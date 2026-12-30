@@ -13,6 +13,7 @@ verified Icarus import and reuse in isolation. Prometheus remained under review.
 Phases F.3 and F.4 add [batch preparation and script export](#batch-preparation-and-script-export).
 F.5 and F.6 add [manual narration intake](#manual-narration-intake).
 E.8.C and E.8.D add [single-episode audio and timing](#audio-and-scene-timing).
+E.8.E and E.8.F support an [isolated experimental render](#isolated-video-engine-render).
 Production filesystem qualification is pending.
 
 Supported Python: **>=3.12,<3.13** (initial environment: Python 3.12.3 on Ubuntu
@@ -324,6 +325,38 @@ content-engine av timeline "${av[@]}" --fps 30 --json
 Exit 3 can mean the decision was recorded and other blockers remain.
 An identical retry reuses evidence. Conflict or stale identity returns 4.
 Timeline pins the effective report and reuses the existing transcript.
+
+## Isolated Video Engine render
+
+Use a trusted local checkout of Video Engine 0.3.0 at `83835c4` with its
+installed dependencies and headless browser, Node 24, FFmpeg with libass
+and libx264, FFprobe and DejaVu Sans Bold. The planner uses the existing
+`~/workspace/video-tools/subtitle-poc` (override with `--tools`).
+Set `run` to the isolated episode run after [review](#review-alignment-before-timing)
+and a successful 30 FPS timeline. Set `rt` to a new absolute directory
+outside the input trees. Confirm experimental rights before using the flag.
+
+```bash
+bash tools/prepare_video_runtime.sh "$HOME/workspace/video-engine" "$rt"
+args=(--episode icarus --runtime "$rt" --authorized)
+content-engine video materialize "${args[@]}" --studio "$run/studio" \
+  --root "$run/workspaces" --lufs -16
+content-engine video plan "${args[@]}" --concurrency 2 --json
+content-engine video render "${args[@]}" --concurrency 2 --full
+content-engine video render "${args[@]}" --concurrency 2 --json
+```
+
+Match the original loudness option when materializing. All commands accept
+`--json`. Inspect the pinned snapshot under `public/episodes/<id>/`.
+Plan reads only that runtime. Rendering uses its frozen inputs even if the
+original recording subsequently changes. The final MP4 and pipeline report
+live in `output/final/subtitled/` inside that runtime.
+
+Use one dedicated runtime per snapshot. Full execution requires fresh
+media directories. Omit `--full` for incremental execution or a retry.
+Keep prior runtimes intact when inputs change. Inspect unrecognized or
+modified publications before retrying. The [handoff](docs/architecture.md#experimental-video-engine-handoff)
+confers no commercial, visual or publication approval.
 
 ## Transactional package import
 

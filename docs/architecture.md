@@ -13,7 +13,7 @@ provider integrations have been implemented.
 
 Phase 5.1.E.2 implements an anti-corruption layer in
 `content_engine.creative_packages`. The external producer is Creative Studio.
-The read-only checks also supply the transactional importer. This is distinct from the proposed
+The read-only checks also supply the transactional importer. This is distinct from the experimental
 renderer handoff. The historical [audit](research/creative-package-contract-audit.md)
 describes the sample. The development tool remains independent of the CLI.
 
@@ -114,13 +114,12 @@ and consumes prepared inputs. Content Engine must not embed its rendering
 implementation or require its checkout for bootstrap diagnostics. video-tools is
 an experimental sibling, not a bootstrap dependency. Both siblings are read-only.
 
-## Proposed integration boundary (not a contract)
+## Experimental Video Engine handoff
 
-Content Engine will emit an explicitly versioned episode package with validated
-assets and metadata that Video Engine can consume. The producer and consumer
+Content Engine emits an isolated episode tree and a versioned provenance file. The producer and consumer
 must agree on supported versions and validation responsibilities. Application
 release versions and episode contract versions are distinct concerns.
-The future adapter must target Video Engine v0.3.0. Its
+The [adapter](../src/content_engine/audiovisual/adapter.py) targets Video Engine v0.3.0. Its
 `src/schemas/episodeConfig.ts` and demo and cronos examples use
 `public/episodes/<id>/episode.json`, even video dimensions, fps and ordered
 scenes with unique IDs, PNG/JPEG images, positive durationSeconds and camera
@@ -131,8 +130,29 @@ use numeric version 1. Enabled subtitles require a document with millisecond
 cue and word timing and a separate style with font, placement and layout.
 Optional layout hints specify preferred or required breaks. Check source
 duration and any declared narration hash against the delivered audio.
-Keep internal metadata outside strict renderer objects. Integration tests and
-a versioned handoff policy are still required before claiming compatibility.
+The [materializer](../README.md#isolated-video-engine-render) requires the
+current effective review and registered timeline. It verifies image and WAV
+bytes, stores hashes, scene ranges and cue ownership in `provenance.json`,
+then publishes the private directory with atomic no-replace. Only equal
+snapshots can be reused. Each duration is the exact integer frame count
+divided by FPS. Engine planning must reproduce every original boundary.
+
+The video-tools planner groups canonical acoustic units per scene with
+episode-specific substitutions disabled. An approved fusion stays one
+semantic unit with the original interval. Unsupported tokenizations fail
+closed. The adapter writes native v1 cues and required breaks directly.
+The existing cinematic profile uppercases display text. Engine preflight
+compiles ASS, validates glyphs and maps cues onto the frame grid.
+Acercamiento and alejamiento select zoom-in and zoom-out, pan is horizontal,
+and fijo selects static. Unsupported descending motion approximates a
+centered push-in unless it repeats a push-in. Other unknowns hold still.
+Remotion applies cover and motion at display time. Originals stay intact.
+
+The dedicated runtime contains the pinned sources and dependency copy,
+including the demo configuration imported by Remotion. The engine owns
+cache keys, media, locking and stage reports. Content Engine checks the
+planned fingerprint and final MP4 hash. This is an experimental local
+handoff for trusted tools, without a cross-version compatibility guarantee.
 
 ## Local contracts
 
@@ -798,7 +818,7 @@ editorial text and original word intervals stay unchanged.
 Prefer local CLI execution, filesystem artifacts and explicit human controls.
 Avoid premature abstractions and infrastructure. This phase excludes automated script or
 storyboard generation, image or narration generation, voice cloning,
-subtitles, episode packaging, production caching and orchestration.
+production packaging, batch rendering and publication orchestration.
 It also excludes HTTP APIs, databases, queues, Docker and web interfaces.
 These exclusions are scope boundaries, not promises about future implementation.
 

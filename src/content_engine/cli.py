@@ -11,6 +11,7 @@ from content_engine.contracts import CONTRACTS, export_schema
 from content_engine.diagnostics import collect_diagnostics
 
 from .audiovisual.cli import av_app
+from .audiovisual.video import video_app
 from .batch_cli import batch_app
 from .editorial_cli import editorial_app
 from .package_cli import package_app
@@ -63,6 +64,7 @@ app.add_typer(package_app, name="package")
 app.add_typer(batch_app, name="batch")
 app.add_typer(editorial_app, name="editorial")
 app.add_typer(av_app, name="av")
+app.add_typer(video_app, name="video")
 
 
 def _check_name(name: str) -> None:
