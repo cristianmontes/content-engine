@@ -1,0 +1,979 @@
+{
+  "$defs": {
+    "Asset": {
+      "additionalProperties": false,
+      "properties": {
+        "assetId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Assetid",
+          "type": "string"
+        },
+        "lowpassHz": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 24000,
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lowpasshz"
+        },
+        "sampleRate": {
+          "const": 48000,
+          "title": "Samplerate",
+          "type": "integer"
+        },
+        "samples": {
+          "exclusiveMinimum": 0,
+          "title": "Samples",
+          "type": "integer"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "sourceId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Sourceid",
+          "type": "string"
+        },
+        "tempo": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "title": "Tempo",
+          "type": "number"
+        }
+      },
+      "required": [
+        "sourceId",
+        "assetId",
+        "sha256",
+        "samples",
+        "sampleRate"
+      ],
+      "title": "Asset",
+      "type": "object"
+    },
+    "Camera": {
+      "additionalProperties": false,
+      "properties": {
+        "easing": {
+          "default": "smoothstep",
+          "enum": [
+            "linear",
+            "smoothstep"
+          ],
+          "title": "Easing",
+          "type": "string"
+        },
+        "fallback": {
+          "default": "inherit",
+          "enum": [
+            "focus",
+            "static",
+            "inherit"
+          ],
+          "title": "Fallback",
+          "type": "string"
+        },
+        "focus": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Focus"
+        },
+        "motion": {
+          "enum": [
+            "static",
+            "focus",
+            "parallax",
+            "inherit"
+          ],
+          "title": "Motion",
+          "type": "string"
+        },
+        "sceneId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Sceneid",
+          "type": "string"
+        },
+        "zoom": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                },
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Zoom"
+        }
+      },
+      "required": [
+        "sceneId",
+        "motion"
+      ],
+      "title": "Camera",
+      "type": "object"
+    },
+    "CaptionPlan": {
+      "additionalProperties": false,
+      "properties": {
+        "crossing": {
+          "default": false,
+          "title": "Crossing",
+          "type": "boolean"
+        },
+        "frames": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Frames",
+          "type": "array"
+        },
+        "goldWords": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Goldwords"
+        },
+        "samples": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Samples",
+          "type": "array"
+        },
+        "text": {
+          "pattern": "\\S",
+          "title": "Text",
+          "type": "string"
+        },
+        "words": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Words",
+          "type": "array"
+        }
+      },
+      "required": [
+        "words",
+        "text",
+        "samples",
+        "frames"
+      ],
+      "title": "CaptionPlan",
+      "type": "object"
+    },
+    "CaptionStyle": {
+      "additionalProperties": false,
+      "properties": {
+        "canvas": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Canvas",
+          "type": "array"
+        },
+        "fadeSamples": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Fadesamples",
+          "type": "array"
+        },
+        "font": {
+          "pattern": "\\S",
+          "title": "Font",
+          "type": "string"
+        },
+        "gold": {
+          "pattern": "^#[A-Fa-f0-9]{6}$",
+          "title": "Gold",
+          "type": "string"
+        },
+        "maxLines": {
+          "const": 2,
+          "default": 2,
+          "title": "Maxlines",
+          "type": "integer"
+        },
+        "outline": {
+          "minimum": 0,
+          "title": "Outline",
+          "type": "integer"
+        },
+        "position": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Position",
+          "type": "array"
+        },
+        "shadow": {
+          "minimum": 0,
+          "title": "Shadow",
+          "type": "integer"
+        },
+        "sizeAss": {
+          "exclusiveMinimum": 0,
+          "title": "Sizeass",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "font",
+        "sizeAss",
+        "gold",
+        "position",
+        "canvas",
+        "outline",
+        "shadow",
+        "fadeSamples"
+      ],
+      "title": "CaptionStyle",
+      "type": "object"
+    },
+    "CinematicProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "captionStyle": {
+          "$ref": "#/$defs/CaptionStyle"
+        },
+        "categoryFont": {
+          "pattern": "\\S",
+          "title": "Categoryfont",
+          "type": "string"
+        },
+        "categoryWeight": {
+          "exclusiveMinimum": 0,
+          "title": "Categoryweight",
+          "type": "integer"
+        },
+        "closingFadeFrames": {
+          "minimum": 0,
+          "title": "Closingfadeframes",
+          "type": "integer"
+        },
+        "continueCamera": {
+          "title": "Continuecamera",
+          "type": "boolean"
+        },
+        "headingFont": {
+          "pattern": "\\S",
+          "title": "Headingfont",
+          "type": "string"
+        },
+        "lightRgb": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "maximum": 255,
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Lightrgb",
+          "type": "array"
+        },
+        "lightStrength": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Lightstrength",
+          "type": "number"
+        },
+        "openingFadeFrames": {
+          "minimum": 0,
+          "title": "Openingfadeframes",
+          "type": "integer"
+        },
+        "profileId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Profileid",
+          "type": "string"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "taglineFont": {
+          "pattern": "\\S",
+          "title": "Taglinefont",
+          "type": "string"
+        },
+        "tailFrames": {
+          "minimum": 0,
+          "title": "Tailframes",
+          "type": "integer"
+        },
+        "titleFadeSamples": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Titlefadesamples",
+          "type": "array"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "profileId",
+        "headingFont",
+        "taglineFont",
+        "categoryFont",
+        "categoryWeight",
+        "titleFadeSamples",
+        "captionStyle",
+        "openingFadeFrames",
+        "closingFadeFrames",
+        "tailFrames",
+        "continueCamera",
+        "lightStrength",
+        "lightRgb"
+      ],
+      "title": "CinematicProfile",
+      "type": "object"
+    },
+    "Event": {
+      "additionalProperties": false,
+      "properties": {
+        "assetId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Assetid",
+          "type": "string"
+        },
+        "balance": {
+          "maximum": 1,
+          "minimum": -1,
+          "title": "Balance",
+          "type": "number"
+        },
+        "bus": {
+          "enum": [
+            "music",
+            "fx"
+          ],
+          "title": "Bus",
+          "type": "string"
+        },
+        "cueId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Cueid",
+          "type": "string"
+        },
+        "fadeSamples": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Fadesamples",
+          "type": "array"
+        },
+        "gainCurve": {
+          "default": [],
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "title": "Gaincurve",
+          "type": "array"
+        },
+        "reverse": {
+          "default": false,
+          "title": "Reverse",
+          "type": "boolean"
+        },
+        "samples": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Samples",
+          "type": "array"
+        },
+        "sourceEndSamples": {
+          "exclusiveMinimum": 0,
+          "title": "Sourceendsamples",
+          "type": "integer"
+        },
+        "sourceOffsetSamples": {
+          "minimum": 0,
+          "title": "Sourceoffsetsamples",
+          "type": "integer"
+        },
+        "targetDbProxy": {
+          "title": "Targetdbproxy",
+          "type": "number"
+        }
+      },
+      "required": [
+        "cueId",
+        "bus",
+        "assetId",
+        "sourceOffsetSamples",
+        "fadeSamples",
+        "targetDbProxy",
+        "balance",
+        "samples",
+        "sourceEndSamples"
+      ],
+      "title": "Event",
+      "type": "object"
+    },
+    "Overlay": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "pattern": "\\S",
+          "title": "Category",
+          "type": "string"
+        },
+        "fadeIn": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Fadein",
+          "type": "array"
+        },
+        "fadeOut": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Fadeout",
+          "type": "array"
+        },
+        "heading": {
+          "pattern": "\\S",
+          "title": "Heading",
+          "type": "string"
+        },
+        "tagline": {
+          "pattern": "\\S",
+          "title": "Tagline",
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "heading",
+        "tagline",
+        "fadeIn",
+        "fadeOut"
+      ],
+      "title": "Overlay",
+      "type": "object"
+    },
+    "SharedInterval": {
+      "additionalProperties": false,
+      "properties": {
+        "samples": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Samples",
+          "type": "array"
+        },
+        "words": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Words",
+          "type": "array"
+        }
+      },
+      "required": [
+        "words",
+        "samples"
+      ],
+      "title": "SharedInterval",
+      "type": "object"
+    },
+    "Shot": {
+      "additionalProperties": false,
+      "properties": {
+        "camera": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Camera"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "frames": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Frames",
+          "type": "array"
+        },
+        "sceneId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Sceneid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sceneId",
+        "frames",
+        "camera"
+      ],
+      "title": "Shot",
+      "type": "object"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "beforeScene": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Beforescene",
+          "type": "string"
+        },
+        "cut": {
+          "exclusiveMinimum": 0,
+          "title": "Cut",
+          "type": "integer"
+        },
+        "frames": {
+          "exclusiveMinimum": 0,
+          "title": "Frames",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "dissolve",
+            "light"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "window": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Window",
+          "type": "array"
+        }
+      },
+      "required": [
+        "beforeScene",
+        "kind",
+        "frames",
+        "cut",
+        "window"
+      ],
+      "title": "Window",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "alignmentSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Alignmentsha256",
+      "type": "string"
+    },
+    "assets": {
+      "items": {
+        "$ref": "#/$defs/Asset"
+      },
+      "title": "Assets",
+      "type": "array"
+    },
+    "baseFrames": {
+      "exclusiveMinimum": 0,
+      "title": "Baseframes",
+      "type": "integer"
+    },
+    "captions": {
+      "items": {
+        "$ref": "#/$defs/CaptionPlan"
+      },
+      "title": "Captions",
+      "type": "array"
+    },
+    "directionSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Directionsha256",
+      "type": "string"
+    },
+    "episodeId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Episodeid",
+      "type": "string"
+    },
+    "events": {
+      "items": {
+        "$ref": "#/$defs/Event"
+      },
+      "title": "Events",
+      "type": "array"
+    },
+    "exportSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Exportsha256",
+      "type": "string"
+    },
+    "findings": {
+      "items": {
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Findings",
+      "type": "array"
+    },
+    "fps": {
+      "exclusiveMinimum": 0,
+      "title": "Fps",
+      "type": "integer"
+    },
+    "musicBreak": {
+      "anyOf": [
+        {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Musicbreak"
+    },
+    "presentationFrames": {
+      "exclusiveMinimum": 0,
+      "title": "Presentationframes",
+      "type": "integer"
+    },
+    "profile": {
+      "$ref": "#/$defs/CinematicProfile"
+    },
+    "sampleRate": {
+      "const": 48000,
+      "title": "Samplerate",
+      "type": "integer"
+    },
+    "samplesPerChannel": {
+      "exclusiveMinimum": 0,
+      "title": "Samplesperchannel",
+      "type": "integer"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "sharedIntervals": {
+      "items": {
+        "$ref": "#/$defs/SharedInterval"
+      },
+      "title": "Sharedintervals",
+      "type": "array"
+    },
+    "shots": {
+      "items": {
+        "$ref": "#/$defs/Shot"
+      },
+      "minItems": 1,
+      "title": "Shots",
+      "type": "array"
+    },
+    "soundSha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Soundsha256"
+    },
+    "status": {
+      "enum": [
+        "RESOLVED",
+        "REVIEW"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "timelineSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Timelinesha256",
+      "type": "string"
+    },
+    "title": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Overlay"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "transitions": {
+      "items": {
+        "$ref": "#/$defs/Window"
+      },
+      "title": "Transitions",
+      "type": "array"
+    },
+    "wavSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Wavsha256",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "episodeId",
+    "directionSha256",
+    "soundSha256",
+    "exportSha256",
+    "alignmentSha256",
+    "timelineSha256",
+    "wavSha256",
+    "fps",
+    "sampleRate",
+    "baseFrames",
+    "presentationFrames",
+    "samplesPerChannel",
+    "profile",
+    "shots",
+    "title",
+    "sharedIntervals",
+    "captions",
+    "transitions",
+    "assets",
+    "events",
+    "musicBreak",
+    "status",
+    "findings"
+  ],
+  "title": "ExecutionPlan",
+  "type": "object"
+}

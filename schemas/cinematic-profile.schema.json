@@ -1,0 +1,218 @@
+{
+  "$defs": {
+    "CaptionStyle": {
+      "additionalProperties": false,
+      "properties": {
+        "canvas": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Canvas",
+          "type": "array"
+        },
+        "fadeSamples": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Fadesamples",
+          "type": "array"
+        },
+        "font": {
+          "pattern": "\\S",
+          "title": "Font",
+          "type": "string"
+        },
+        "gold": {
+          "pattern": "^#[A-Fa-f0-9]{6}$",
+          "title": "Gold",
+          "type": "string"
+        },
+        "maxLines": {
+          "const": 2,
+          "default": 2,
+          "title": "Maxlines",
+          "type": "integer"
+        },
+        "outline": {
+          "minimum": 0,
+          "title": "Outline",
+          "type": "integer"
+        },
+        "position": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Position",
+          "type": "array"
+        },
+        "shadow": {
+          "minimum": 0,
+          "title": "Shadow",
+          "type": "integer"
+        },
+        "sizeAss": {
+          "exclusiveMinimum": 0,
+          "title": "Sizeass",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "font",
+        "sizeAss",
+        "gold",
+        "position",
+        "canvas",
+        "outline",
+        "shadow",
+        "fadeSamples"
+      ],
+      "title": "CaptionStyle",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "captionStyle": {
+      "$ref": "#/$defs/CaptionStyle"
+    },
+    "categoryFont": {
+      "pattern": "\\S",
+      "title": "Categoryfont",
+      "type": "string"
+    },
+    "categoryWeight": {
+      "exclusiveMinimum": 0,
+      "title": "Categoryweight",
+      "type": "integer"
+    },
+    "closingFadeFrames": {
+      "minimum": 0,
+      "title": "Closingfadeframes",
+      "type": "integer"
+    },
+    "continueCamera": {
+      "title": "Continuecamera",
+      "type": "boolean"
+    },
+    "headingFont": {
+      "pattern": "\\S",
+      "title": "Headingfont",
+      "type": "string"
+    },
+    "lightRgb": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "maximum": 255,
+          "minimum": 0,
+          "type": "integer"
+        }
+      ],
+      "title": "Lightrgb",
+      "type": "array"
+    },
+    "lightStrength": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Lightstrength",
+      "type": "number"
+    },
+    "openingFadeFrames": {
+      "minimum": 0,
+      "title": "Openingfadeframes",
+      "type": "integer"
+    },
+    "profileId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Profileid",
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "taglineFont": {
+      "pattern": "\\S",
+      "title": "Taglinefont",
+      "type": "string"
+    },
+    "tailFrames": {
+      "minimum": 0,
+      "title": "Tailframes",
+      "type": "integer"
+    },
+    "titleFadeSamples": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "minimum": 0,
+          "type": "integer"
+        }
+      ],
+      "title": "Titlefadesamples",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "profileId",
+    "headingFont",
+    "taglineFont",
+    "categoryFont",
+    "categoryWeight",
+    "titleFadeSamples",
+    "captionStyle",
+    "openingFadeFrames",
+    "closingFadeFrames",
+    "tailFrames",
+    "continueCamera",
+    "lightStrength",
+    "lightRgb"
+  ],
+  "title": "CinematicProfile",
+  "type": "object"
+}

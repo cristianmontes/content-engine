@@ -1,0 +1,487 @@
+{
+  "schemaVersion": "1.0",
+  "episodeId": "icarus",
+  "exportSha256": "7f368f26789a4be88e0e1c6f3b6bbc26281087735c644e4f51dc66d9979da10c",
+  "soundId": "icarus-e1",
+  "profileId": "mythology-cinematic-e1",
+  "title": {
+    "category": "MITOLOGÍA GRIEGA",
+    "heading": "ÍCARO",
+    "tagline": "El precio de la libertad",
+    "start": {
+      "edge": "episode-start",
+      "offsetSamples": 15840
+    },
+    "end": {
+      "edge": "episode-start",
+      "offsetSamples": 211200
+    }
+  },
+  "captions": [
+    {
+      "words": [
+        0,
+        7
+      ],
+      "goldWords": [
+        4,
+        5
+      ],
+      "start": {
+        "edge": "episode-start",
+        "offsetSamples": 0
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        7,
+        13
+      ],
+      "goldWords": [
+        8,
+        9
+      ],
+      "start": {
+        "edge": "word-start",
+        "offsetSamples": -1440,
+        "wordIndex": 7,
+        "expected": "a",
+        "segmentId": "seg-01"
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        13,
+        18
+      ],
+      "goldWords": [
+        17,
+        18
+      ],
+      "start": {
+        "edge": "word-start",
+        "offsetSamples": -7200,
+        "wordIndex": 13,
+        "expected": "y",
+        "segmentId": "seg-01"
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        18,
+        25
+      ],
+      "goldWords": [
+        20,
+        25
+      ],
+      "start": {
+        "edge": "scene-start",
+        "offsetSamples": 0,
+        "sceneId": "scene-02"
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        25,
+        31
+      ],
+      "goldWords": [
+        29,
+        31
+      ],
+      "start": {
+        "edge": "word-start",
+        "offsetSamples": -4800,
+        "wordIndex": 25,
+        "expected": "Pero",
+        "segmentId": "seg-02"
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        31,
+        36
+      ],
+      "goldWords": [
+        35,
+        36
+      ],
+      "start": {
+        "edge": "scene-start",
+        "offsetSamples": 0,
+        "sceneId": "scene-03"
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        36,
+        42
+      ],
+      "goldWords": [
+        38,
+        42
+      ],
+      "start": {
+        "edge": "word-start",
+        "offsetSamples": -13920,
+        "wordIndex": 36,
+        "expected": "Dédalo",
+        "segmentId": "seg-03"
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        42,
+        48
+      ],
+      "goldWords": null,
+      "start": {
+        "edge": "scene-start",
+        "offsetSamples": 0,
+        "sceneId": "scene-04"
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        48,
+        52
+      ],
+      "goldWords": [
+        49,
+        50
+      ],
+      "start": {
+        "edge": "word-start",
+        "offsetSamples": -14880,
+        "wordIndex": 48,
+        "expected": "le",
+        "segmentId": "seg-04"
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        52,
+        54
+      ],
+      "goldWords": [
+        53,
+        54
+      ],
+      "start": {
+        "edge": "scene-start",
+        "offsetSamples": 0,
+        "sceneId": "scene-05"
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        54,
+        58
+      ],
+      "goldWords": [
+        57,
+        58
+      ],
+      "start": {
+        "edge": "word-start",
+        "offsetSamples": -960,
+        "wordIndex": 54,
+        "expected": "Si",
+        "segmentId": "seg-05"
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        58,
+        63
+      ],
+      "goldWords": [
+        59,
+        60
+      ],
+      "start": {
+        "edge": "word-start",
+        "offsetSamples": -2880,
+        "wordIndex": 58,
+        "expected": "el",
+        "segmentId": "seg-05"
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        63,
+        66
+      ],
+      "goldWords": [
+        65,
+        66
+      ],
+      "start": {
+        "edge": "scene-start",
+        "offsetSamples": 0,
+        "sceneId": "scene-06"
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        66,
+        71
+      ],
+      "goldWords": [
+        67,
+        68
+      ],
+      "start": {
+        "edge": "word-start",
+        "offsetSamples": -8640,
+        "wordIndex": 66,
+        "expected": "el",
+        "segmentId": "seg-06"
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        71,
+        78
+      ],
+      "goldWords": [
+        77,
+        78
+      ],
+      "start": {
+        "edge": "scene-start",
+        "offsetSamples": 0,
+        "sceneId": "scene-07"
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        78,
+        84
+      ],
+      "goldWords": [
+        83,
+        84
+      ],
+      "start": {
+        "edge": "scene-start",
+        "offsetSamples": 0,
+        "sceneId": "scene-08"
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        84,
+        90
+      ],
+      "goldWords": [
+        89,
+        90
+      ],
+      "start": {
+        "edge": "word-start",
+        "offsetSamples": -28320,
+        "wordIndex": 84,
+        "expected": "Y",
+        "segmentId": "seg-08"
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        90,
+        93
+      ],
+      "goldWords": [
+        91,
+        93
+      ],
+      "start": {
+        "edge": "word-start",
+        "offsetSamples": -11520,
+        "wordIndex": 90,
+        "expected": "Y",
+        "segmentId": "seg-08"
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        93,
+        97
+      ],
+      "goldWords": [
+        95,
+        97
+      ],
+      "start": {
+        "edge": "scene-start",
+        "offsetSamples": 0,
+        "sceneId": "scene-09"
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        97,
+        101
+      ],
+      "goldWords": [
+        99,
+        101
+      ],
+      "start": {
+        "edge": "word-start",
+        "offsetSamples": -10560,
+        "wordIndex": 97,
+        "expected": "Las",
+        "segmentId": "seg-09"
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        101,
+        105
+      ],
+      "goldWords": [
+        103,
+        105
+      ],
+      "start": {
+        "edge": "scene-start",
+        "offsetSamples": 0,
+        "sceneId": "scene-10"
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        105,
+        106
+      ],
+      "goldWords": [
+        105,
+        106
+      ],
+      "start": {
+        "edge": "word-start",
+        "offsetSamples": -3840,
+        "wordIndex": 105,
+        "expected": "Padre",
+        "segmentId": "seg-10"
+      },
+      "crossing": true
+    },
+    {
+      "words": [
+        106,
+        112
+      ],
+      "goldWords": [
+        107,
+        108
+      ],
+      "start": {
+        "edge": "word-start",
+        "offsetSamples": -4320,
+        "wordIndex": 106,
+        "expected": "El",
+        "segmentId": "seg-11"
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        112,
+        118
+      ],
+      "goldWords": [
+        115,
+        118
+      ],
+      "start": {
+        "edge": "scene-start",
+        "offsetSamples": 0,
+        "sceneId": "scene-12"
+      },
+      "crossing": false
+    },
+    {
+      "words": [
+        118,
+        121
+      ],
+      "goldWords": [
+        120,
+        121
+      ],
+      "start": {
+        "edge": "word-start",
+        "offsetSamples": 960,
+        "wordIndex": 118,
+        "expected": "Solo",
+        "segmentId": "seg-12"
+      },
+      "crossing": false
+    }
+  ],
+  "captionEnd": {
+    "edge": "word-end",
+    "offsetSamples": 28800,
+    "wordIndex": 120,
+    "expected": "plumas",
+    "segmentId": "seg-12"
+  },
+  "cameras": [
+    {
+      "sceneId": "scene-07",
+      "motion": "parallax",
+      "fallback": "inherit"
+    },
+    {
+      "sceneId": "scene-08",
+      "motion": "parallax",
+      "fallback": "inherit"
+    }
+  ],
+  "transitions": [
+    {
+      "beforeScene": "scene-04",
+      "kind": "dissolve",
+      "frames": 8
+    },
+    {
+      "beforeScene": "scene-06",
+      "kind": "light",
+      "frames": 10
+    },
+    {
+      "beforeScene": "scene-08",
+      "kind": "dissolve",
+      "frames": 8
+    },
+    {
+      "beforeScene": "scene-12",
+      "kind": "dissolve",
+      "frames": 8
+    }
+  ]
+}

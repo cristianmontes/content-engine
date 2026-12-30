@@ -833,3 +833,14 @@ The journal records evidence and elapsed time. Service checks determine
 reuse. A review pause ends the command. Resolve locally or supply a trusted
 pinned equivalent review and repeat with the same paths. The output is a
 technically verified experimental MP4 without publication approval.
+
+## Cinematic direction planning
+
+[ADR 0010](adr/0010-cinematic-direction.md) defines the optional sidecars
+and execution plan. The read-only CLI loads registered historical evidence
+and verifies local sound assets. The pure resolver in
+`audiovisual/resolver.py` projects scene and word anchors onto independent
+sample and frame grids. It preserves the narration timeline. Presentation
+holds extend the last shot without affecting earlier cuts. A REVIEW plan
+is diagnostic evidence only. The existing producer and adapter do not
+consume this plan.

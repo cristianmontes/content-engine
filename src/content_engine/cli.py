@@ -11,6 +11,7 @@ from content_engine.contracts import CONTRACTS, export_schema
 from content_engine.diagnostics import collect_diagnostics
 
 from .audiovisual.cli import av_app
+from .audiovisual.direction_cli import command as direction_command
 from .audiovisual.produce_cli import command as produce_command
 from .audiovisual.video import video_app
 from .batch_cli import batch_app
@@ -67,6 +68,7 @@ app.add_typer(editorial_app, name="editorial")
 app.add_typer(av_app, name="av")
 app.add_typer(video_app, name="video")
 app.command("produce")(produce_command)
+app.command("plan-direction")(direction_command)
 
 
 def _check_name(name: str) -> None:

@@ -644,3 +644,33 @@ Validation with `--json` reports candidate errors, warnings, budget and signed
 word deviation. File and workspace failures use stderr. See the
 [script architecture](docs/architecture.md#script-preparation-and-review)
 for counting rules, provenance and the future provider boundary.
+
+## Plan cinematic direction without rendering
+
+Use the local offline AV environment and a trusted historical workspace.
+Pin the SHA-256 of its registered effective review JSON. The historical
+verifier checks local tool and model identities without running inference.
+The command reads the sidecars and original PCM WAVs without changing them.
+
+```bash
+b="$HOME/workspace/audiovisual-integration"
+c=examples/cinematic
+content-engine plan-direction --episode icarus \
+  --root "$b/runs/e8-gh-vFAax4fk/workspaces" \
+  --review-sha256 67aa4b6cb42b47975baa09a3ba9510c732cabdef512fef578315c8d2f13ed0c4 \
+  --direction "$c/icarus-e1.json" --profile "$c/mythology-cinematic-e1.json" \
+  --sound "$c/icarus-sound-e1.json" \
+  --assets "$b/inputs/audio-library/Icaro-E1-audio-v1/originals" --json
+```
+
+Omit both sound options for directions without a soundId. Use absolute
+paths or paths without parent traversal. JSON output on a complete plan
+uses canonical bytes. Its SHA-256 is printed in human mode. Exit 0 means
+RESOLVED, 3 requires review and 1 indicates invalid or missing evidence.
+A review can include candidate intervals. Never treat it as approval.
+
+Use `content-engine schema export av-execution-plan` or
+`content-engine validate creative-direction examples/creative-direction.json`.
+The companion contracts are `cinematic-profile` and `sound-direction`.
+[ADR 0010](docs/adr/0010-cinematic-direction.md) defines their timing,
+source units and compatibility. Legacy produce remains unchanged.

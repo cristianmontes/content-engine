@@ -1,0 +1,173 @@
+{
+  "alignmentSha256": "fddb8dea15947fdbe53d9932e893eca607bf953d699497c0b6e4f56edd152947",
+  "assets": [
+    {
+      "assetId": "pulse",
+      "lowpassHz": null,
+      "sampleRate": 48000,
+      "samples": 48000,
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "sourceId": "tone",
+      "tempo": 1.0
+    }
+  ],
+  "baseFrames": 91,
+  "captions": [
+    {
+      "crossing": false,
+      "frames": [
+        0,
+        25
+      ],
+      "goldWords": null,
+      "samples": [
+        0,
+        40000
+      ],
+      "text": "Al ajustar las",
+      "words": [
+        0,
+        3
+      ]
+    },
+    {
+      "crossing": false,
+      "frames": [
+        25,
+        91
+      ],
+      "goldWords": null,
+      "samples": [
+        40000,
+        145600
+      ],
+      "text": "alas",
+      "words": [
+        3,
+        4
+      ]
+    }
+  ],
+  "directionSha256": "b76bdc02ceeee2234d1439274f21e1077cbabcc46346ff811b115af4c210422f",
+  "episodeId": "sample",
+  "events": [
+    {
+      "assetId": "pulse",
+      "balance": 0.0,
+      "bus": "fx",
+      "cueId": "effect",
+      "fadeSamples": [
+        400,
+        400
+      ],
+      "gainCurve": [],
+      "reverse": false,
+      "samples": [
+        20000,
+        44000
+      ],
+      "sourceEndSamples": 25000,
+      "sourceOffsetSamples": 1000,
+      "targetDbProxy": -40.0
+    }
+  ],
+  "exportSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "findings": [],
+  "fps": 30,
+  "musicBreak": null,
+  "presentationFrames": 121,
+  "profile": {
+    "captionStyle": {
+      "canvas": [
+        1080,
+        1920
+      ],
+      "fadeSamples": [
+        3360,
+        2880
+      ],
+      "font": "Inter Bold",
+      "gold": "#FFD775",
+      "maxLines": 2,
+      "outline": 4,
+      "position": [
+        540,
+        1400
+      ],
+      "shadow": 3,
+      "sizeAss": 76
+    },
+    "categoryFont": "Jost",
+    "categoryWeight": 500,
+    "closingFadeFrames": 22,
+    "continueCamera": true,
+    "headingFont": "Cormorant Garamond Bold",
+    "lightRgb": [
+      255,
+      220,
+      185
+    ],
+    "lightStrength": 0.135,
+    "openingFadeFrames": 5,
+    "profileId": "sample-style",
+    "schemaVersion": "1.0",
+    "taglineFont": "Cormorant Garamond Bold Italic",
+    "tailFrames": 30,
+    "titleFadeSamples": [
+      19200,
+      16800
+    ]
+  },
+  "sampleRate": 48000,
+  "samplesPerChannel": 193600,
+  "schemaVersion": "1.0",
+  "sharedIntervals": [
+    {
+      "samples": [
+        24480,
+        34320
+      ],
+      "words": [
+        1,
+        3
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "camera": {
+        "easing": "smoothstep",
+        "fallback": "inherit",
+        "focus": [
+          0.4,
+          0.6
+        ],
+        "motion": "focus",
+        "sceneId": "s0",
+        "zoom": [
+          1.0,
+          1.1
+        ]
+      },
+      "frames": [
+        0,
+        25
+      ],
+      "sceneId": "s0"
+    },
+    {
+      "camera": null,
+      "frames": [
+        25,
+        121
+      ],
+      "sceneId": "s1"
+    }
+  ],
+  "soundSha256": "e02169dcbca51671cfd2847ee089198787677f2e8afd08b12c220b3bfbe2d61e",
+  "status": "RESOLVED",
+  "timelineSha256": "917c045bfc12efa15ef00f797f973f3901902d3739d013cdb0152c2daffc0e47",
+  "title": null,
+  "transitions": [],
+  "wavSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}

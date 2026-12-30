@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "1.0",
+  "profileId": "mythology-cinematic-e1",
+  "headingFont": "Cormorant Garamond Bold",
+  "taglineFont": "Cormorant Garamond Bold Italic",
+  "categoryFont": "Jost",
+  "categoryWeight": 500,
+  "titleFadeSamples": [
+    19200,
+    16800
+  ],
+  "openingFadeFrames": 5,
+  "closingFadeFrames": 22,
+  "tailFrames": 30,
+  "continueCamera": true,
+  "lightStrength": 0.135,
+  "lightRgb": [
+    255,
+    220,
+    185
+  ],
+  "captionStyle": {
+    "font": "Inter Bold",
+    "sizeAss": 76,
+    "gold": "#FFD775",
+    "position": [
+      540,
+      1400
+    ],
+    "canvas": [
+      1080,
+      1920
+    ],
+    "outline": 4,
+    "shadow": 3,
+    "fadeSamples": [
+      3360,
+      2880
+    ]
+  }
+}

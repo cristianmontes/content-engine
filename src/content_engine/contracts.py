@@ -2,6 +2,12 @@
 
 import json
 
+from .audiovisual.direction import (
+    CinematicProfile,
+    CreativeDirection,
+    ExecutionPlan,
+    SoundDirection,
+)
 from .audiovisual.models import Alignment, PreparedAudio, Timeline, Transcript
 from .batch import BatchEpisodeResult, BatchReport
 from .creative_packages.import_models import ImportManifest, ImportResult
@@ -24,6 +30,10 @@ from .readiness import (
 from .storage.manifest import ArtifactManifest, WorkspaceMetadata
 
 CONTRACTS: dict[str, type[Contract]] = {
+    "creative-direction": CreativeDirection,
+    "cinematic-profile": CinematicProfile,
+    "sound-direction": SoundDirection,
+    "av-execution-plan": ExecutionPlan,
     "prepared-audio": PreparedAudio,
     "audio-transcript": Transcript,
     "editorial-alignment": Alignment,

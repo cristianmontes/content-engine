@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "1.0",
+  "episodeId": "sample",
+  "exportSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "soundId": "sample-mix",
+  "profileId": "sample-style",
+  "captions": [
+    {
+      "words": [
+        0,
+        3
+      ],
+      "start": {
+        "edge": "episode-start"
+      }
+    },
+    {
+      "words": [
+        3,
+        4
+      ],
+      "start": {
+        "edge": "scene-start",
+        "sceneId": "s1"
+      }
+    }
+  ],
+  "captionEnd": {
+    "edge": "episode-end"
+  },
+  "cameras": [
+    {
+      "sceneId": "s0",
+      "motion": "focus",
+      "focus": [
+        0.4,
+        0.6
+      ],
+      "zoom": [
+        1,
+        1.1
+      ]
+    }
+  ]
+}

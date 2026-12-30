@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "1.0",
+  "episodeId": "sample",
+  "exportSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "soundId": "sample-mix",
+  "assets": [
+    {
+      "sourceId": "tone",
+      "assetId": "pulse",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "samples": 48000,
+      "sampleRate": 48000
+    }
+  ],
+  "cues": [
+    {
+      "cueId": "effect",
+      "bus": "fx",
+      "assetId": "pulse",
+      "sourceOffsetSamples": 1000,
+      "fadeSamples": [
+        400,
+        400
+      ],
+      "targetDbProxy": -40,
+      "balance": 0,
+      "start": {
+        "edge": "progress",
+        "sceneId": "s0",
+        "progress": 0.5
+      },
+      "durationSamples": 24000
+    }
+  ]
+}

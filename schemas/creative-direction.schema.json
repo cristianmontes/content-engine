@@ -1,0 +1,408 @@
+{
+  "$defs": {
+    "Anchor": {
+      "additionalProperties": false,
+      "properties": {
+        "edge": {
+          "enum": [
+            "episode-start",
+            "episode-end",
+            "presentation-end",
+            "scene-start",
+            "scene-end",
+            "progress",
+            "word-start",
+            "word-end"
+          ],
+          "title": "Edge",
+          "type": "string"
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected"
+        },
+        "offsetSamples": {
+          "default": 0,
+          "title": "Offsetsamples",
+          "type": "integer"
+        },
+        "progress": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Progress"
+        },
+        "sceneId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sceneid"
+        },
+        "segmentId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Segmentid"
+        },
+        "wordIndex": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wordindex"
+        }
+      },
+      "required": [
+        "edge"
+      ],
+      "title": "Anchor",
+      "type": "object"
+    },
+    "Camera": {
+      "additionalProperties": false,
+      "properties": {
+        "easing": {
+          "default": "smoothstep",
+          "enum": [
+            "linear",
+            "smoothstep"
+          ],
+          "title": "Easing",
+          "type": "string"
+        },
+        "fallback": {
+          "default": "inherit",
+          "enum": [
+            "focus",
+            "static",
+            "inherit"
+          ],
+          "title": "Fallback",
+          "type": "string"
+        },
+        "focus": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "maximum": 1,
+                  "minimum": 0,
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Focus"
+        },
+        "motion": {
+          "enum": [
+            "static",
+            "focus",
+            "parallax",
+            "inherit"
+          ],
+          "title": "Motion",
+          "type": "string"
+        },
+        "sceneId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Sceneid",
+          "type": "string"
+        },
+        "zoom": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                },
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Zoom"
+        }
+      },
+      "required": [
+        "sceneId",
+        "motion"
+      ],
+      "title": "Camera",
+      "type": "object"
+    },
+    "Caption": {
+      "additionalProperties": false,
+      "properties": {
+        "crossing": {
+          "default": false,
+          "title": "Crossing",
+          "type": "boolean"
+        },
+        "goldWords": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Goldwords"
+        },
+        "start": {
+          "$ref": "#/$defs/Anchor"
+        },
+        "words": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Words",
+          "type": "array"
+        }
+      },
+      "required": [
+        "words",
+        "start"
+      ],
+      "title": "Caption",
+      "type": "object"
+    },
+    "Title": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "pattern": "\\S",
+          "title": "Category",
+          "type": "string"
+        },
+        "end": {
+          "$ref": "#/$defs/Anchor"
+        },
+        "heading": {
+          "pattern": "\\S",
+          "title": "Heading",
+          "type": "string"
+        },
+        "start": {
+          "$ref": "#/$defs/Anchor"
+        },
+        "tagline": {
+          "pattern": "\\S",
+          "title": "Tagline",
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "heading",
+        "tagline",
+        "start",
+        "end"
+      ],
+      "title": "Title",
+      "type": "object"
+    },
+    "Transition": {
+      "additionalProperties": false,
+      "properties": {
+        "beforeScene": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Beforescene",
+          "type": "string"
+        },
+        "frames": {
+          "exclusiveMinimum": 0,
+          "title": "Frames",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "dissolve",
+            "light"
+          ],
+          "title": "Kind",
+          "type": "string"
+        }
+      },
+      "required": [
+        "beforeScene",
+        "kind",
+        "frames"
+      ],
+      "title": "Transition",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "cameras": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Camera"
+      },
+      "title": "Cameras",
+      "type": "array"
+    },
+    "captionEnd": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Anchor"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "captions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Caption"
+      },
+      "title": "Captions",
+      "type": "array"
+    },
+    "episodeId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Episodeid",
+      "type": "string"
+    },
+    "exportSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Exportsha256",
+      "type": "string"
+    },
+    "profileId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Profileid",
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "soundId": {
+      "anyOf": [
+        {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Soundid"
+    },
+    "title": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Title"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "transitions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Transition"
+      },
+      "title": "Transitions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "episodeId",
+    "exportSha256",
+    "profileId"
+  ],
+  "title": "CreativeDirection",
+  "type": "object"
+}
