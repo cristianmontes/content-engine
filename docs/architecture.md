@@ -823,3 +823,13 @@ It also excludes HTTP APIs, databases, queues, Docker and web interfaces.
 These exclusions are scope boundaries, not promises about future implementation.
 
 See [ADR-0001](adr/0001-architecture.md) for the initial decisions and trade-offs.
+
+## Resumable production
+
+The experimental [single-episode coordinator](adr/0009-resumable-production.md)
+calls preparation, optional editorial activation, discovery and explicit
+association, AV stages, materialization and the incremental Video Engine.
+The journal records evidence and elapsed time. Service checks determine
+reuse. A review pause ends the command. Resolve locally or supply a trusted
+pinned equivalent review and repeat with the same paths. The output is a
+technically verified experimental MP4 without publication approval.

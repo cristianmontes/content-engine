@@ -52,12 +52,20 @@ class Decision(Contract):
     edits: tuple[Match, ...] = Field(min_length=1)
 
 
+class Derived(Decision):
+    """Projection of an existing human decision, retaining its original timestamp."""
+
+    original: Decision
+    source_review: Sha256
+    evidence_sha256: Sha256
+
+
 class Group(Record):
     edits: tuple[Match, ...] = Field(min_length=1)
     category: Category
     issue: Sha256 | None
     choices: tuple[Verdict, ...]
-    decision: Decision | None
+    decision: Derived | Decision | None
     state: Literal["EXACT", "AUTOMATIC", "WARNING", "HUMAN", "BLOCKED"]
 
 

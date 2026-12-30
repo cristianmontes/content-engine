@@ -326,6 +326,41 @@ Exit 3 can mean the decision was recorded and other blockers remain.
 An identical retry reuses evidence. Conflict or stale identity returns 4.
 Timeline pins the effective report and reuses the existing transcript.
 
+## Resume one experimental episode
+
+Use the local editable checkout, the [render prerequisites](#isolated-video-engine-render)
+and the offline transcription environment. Use separate trusted local Linux
+directories. Set `run` to the isolated parent. Put one package in
+`studio/inbox`, the approved document in `studio/editorial-revisions` and
+the finished recording in `studio/narrations/<episode>.<ext>`.
+Omit `--editorial` to preserve the active selection.
+
+```bash
+mkdir -p -m 700 "$run/runs"
+job=(--episode icarus --studio "$run/studio" --root "$run/workspaces"
+  --runs "$run/runs" --profile examples/profiles/mythology-cinematic-v1.json
+  --policy examples/policies/mythology-shorts-v1.json --lufs -16
+  --editorial "$run/studio/editorial-revisions/editorial-e6-v1.json")
+content-engine produce "${job[@]}" --dry-run --json
+content-engine produce "${job[@]}" --authorized --operator "$operator" \
+  --script-sha256 "$approved_text_sha" --audio-sha256 "$recording_sha" --json
+```
+
+Confirm processing rights and completed transfer first. Initial binding
+requires both hashes and an operator. Replacement also needs
+`--supersede "$prior_association_id"`. Existing current bindings need
+no flags beyond the job and authorization. For a trusted human review add
+`--review-root "$previous_workspaces" --review-sha256 "$effective_review_sha"`.
+Pin the registered review JSON from the previous timeline. See
+[ADR 0009](docs/adr/0009-resumable-production.md) for exact equivalence.
+
+Dry-run reads preparation and available selections without processing media
+downstream. It cannot predict ASR or render success. Repeat after interruption
+or [manual resolution](#review-alignment-before-timing). Exit 0 covers
+PLANNED, WAITING and COMPLETED. Only COMPLETED supplies a verified movie.
+Exit 3 requires review, 4 signals conflict and 1 signals failure.
+Keep the same profile, paths, loudness and evidence on retry.
+
 ## Isolated Video Engine render
 
 Use a trusted local checkout of Video Engine 0.3.0 at `83835c4` with its

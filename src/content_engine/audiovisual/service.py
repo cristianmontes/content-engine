@@ -18,14 +18,14 @@ from ..creative_packages.transaction import source
 from ..domain import ArtifactReference, ScriptDocument
 from ..domain.common import Identifier
 from ..editorial_history import Evidence
-from ..narration_export import _aliases, _check_directory, qualify_studio
+from ..narration_export import _aliases, _check_directory, describe, qualify_studio
 from ..narration_intake import inventory, observe
 from ..readiness import NarrationAssociation
 from ..storage import linux as fs
 from ..storage.artifacts import _register
 from ..storage.paths import MAX_IMPORT_DOCUMENT, StorageError, canonical_json
 from ..storage.workspace import read_manifest
-from . import audio, review, transcription
+from . import audio, equivalence, review, transcription
 from .alignment import align, timeline
 from .models import (
     Alignment,
@@ -149,6 +149,7 @@ def _pipeline(
     fps: int,
     timeout: int,
     request: review.Request | None,
+    reuse: tuple[Path, str] | None = None,
 ) -> tuple[Result, bool]:
     script = link.export.script
     entries = {e.reference.artifact_id: e for e in read_manifest(folder).entries}
@@ -317,14 +318,25 @@ def _pipeline(
         transcript_sha256=receipt.digest(transcript),
         alignment_sha256=receipt.digest(aligned),
     )
-    history = []
+    key = equivalence.evidence(
+        prepared,
+        transcript,
+        aligned,
+        context,
+        receipt._document(folder, script.relative_path, ScriptDocument),
+    )
+    history: list[review.Decision] = []
     parents = [raw_id]
     for entry in entries.values():
         ref = entry.reference
-        if ref.kind != "alignment-decision":
+        if ref.kind not in ("alignment-decision", "derived-decision"):
             continue
-        item = receipt._document(folder, ref.relative_path, review.Decision)
-        identity = "alignment-decision-" + item.request.issue
+        item: review.Decision
+        if ref.kind == "derived-decision":
+            item = receipt._document(folder, ref.relative_path, review.Derived)
+        else:
+            item = receipt._document(folder, ref.relative_path, review.Decision)
+        identity = ref.kind + "-" + item.request.issue
         receipt.require(
             ref.artifact_id == identity
             and ref.relative_path == f"artifacts/av/{identity}.json"
@@ -334,11 +346,56 @@ def _pipeline(
             or raw_id in entry.input_ids
         ):
             receipt.require(entry.input_ids == (raw_id,))
+            if isinstance(item, review.Derived):
+                receipt.require(
+                    item.evidence_sha256 == key
+                    and item.original.edits == item.edits
+                    and item.recorded_at == item.original.recorded_at
+                    and item.request
+                    == item.original.request.model_copy(
+                        update={"issue": item.request.issue}
+                    )
+                )
             history.append(item)
             parents.append(identity)
     groups, new = review.resolve(
         context, review.classify(aligned, context), tuple(history), request
     )
+    if reuse and any(
+        isinstance(d, review.Derived) and d.source_review != reuse[1] for d in history
+    ):
+        raise review.Conflict("Different source review already registered")
+    if reuse and stage == "review" and any(g.state == "BLOCKED" for g in groups):
+        origin, pin = reuse
+        source_review, source_key = _original(origin / folder.name, pin)
+        candidates = equivalence.derive(
+            source_review, source_key, key, context, review.classify(aligned, context)
+        )
+        if candidates:
+            # Check the whole set before publishing even the first projection.
+            for previous in history:
+                if previous not in candidates:
+                    raise review.Conflict("Conflicting evidence")
+            groups, _ = review.resolve(
+                context, review.classify(aligned, context), candidates, None
+            )
+            for candidate in candidates:
+                if candidate in history:
+                    continue
+                guard()
+                identity = "derived-decision-" + candidate.request.issue
+                _register(
+                    folder.parent,
+                    folder.name,
+                    candidate,
+                    artifact_id=identity,
+                    kind="derived-decision",
+                    destination=f"artifacts/av/{identity}.json",
+                    media_type="application/json",
+                    input_ids=(raw_id,),
+                )
+                parents.append(identity)
+                history.append(candidate)
     if new:
         guard()
         identity = "alignment-decision-" + new.request.issue
@@ -391,6 +448,7 @@ def execute(
     fps: int = 30,
     timeout: int = 600,
     request: review.Request | None = None,
+    reuse: tuple[Path, str] | None = None,
 ) -> tuple[Result, bool]:
     """Require permission and validate the active chain even on cache hits."""
     if (stage == "resolve") != (request is not None):
@@ -435,6 +493,86 @@ def execute(
                 fps,
                 timeout,
                 request,
+                reuse,
             )
             guard()
             return result
+
+
+def _original(folder: Path, pin: str) -> tuple[review.Effective, str]:
+    """Replay only registered, hash-pinned historical evidence without writing."""
+    verified = receipt.verify_import(folder)
+    entries = read_manifest(folder).entries
+
+    def load[T: Binding](kind: str, sha: str, model: type[T]) -> T:
+        (ref,) = (
+            e.reference
+            for e in entries
+            if e.reference.kind == kind and e.reference.sha256 == sha
+        )
+        value = receipt._document(folder, ref.relative_path, model)
+        receipt.require(
+            receipt.digest(value) == sha
+            and ref.artifact_id == kind + "-" + value.cache_key
+        )
+        return value
+
+    report = load("review", pin, review.Effective)
+    raw = load("align", report.context.alignment_sha256, Alignment)
+    tr = load("transcribe", report.context.transcript_sha256, Transcript)
+    (entry,) = (
+        e for e in entries if e.reference.artifact_id == "transcribe-" + tr.cache_key
+    )
+    (parent,) = entry.input_ids
+    (ref,) = (e.reference for e in entries if e.reference.artifact_id == parent)
+    prepared = load("prepare", ref.sha256, PreparedAudio)
+    (assoc,) = (
+        e.reference
+        for e in entries
+        if e.reference.kind == "narration-association"
+        and e.reference.artifact_id == report.association_id
+    )
+    link = receipt._document(folder, assoc.relative_path, NarrationAssociation)
+    receipt.require(
+        link.association_id == report.association_id
+        and link.audio_sha256 == prepared.source.sha256
+        and prepared.wav.sha256 == report.context.wav_sha256
+    )
+
+    script = receipt._document(folder, link.export.script.relative_path, ScriptDocument)
+    receipt.require(
+        receipt.digest(script) == link.export.script.sha256
+        and describe(verified, link.export.script, script)[0] == link.export
+    )
+
+    def readonly() -> None:
+        raise Stale("Read-only review origin")
+
+    rebuilt, _ = _pipeline(
+        "review",
+        folder,
+        folder,
+        link,
+        folder / prepared.source.relative_path,
+        readonly,
+        prepared.target_lufs,
+        30,
+        600,
+        None,
+    )
+    receipt.require(
+        rebuilt == report
+        and align(
+            Binding.model_validate(raw.model_dump(include=set(Binding.model_fields))),
+            _scenes(folder, link.export.script),
+            tr,
+        )
+        == raw
+    )
+    return report, equivalence.evidence(
+        prepared,
+        tr,
+        raw,
+        report.context,
+        script,
+    )

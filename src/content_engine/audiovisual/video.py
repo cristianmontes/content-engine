@@ -1,7 +1,10 @@
 """Thin single-episode interface to an isolated, compiled Video Engine checkout."""
 
 import json
+import os
+import shutil
 import subprocess
+import tempfile
 from pathlib import Path
 from typing import Annotated
 
@@ -48,7 +51,13 @@ def check_plan(plan: Data, meta: Data) -> None:
 
 
 def run_engine(
-    runtime: Path, episode: str, concurrency: int, render: bool, full: bool
+    runtime: Path,
+    episode: str,
+    concurrency: int,
+    render: bool,
+    full: bool,
+    *,
+    seed: Path | None = None,
 ) -> Data:
     """Verify inputs before every run. The engine owns incremental media caches."""
     dest = location(runtime, episode)
@@ -86,8 +95,21 @@ def run_engine(
     if not render:
         return dict(action="plan", fingerprint=key, plan=plan)
     if not marker.exists():
-        with marker.open("x") as f:
-            f.write(key)
+        with tempfile.NamedTemporaryFile(dir=runtime) as handle:
+            handle.write(key.encode())
+            handle.flush()
+            os.fsync(handle.fileno())
+            os.link(handle.name, marker)
+        if seed and not full:
+            if seed.resolve() != seed or any(
+                x.is_symlink() or not (x.is_dir() or x.is_file())
+                for x in seed.rglob("*")
+            ):
+                raise ValueError("Unsafe scene cache")
+            with tempfile.TemporaryDirectory(dir=runtime) as tmp:
+                fresh = Path(tmp) / "cache"
+                shutil.copytree(seed, fresh / "scenes")
+                fresh.rename(output / ".cache")
     final = output / "final/subtitled"
     movie = final / (episode + ".mp4")
     report = final / (episode + ".pipeline.json")

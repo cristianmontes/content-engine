@@ -11,7 +11,7 @@ from ..creative_packages.mapping import MappingError
 from ..creative_packages.transaction import InputError
 from ..storage.paths import StorageError, canonical_json
 from .models import Alignment, PreparedAudio, Timeline
-from .review import Conflict, Effective, Request
+from .review import Conflict, Derived, Effective, Request
 from .service import Stage, Stale, execute
 
 av_app = typer.Typer(no_args_is_help=True)
@@ -114,6 +114,8 @@ def stage(
                 f"{group.state} {scene} {group.category} {text!r} → {heard!r} {span}"
             )
             if group.decision:
+                if isinstance(group.decision, Derived):
+                    typer.echo(f"  Derived from {group.decision.source_review}")
                 typer.echo(
                     f"  {group.decision.request.decision} "
                     f"by {group.decision.request.operator}"
