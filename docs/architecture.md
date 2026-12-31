@@ -842,5 +842,33 @@ and verifies local sound assets. The pure resolver in
 `audiovisual/resolver.py` projects scene and word anchors onto independent
 sample and frame grids. It preserves the narration timeline. Presentation
 holds extend the last shot without affecting earlier cuts. A REVIEW plan
-is diagnostic evidence only. The existing producer and adapter do not
-consume this plan.
+is diagnostic evidence only. With an explicit cinematic configuration,
+the producer resolves this plan after the existing association, approval
+and timing checks. Without the option the legacy runtime pin still applies.
+
+E-B uses Video Engine `1da14842ae532af68065efa935307626c5e51901`
+with its installed Node modules and browser. The isolated archive includes
+the pinned font manifest and fonts. The supported environment uses Node
+24.22.3, Remotion 4.0.547, TypeScript 5.9.3, Zod 4.6.7, FFmpeg and FFprobe
+6.1.1-3ubuntu5, Python 3.12 and NumPy 2.3.5 with SciPy 1.17.0 for DSP and
+opencv-python-headless 4.13.0.92 for motion. Use trusted local executables,
+stable input paths and the existing offline AV and subtitle tools.
+
+A guide pins the complete serialized plan. An explicit origin allows
+replaying a registered source snapshot only after both reviews independently
+pass, recognition evidence matches under ADR 0009, decisions trace to the
+same originals and the resolved plans agree in every field except the
+alignment and timeline wrapper hashes. The producer records both identities
+and the evidence fingerprint. It materializes the original registered clock
+and PCM against current verified package images. It never edits guides or
+transfers approvals. Changed timing, sound or layout needs compatible guides.
+
+The producer publishes immutable plan bytes and checkpoints under the
+episode lock. The private runtime depends on revision, timeline and
+subtitle tooling. The shared per-episode output lets Video Engine verify
+and reuse composition and assembly keys across compatible changes to the
+mix. Audio buses and final mux remain renderer responsibilities. Node
+inherits a separate output lock. Retry checks the compiled inventory,
+snapshot, renderer manifest, packet evidence, sample count and MP4 hash.
+A failed integrity check preserves the conflicting files. Inspect them
+and use a new private runs root if recovery requires a clean build.

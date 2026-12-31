@@ -28,6 +28,7 @@ def command(
     concurrency: Annotated[int, typer.Option(min=1, max=4)] = 2,
     authorized: bool = False,
     dry_run: bool = False,
+    cinematic: Path | None = None,
     as_json: bool = typer.Option(False, "--json"),
 ) -> None:
     """Prepare one episode and resume through validated subtitled export."""
@@ -48,6 +49,7 @@ def command(
             review_sha256=review_sha256,
             lufs=lufs,
             concurrency=concurrency,
+            cinematic=cinematic,
         )
     )
     if as_json:

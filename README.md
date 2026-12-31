@@ -674,3 +674,31 @@ Use `content-engine schema export av-execution-plan` or
 The companion contracts are `cinematic-profile` and `sound-direction`.
 [ADR 0010](docs/adr/0010-cinematic-direction.md) defines their timing,
 source units and compatibility. Legacy produce remains unchanged.
+
+### Experimental cinematic E-B production
+
+Use the same single-episode `job` array and association, replacement and
+review flags described above. For a current authorized recording run
+
+```bash
+content-engine produce "${job[@]}" --cinematic "$run/config.json" --dry-run --json
+content-engine produce "${job[@]}" --cinematic "$run/config.json" --authorized --json
+```
+
+Supply a trusted local JSON object with `schemaVersion` equal to `"1.0"`.
+Each of `direction`, `profile`, `sound`, `camera` and `breaks` is an object
+with `path` and lowercase file `sha256`. Use the three planning documents
+above and the approved Video Engine camera and line-break guides. Set
+`assets` to the original stereo WAV directory. Set `motion` and `dsp` to
+absolute Python executable paths in trusted offline virtual environments.
+Relative files resolve from the working directory. Optional `record` pins
+a D.2 composition record in the same format beside its `overlay-cache`.
+Omit it for a fresh visual build. Optional `origin` contains `root`
+(historical workspace root) and `review` (registered review SHA-256).
+Use this only for guides bound to an equivalent historical plan.
+
+Dry-run checks dependencies and preparation without resolving a new timeline.
+Repeat the authorized command to resume. Inspect the final `movie` and
+`sha256` fields. Stop on REVIEW and obtain corrected evidence or approved
+guides. This workflow confers no commercial or publishing permission.
+See [runtime requirements and evidence checks](docs/architecture.md#cinematic-direction-planning).

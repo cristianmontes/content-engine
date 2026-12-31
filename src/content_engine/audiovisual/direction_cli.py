@@ -3,8 +3,6 @@
 import json
 import subprocess
 import wave
-from hashlib import sha256
-from io import BytesIO
 from pathlib import Path
 from typing import Annotated
 
@@ -12,43 +10,16 @@ import typer
 from pydantic import TypeAdapter, ValidationError
 
 from ..creative_packages.mapping import MappingError
-from ..creative_packages.parsing import _object
 from ..creative_packages.receipt import digest
-from ..creative_packages.report import Limits
-from ..creative_packages.transaction import InputError, read_at
-from ..domain.common import Contract, Identifier, Sha256
-from ..storage import linux as fs
+from ..creative_packages.transaction import InputError
+from ..domain.common import Identifier, Sha256
 from ..storage.paths import StorageError, canonical_json
 from .adapter import snapshot
 from .direction import CinematicProfile, CreativeDirection, SoundDirection
+from .direction_inputs import load as load
+from .direction_inputs import verify_assets
 from .resolver import Review, resolve
 from .service import _original
-
-
-def load[T: Contract](path: Path, model: type[T]) -> T:
-    """Reject duplicate keys and unsafe document paths."""
-    limits = Limits()
-    with fs.directory(path.parent) as fd:
-        raw = read_at(fd, path.name, limits.json_bytes)
-    _object(raw, limits)
-    return model.model_validate_json(raw)
-
-
-def verify_assets(folder: Path, sound: SoundDirection) -> None:
-    """Check local PCM source identities and durations without processing audio."""
-    with fs.directory(folder) as fd:
-        for asset in sound.assets:
-            raw = read_at(fd, asset.source_id + ".wav", Limits().source_bytes)
-            if sha256(raw).hexdigest() != asset.sha256:
-                raise Review(f"Check SHA-256 for {asset.asset_id}")
-            with wave.open(BytesIO(raw), "rb") as wav:
-                if (
-                    wav.getnframes() != asset.samples
-                    or wav.getframerate() != asset.sample_rate
-                    or wav.getnchannels() != 2
-                    or wav.getsampwidth() != 2
-                ):
-                    raise Review(f"Check duration and PCM format of {asset.asset_id}")
 
 
 def command(

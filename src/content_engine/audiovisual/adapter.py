@@ -223,9 +223,15 @@ def inventory(folder: Path) -> dict[str, str]:
 
 
 def build(
-    dest: Path, folder: Path, review: Effective, style: Path, tools: Path
+    dest: Path,
+    folder: Path,
+    review: Effective,
+    style: Path,
+    tools: Path,
+    revision: str = REV,
+    evidence: Path | None = None,
 ) -> Data:
-    clock, wav = snapshot(folder, review)
+    clock, wav = snapshot(evidence or folder, review)
     _, brief, _ = read_editorial(folder)
     source = folder / "artifacts/source"
     board = Storyboard.model_validate_json((source / "storyboard.json").read_bytes())
@@ -290,7 +296,7 @@ def build(
     )
     data: Data = dict(
         version=1,
-        engine=REV,
+        engine=revision,
         context=review.context.model_dump(by_alias=True),
         episode=folder.name,
         review=receipt.digest(review),
@@ -310,7 +316,7 @@ def build(
     return data
 
 
-def location(runtime: Path, episode: str) -> Path:
+def location(runtime: Path, episode: str, revision: str = REV) -> Path:
     TypeAdapter(Identifier).validate_python(episode)
     if not runtime.is_absolute() or runtime.resolve() != runtime:
         raise ValueError("Use a real absolute runtime")
@@ -318,7 +324,7 @@ def location(runtime: Path, episode: str) -> Path:
     if (
         base.resolve() != base
         or (runtime / ".content-engine-runtime").is_symlink()
-        or (runtime / ".content-engine-runtime").read_text().strip() != REV
+        or (runtime / ".content-engine-runtime").read_text().strip() != revision
     ):
         raise ValueError("Expected isolated Video Engine runtime")
     return base / episode
@@ -331,15 +337,21 @@ def materialize(
     episode: str,
     target: float | None,
     tools: Path,
+    *,
+    revision: str = REV,
+    historical: tuple[Path, Effective] | None = None,
+    expected_review: str | None = None,
 ) -> Data:
     """Build privately and publish once. Exact snapshots can be reused."""
-    dest = location(runtime, episode)
+    dest = location(runtime, episode, revision)
     for path in (studio.resolve(), root.resolve(), tools.resolve()):
         if path.is_relative_to(runtime) or runtime.is_relative_to(path):
             raise ValueError("Runtime must be isolated")
     review, _ = execute("review", studio, root, episode, authorized=True, target=target)
     if not isinstance(review, Effective) or review.status != "MATCHED":
         raise ValueError("Review required")
+    if expected_review and receipt.digest(review) != expected_review:
+        raise ValueError("Review changed")
     with (
         fs.writer(root.absolute(), episode),
         fs.directory(dest.parent) as fd,
@@ -356,7 +368,15 @@ def materialize(
                 raise ValueError("Selection changed")
 
         guard()
-        data = build(Path(tmp), folder, review, runtime / "cinematic.json", tools)
+        data = build(
+            Path(tmp),
+            folder,
+            historical[1] if historical else review,
+            runtime / "cinematic.json",
+            tools,
+            revision,
+            historical[0] if historical else None,
+        )
         guard()
         if dest.is_symlink() or (dest / "provenance.json").is_symlink():
             raise ValueError("Unsafe destination")

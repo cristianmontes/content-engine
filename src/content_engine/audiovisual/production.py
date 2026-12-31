@@ -23,6 +23,7 @@ from ..editorial import run_editorial
 from ..editorial_history import load_batch
 from ..storage import linux as fs
 from ..storage.paths import StorageError
+from . import cinematic
 from .adapter import REV, Data, materialize
 from .models import Target, Timeline
 from .review import Conflict, Derived, Effective
@@ -50,6 +51,7 @@ class Job:
     concurrency: int = 2
     engine: Path = Path.home() / "workspace/video-engine"
     tools: Path = Path.home() / "workspace/video-tools/subtitle-poc"
+    cinematic: Path | None = None
 
 
 @dataclass
@@ -91,7 +93,7 @@ class Progress:
         return data
 
 
-def runtime(job: Job, folder: Path, key: str) -> Path:
+def runtime(job: Job, folder: Path, key: str, revision: str = REV) -> Path:
     """Only expose fully compiled runtimes. Keep failed renders resumable."""
     path = folder / key
     with fs.directory(folder) as fd:
@@ -102,7 +104,13 @@ def runtime(job: Job, folder: Path, key: str) -> Path:
                     / "tools/prepare_video_runtime.sh"
                 )
                 subprocess.run(
-                    ["bash", str(script), str(job.engine), str(Path(tmp) / "build")],
+                    [
+                        "bash",
+                        str(script),
+                        str(job.engine),
+                        str(Path(tmp) / "build"),
+                        *([revision] if revision != REV else []),
+                    ],
                     capture_output=True,
                     check=True,
                     timeout=600,
@@ -138,6 +146,14 @@ def previous_cache(video: Path, episode: str, wav: str) -> Path | None:
 
 def _run(job: Job, state: Progress) -> Data:
     ep, s, w = job.episode, job.studio, job.preview.root
+    config = None
+    if job.cinematic:
+        state.stage = "cinematic.dependencies"
+        config, environment = cinematic.validate(job, job.cinematic)
+        state.record(
+            environment=environment,
+            dependencies=config.model_dump(mode="json", by_alias=True),
+        )
     state.stage = "prepare"
     batch = (evaluate_batch if job.dry_run else prepare_batch)(
         s, preview=job.preview, episodes=(ep,)
@@ -155,9 +171,10 @@ def _run(job: Job, state: Progress) -> Data:
                 "av.align",
                 "av.review",
                 "av.timeline",
+                *(["cinematic.direction"] if config else []),
                 "runtime",
                 "materialize",
-                "render",
+                "cinematic.render" if config else "render",
                 "verify",
             ],
         )
@@ -264,6 +281,7 @@ def _run(job: Job, state: Progress) -> Data:
     receipt.require(link.export == export and link.audio_sha256 == sha)
     state.record(association=link.association_id)
     stages: tuple[Stage, ...] = ("prepare", "transcribe", "align", "review", "timeline")
+    reviewed = None
     for stage in stages:
         state.stage = "av." + stage
         reuse = (
@@ -288,6 +306,7 @@ def _run(job: Job, state: Progress) -> Data:
         if isinstance(value, Timeline) and value.status != "RESOLVED":
             return state.record("REVIEW", message=value.reason)
         if isinstance(value, Effective):
+            reviewed = value
             state.record(
                 sha256=receipt.digest(value),
                 derived=[
@@ -299,6 +318,11 @@ def _run(job: Job, state: Progress) -> Data:
         else:
             state.record(sha256=receipt.digest(value), reused=hit)
     assert isinstance(value, Timeline) and state.folder
+    if config:
+        assert reviewed
+        with fs.writer(w, ep):
+            receipt.require(_current(s, w / ep)[0] == link)
+        return cinematic.render(job, state, config, reviewed, value)
     state.stage = "runtime"
     key = fingerprint(
         [
@@ -422,6 +446,8 @@ def produce(job: Job) -> Data:
 
 
 def _hint(stage: str) -> str:
+    if stage.startswith("cinematic"):
+        return "Check tools, original assets, guide pins and review identity."
     if stage == "av.review":
         return "Check source review SHA-256 and workspace. Omit both for manual review."
     if stage == "av.transcribe":
