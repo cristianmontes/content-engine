@@ -912,3 +912,11 @@ active-script inventory, verified clock and caption resolver. Content Engine
 owns Spanish segmentation, emphasis, title choices and review. Video Engine
 shapes candidates with the installed pinned faces and returns measured
 geometry. The inspection command leaves production manifests untouched.
+
+### Cinematic source catalog
+
+[ADR 0013](adr/0013-sound-library.md) defines a read-only Content Engine
+inventory. Catalog identity, usage evidence and the approved SoundDirection
+are separate. A source feeds zero or more explicitly authored variants.
+Video Engine retains decoding, DSP, mixing and delivery. The catalog does
+not participate in existing E-B production or require a Video Engine checkout.

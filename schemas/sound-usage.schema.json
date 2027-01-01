@@ -1,0 +1,120 @@
+{
+  "$defs": {
+    "Decision": {
+      "enum": [
+        "UNKNOWN",
+        "DENIED",
+        "APPROVED"
+      ],
+      "type": "string"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/Relative"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Operation": {
+      "enum": [
+        "adapt",
+        "trim",
+        "loop",
+        "reverse",
+        "filter",
+        "tempo",
+        "redistribute"
+      ],
+      "type": "string"
+    },
+    "Relative": {
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "commercial": {
+      "$ref": "#/$defs/Decision"
+    },
+    "editorial": {
+      "$ref": "#/$defs/Decision"
+    },
+    "episodes": {
+      "anyOf": [
+        {
+          "const": "ALL",
+          "type": "string"
+        },
+        {
+          "items": {
+            "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Episodes"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "experimental": {
+      "$ref": "#/$defs/Decision"
+    },
+    "permitted": {
+      "anyOf": [
+        {
+          "items": {
+            "$ref": "#/$defs/Operation"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Permitted"
+    },
+    "publication": {
+      "$ref": "#/$defs/Decision"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "episodes",
+    "experimental",
+    "commercial",
+    "editorial",
+    "publication",
+    "permitted",
+    "evidence"
+  ],
+  "title": "SoundUsage",
+  "type": "object"
+}

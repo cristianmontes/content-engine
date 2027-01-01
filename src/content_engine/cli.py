@@ -14,6 +14,7 @@ from .audiovisual.approval_cli import command as approval_command
 from .audiovisual.cli import av_app
 from .audiovisual.direction_cli import command as direction_command
 from .audiovisual.produce_cli import command as produce_command
+from .audiovisual.sound_cli import sound_app
 from .audiovisual.typography_cli import command as typography_command
 from .audiovisual.video import video_app
 from .audiovisual.visual_cli import command as visual_command
@@ -62,6 +63,7 @@ def doctor(
 
 schema_app = typer.Typer(help="Inspect contract schemas.")
 app.add_typer(schema_app, name="schema")
+app.add_typer(sound_app, name="sound-library")
 app.add_typer(workspace_app, name="workspace")
 app.add_typer(artifact_app, name="artifact")
 app.add_typer(script_app, name="script")

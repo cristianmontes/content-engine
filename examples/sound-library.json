@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "1.0",
+  "libraryId": "demo",
+  "assets": [
+    {
+      "schemaVersion": "1.0",
+      "assetId": "sample-wave",
+      "category": "ambience",
+      "path": "ambiences/sample-wave.wav",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "samples": 96000,
+      "sampleRate": 48000,
+      "channels": 2,
+      "format": "wav-pcm-s16le",
+      "classes": [
+        "OCEAN",
+        "ENVIRONMENTAL_AMBIENCE"
+      ],
+      "emotions": null,
+      "narrative": [
+        "shore"
+      ],
+      "intensity": null,
+      "loopable": null,
+      "bpm": null,
+      "musicalKey": null,
+      "provenance": {
+        "schemaVersion": "1.0",
+        "source": "Synthetic example only",
+        "author": null,
+        "license": null,
+        "evidence": [
+          {
+            "path": "proof/source.txt",
+            "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        ]
+      },
+      "usage": {
+        "schemaVersion": "1.0",
+        "episodes": [
+          "sample"
+        ],
+        "experimental": "UNKNOWN",
+        "commercial": "UNKNOWN",
+        "editorial": "UNKNOWN",
+        "publication": "UNKNOWN",
+        "permitted": null,
+        "evidence": []
+      }
+    }
+  ],
+  "taxonomy": [
+    {
+      "category": "music",
+      "name": "EPIC_HEROIC"
+    },
+    {
+      "category": "music",
+      "name": "TRAGIC"
+    },
+    {
+      "category": "music",
+      "name": "MYSTERY_DESTINY"
+    },
+    {
+      "category": "music",
+      "name": "DIVINE_BEAUTY"
+    },
+    {
+      "category": "music",
+      "name": "POWER_CONFLICT"
+    },
+    {
+      "category": "music",
+      "name": "PUNISHMENT_TENSION"
+    },
+    {
+      "category": "ambience",
+      "name": "OCEAN"
+    },
+    {
+      "category": "ambience",
+      "name": "WIND"
+    },
+    {
+      "category": "ambience",
+      "name": "ENVIRONMENTAL_AMBIENCE"
+    },
+    {
+      "category": "effect",
+      "name": "WATER"
+    },
+    {
+      "category": "effect",
+      "name": "UNDERWATER"
+    },
+    {
+      "category": "effect",
+      "name": "WINGS"
+    },
+    {
+      "category": "effect",
+      "name": "FEATHERS"
+    },
+    {
+      "category": "effect",
+      "name": "FIRE"
+    },
+    {
+      "category": "effect",
+      "name": "THUNDER"
+    },
+    {
+      "category": "effect",
+      "name": "IMPACT"
+    },
+    {
+      "category": "effect",
+      "name": "FLIGHT"
+    },
+    {
+      "category": "effect",
+      "name": "DIVINE_MANIFESTATION"
+    },
+    {
+      "category": "effect",
+      "name": "TRANSFORMATION"
+    },
+    {
+      "category": "transition",
+      "name": "CINEMATIC_TRANSITION"
+    }
+  ]
+}

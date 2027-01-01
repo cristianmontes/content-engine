@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0",
+  "source": "Synthetic example only",
+  "author": null,
+  "license": null,
+  "evidence": [
+    {
+      "path": "proof/source.txt",
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+    }
+  ]
+}

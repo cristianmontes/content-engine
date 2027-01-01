@@ -9,6 +9,12 @@ from .audiovisual.direction import (
     SoundDirection,
 )
 from .audiovisual.models import Alignment, PreparedAudio, Timeline, Transcript
+from .audiovisual.sound_library import (
+    SoundAsset,
+    SoundLibrary,
+    SoundProvenance,
+    SoundUsage,
+)
 from .batch import BatchEpisodeResult, BatchReport
 from .creative_packages.import_models import ImportManifest, ImportResult
 from .creative_packages.plan_models import PlanReport
@@ -33,6 +39,10 @@ CONTRACTS: dict[str, type[Contract]] = {
     "creative-direction": CreativeDirection,
     "cinematic-profile": CinematicProfile,
     "sound-direction": SoundDirection,
+    "sound-library": SoundLibrary,
+    "sound-asset": SoundAsset,
+    "sound-provenance": SoundProvenance,
+    "sound-usage": SoundUsage,
     "av-execution-plan": ExecutionPlan,
     "prepared-audio": PreparedAudio,
     "audio-transcript": Transcript,

@@ -788,3 +788,24 @@ For automatic captions, a policy such as
 `{"schemaVersion":"1.0","preferredWidth":675}` favors compact balanced lines
 while retaining the B2 safety margins. Inspect `semanticCrossings` and
 `internalStops` alongside the frame intervals before approving a proposal.
+
+### External cinematic sound library
+
+Use a versioned JSON manifest and a trusted local directory. Keep original
+media and rights evidence outside Git. See [the synthetic manifest](examples/sound-library.json)
+and [ADR 0013](docs/adr/0013-sound-library.md). The example contains placeholder
+hashes and deliberately has no playable files.
+
+```sh
+content-engine sound-library inspect "$CATALOG" --root "$LIBRARY" --episode "$EPISODE" --json
+content-engine sound-library list "$CATALOG" --root "$LIBRARY"
+content-engine sound-library coverage "$CATALOG" --root "$LIBRARY" --episode "$EPISODE"
+content-engine sound-library validate "$CATALOG" --root "$LIBRARY" --episode "$EPISODE" --asset "$ASSET" --operation trim
+```
+
+All commands are read-only. The manifest directory is the default root.
+Repeat `--asset` to inspect a subset and `--operation` to require every named
+permission. Omission checks the original only. Validation exits 2 for invalid
+inputs and 3 for unresolved experimental use. Inspection, list and coverage
+can report REVIEW with exit 0. VALID covers the requested internal test only.
+No command grants rights, assigns cues or renders audio.

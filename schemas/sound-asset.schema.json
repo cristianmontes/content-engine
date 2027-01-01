@@ -1,0 +1,349 @@
+{
+  "$defs": {
+    "Category": {
+      "enum": [
+        "music",
+        "ambience",
+        "effect",
+        "transition"
+      ],
+      "type": "string"
+    },
+    "ClassName": {
+      "pattern": "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$",
+      "type": "string"
+    },
+    "Decision": {
+      "enum": [
+        "UNKNOWN",
+        "DENIED",
+        "APPROVED"
+      ],
+      "type": "string"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/Relative"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "sha256"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Operation": {
+      "enum": [
+        "adapt",
+        "trim",
+        "loop",
+        "reverse",
+        "filter",
+        "tempo",
+        "redistribute"
+      ],
+      "type": "string"
+    },
+    "Relative": {
+      "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*(/[A-Za-z0-9_][A-Za-z0-9_.-]*)*$",
+      "type": "string"
+    },
+    "SoundProvenance": {
+      "additionalProperties": false,
+      "properties": {
+        "author": {
+          "anyOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Author"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "minItems": 1,
+          "title": "Evidence",
+          "type": "array"
+        },
+        "license": {
+          "anyOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "License"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        },
+        "source": {
+          "pattern": "\\S",
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "source",
+        "author",
+        "license",
+        "evidence"
+      ],
+      "title": "SoundProvenance",
+      "type": "object"
+    },
+    "SoundUsage": {
+      "additionalProperties": false,
+      "properties": {
+        "commercial": {
+          "$ref": "#/$defs/Decision"
+        },
+        "editorial": {
+          "$ref": "#/$defs/Decision"
+        },
+        "episodes": {
+          "anyOf": [
+            {
+              "const": "ALL",
+              "type": "string"
+            },
+            {
+              "items": {
+                "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Episodes"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "experimental": {
+          "$ref": "#/$defs/Decision"
+        },
+        "permitted": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/Operation"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Permitted"
+        },
+        "publication": {
+          "$ref": "#/$defs/Decision"
+        },
+        "schemaVersion": {
+          "const": "1.0",
+          "title": "Schemaversion",
+          "type": "string"
+        }
+      },
+      "required": [
+        "schemaVersion",
+        "episodes",
+        "experimental",
+        "commercial",
+        "editorial",
+        "publication",
+        "permitted",
+        "evidence"
+      ],
+      "title": "SoundUsage",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "assetId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Assetid",
+      "type": "string"
+    },
+    "bpm": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Bpm"
+    },
+    "category": {
+      "$ref": "#/$defs/Category"
+    },
+    "channels": {
+      "const": 2,
+      "title": "Channels",
+      "type": "integer"
+    },
+    "classes": {
+      "items": {
+        "$ref": "#/$defs/ClassName"
+      },
+      "minItems": 1,
+      "title": "Classes",
+      "type": "array"
+    },
+    "emotions": {
+      "anyOf": [
+        {
+          "items": {
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Emotions"
+    },
+    "format": {
+      "const": "wav-pcm-s16le",
+      "title": "Format",
+      "type": "string"
+    },
+    "intensity": {
+      "anyOf": [
+        {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Intensity"
+    },
+    "loopable": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Loopable"
+    },
+    "musicalKey": {
+      "anyOf": [
+        {
+          "pattern": "\\S",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Musicalkey"
+    },
+    "narrative": {
+      "anyOf": [
+        {
+          "items": {
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Narrative"
+    },
+    "path": {
+      "$ref": "#/$defs/Relative"
+    },
+    "provenance": {
+      "$ref": "#/$defs/SoundProvenance"
+    },
+    "sampleRate": {
+      "const": 48000,
+      "title": "Samplerate",
+      "type": "integer"
+    },
+    "samples": {
+      "exclusiveMinimum": 0,
+      "title": "Samples",
+      "type": "integer"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    },
+    "usage": {
+      "$ref": "#/$defs/SoundUsage"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "assetId",
+    "category",
+    "path",
+    "sha256",
+    "samples",
+    "sampleRate",
+    "channels",
+    "format",
+    "classes",
+    "emotions",
+    "narrative",
+    "intensity",
+    "loopable",
+    "bpm",
+    "musicalKey",
+    "provenance",
+    "usage"
+  ],
+  "title": "SoundAsset",
+  "type": "object"
+}
