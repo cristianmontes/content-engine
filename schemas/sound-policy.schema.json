@@ -1,0 +1,266 @@
+{
+  "$defs": {
+    "ClassName": {
+      "pattern": "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$",
+      "type": "string"
+    },
+    "Family": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/ClassName"
+        },
+        "terms": {
+          "$ref": "#/$defs/Terms"
+        }
+      },
+      "required": [
+        "name",
+        "terms"
+      ],
+      "title": "Family",
+      "type": "object"
+    },
+    "Phase": {
+      "enum": [
+        "opening",
+        "development",
+        "tension",
+        "revelation",
+        "climax",
+        "resolution",
+        "closing"
+      ],
+      "type": "string"
+    },
+    "Priority": {
+      "enum": [
+        "ESSENTIAL",
+        "RECOMMENDED",
+        "OPTIONAL"
+      ],
+      "type": "string"
+    },
+    "Stage": {
+      "additionalProperties": false,
+      "properties": {
+        "intensity": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Intensity",
+          "type": "number"
+        },
+        "phase": {
+          "$ref": "#/$defs/Phase"
+        },
+        "terms": {
+          "default": [],
+          "items": {
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Terms",
+          "type": "array"
+        }
+      },
+      "required": [
+        "phase",
+        "intensity"
+      ],
+      "title": "Stage",
+      "type": "object"
+    },
+    "Terms": {
+      "items": {
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "Trigger": {
+      "additionalProperties": false,
+      "properties": {
+        "anchor": {
+          "default": "word",
+          "enum": [
+            "scene",
+            "word",
+            "phrase",
+            "progress",
+            "emphasis"
+          ],
+          "title": "Anchor",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "ambience",
+            "effect",
+            "transition"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "confidence": {
+          "default": 0.8,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "cooldown": {
+          "default": 1,
+          "minimum": 0,
+          "title": "Cooldown",
+          "type": "integer"
+        },
+        "exclude": {
+          "default": [],
+          "items": {
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Exclude",
+          "type": "array"
+        },
+        "field": {
+          "default": "action",
+          "enum": [
+            "action",
+            "environment",
+            "transition",
+            "tone",
+            "visual",
+            "motion"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "priority": {
+          "$ref": "#/$defs/Priority"
+        },
+        "resource": {
+          "$ref": "#/$defs/ClassName"
+        },
+        "terms": {
+          "$ref": "#/$defs/Terms"
+        }
+      },
+      "required": [
+        "category",
+        "resource",
+        "priority",
+        "terms"
+      ],
+      "title": "Trigger",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "blockers": {
+      "$ref": "#/$defs/Terms"
+    },
+    "curve": {
+      "items": {
+        "$ref": "#/$defs/Stage"
+      },
+      "title": "Curve",
+      "type": "array"
+    },
+    "ending": {
+      "default": "resolve",
+      "enum": [
+        "fade",
+        "resolve",
+        "cut"
+      ],
+      "title": "Ending",
+      "type": "string"
+    },
+    "fadeMs": {
+      "default": [
+        600,
+        1100
+      ],
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "minimum": 0,
+          "type": "integer"
+        }
+      ],
+      "title": "Fadems",
+      "type": "array"
+    },
+    "families": {
+      "items": {
+        "$ref": "#/$defs/Family"
+      },
+      "minItems": 1,
+      "title": "Families",
+      "type": "array"
+    },
+    "historyPenalty": {
+      "default": 8,
+      "minimum": 0,
+      "title": "Historypenalty",
+      "type": "integer"
+    },
+    "maxEventsPerScene": {
+      "default": 2,
+      "minimum": 0,
+      "title": "Maxeventsperscene",
+      "type": "integer"
+    },
+    "maxLayers": {
+      "default": 3,
+      "exclusiveMinimum": 0,
+      "title": "Maxlayers",
+      "type": "integer"
+    },
+    "minConfidence": {
+      "default": 0.6,
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Minconfidence",
+      "type": "number"
+    },
+    "pauseTones": {
+      "items": {
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Pausetones",
+      "type": "array"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "triggers": {
+      "items": {
+        "$ref": "#/$defs/Trigger"
+      },
+      "title": "Triggers",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "families",
+    "curve",
+    "triggers",
+    "blockers",
+    "pauseTones"
+  ],
+  "title": "SoundPolicy",
+  "type": "object"
+}

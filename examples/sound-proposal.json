@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "1.0",
+  "kind": "DIAGNOSTIC",
+  "executable": false,
+  "episodeId": "sample",
+  "exportSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "reviewSha256": null,
+  "timing": "PROVISIONAL",
+  "visualIdentity": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "policyIdentity": "aaedfdc0bd9d3ac3589e53d8d91bcc68d2fbf824ba8aa920059b12cffe274f9d",
+  "overrideIdentity": null,
+  "historyIdentity": null,
+  "familyScores": {
+    "TRAGIC": 0,
+    "DIVINE_BEAUTY": 3,
+    "PUNISHMENT_TENSION": 0,
+    "EPIC_HEROIC": 0,
+    "POWER_CONFLICT": 0,
+    "MYSTERY_DESTINY": 0
+  },
+  "musicFamily": "DIVINE_BEAUTY",
+  "musicReason": "script, purpose and tone",
+  "fadeMs": [
+    600,
+    1100
+  ],
+  "ending": "resolve",
+  "musicPauses": [],
+  "scenes": [
+    {
+      "sceneId": "s0",
+      "phase": "opening",
+      "intensity": 0.28,
+      "tone": "calma",
+      "reason": "opening: inicio",
+      "motion": "static",
+      "transition": "cut",
+      "silent": false,
+      "omissions": []
+    }
+  ],
+  "events": [
+    {
+      "sceneId": null,
+      "category": "music",
+      "resource": "DIVINE_BEAUTY",
+      "priority": "ESSENTIAL",
+      "reason": "script, purpose and tone",
+      "confidence": 0.75,
+      "window": {
+        "start": {
+          "edge": "episode-start",
+          "sceneId": null,
+          "progress": null,
+          "wordIndex": null,
+          "expected": null,
+          "segmentId": null,
+          "offsetSamples": 0
+        },
+        "end": {
+          "edge": "presentation-end",
+          "sceneId": null,
+          "progress": null,
+          "wordIndex": null,
+          "expected": null,
+          "segmentId": null,
+          "offsetSamples": 0
+        },
+        "samples": null
+      },
+      "sizingSamples": 192000,
+      "candidates": [],
+      "selected": null,
+      "status": "MISSING"
+    },
+    {
+      "sceneId": "s0",
+      "category": "effect",
+      "resource": "WATER",
+      "priority": "OPTIONAL",
+      "reason": "word: espuma blanca [1,3)",
+      "confidence": 0.82,
+      "window": {
+        "start": {
+          "edge": "scene-start",
+          "sceneId": "s0",
+          "progress": null,
+          "wordIndex": null,
+          "expected": null,
+          "segmentId": null,
+          "offsetSamples": 0
+        },
+        "end": {
+          "edge": "scene-end",
+          "sceneId": "s0",
+          "progress": null,
+          "wordIndex": null,
+          "expected": null,
+          "segmentId": null,
+          "offsetSamples": 0
+        },
+        "samples": null
+      },
+      "sizingSamples": 144000,
+      "candidates": [],
+      "selected": null,
+      "status": "MISSING"
+    }
+  ],
+  "review": [
+    "Provisional scene durations; verify narration before use",
+    "Review music phrasing, fades and ending against presentation duration",
+    "music DIVINE_BEAUTY: MISSING"
+  ],
+  "blocked": true,
+  "identities": {
+    "music": "52c4848af4ce2b14505462a56a02e84d60a0687ea8cd4af62273300b4754d9e7",
+    "effects": "c41b8aa92c22701983fba1db57c07f1f298a624d8ecacf52962ca2520bdfba29",
+    "timing": "5e46584b0b905a3e30e366c98667a7a787d9761a35f55e7a35d349dfae47a2dd",
+    "eligibility": "4154f64a8d7c3acd640df6a5cfbbf9c66710c9843a8c664e3000f15ffd29520d"
+  }
+}

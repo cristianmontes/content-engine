@@ -920,3 +920,13 @@ inventory. Catalog identity, usage evidence and the approved SoundDirection
 are separate. A source feeds zero or more explicitly authored variants.
 Video Engine retains decoding, DSP, mixing and delivery. The catalog does
 not participate in existing E-B production or require a Video Engine checkout.
+
+### Sound planning
+
+[ADR 0014](adr/0014-sound-proposals.md) describes the optional planner.
+It derives a diagnostic sound-proposal from active editorial inventory,
+H.2 visual context, a sound-policy, the external sound-library and optional
+sound-history and sound-overrides. It reuses the existing Anchor and Clock
+and checks candidate permissions through the catalog. Video Engine receives
+no new contract. Explicit SoundDirection and its music phrase checks remain
+the only production path.

@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0",
+  "episodeId": "sample",
+  "exportSha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "muteMusic": true,
+  "scenes": [
+    {
+      "sceneId": "s0",
+      "silent": true
+    }
+  ]
+}

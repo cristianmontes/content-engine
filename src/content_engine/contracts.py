@@ -9,6 +9,12 @@ from .audiovisual.direction import (
     SoundDirection,
 )
 from .audiovisual.models import Alignment, PreparedAudio, Timeline, Transcript
+from .audiovisual.sound_intent import (
+    SoundHistory,
+    SoundOverrides,
+    SoundPolicy,
+    SoundProposal,
+)
 from .audiovisual.sound_library import (
     SoundAsset,
     SoundLibrary,
@@ -39,6 +45,10 @@ CONTRACTS: dict[str, type[Contract]] = {
     "creative-direction": CreativeDirection,
     "cinematic-profile": CinematicProfile,
     "sound-direction": SoundDirection,
+    "sound-policy": SoundPolicy,
+    "sound-overrides": SoundOverrides,
+    "sound-history": SoundHistory,
+    "sound-proposal": SoundProposal,
     "sound-library": SoundLibrary,
     "sound-asset": SoundAsset,
     "sound-provenance": SoundProvenance,

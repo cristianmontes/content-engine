@@ -1,0 +1,618 @@
+{
+  "$defs": {
+    "Anchor": {
+      "additionalProperties": false,
+      "properties": {
+        "edge": {
+          "enum": [
+            "episode-start",
+            "episode-end",
+            "presentation-end",
+            "scene-start",
+            "scene-end",
+            "progress",
+            "word-start",
+            "word-end"
+          ],
+          "title": "Edge",
+          "type": "string"
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "pattern": "\\S",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expected"
+        },
+        "offsetSamples": {
+          "default": 0,
+          "title": "Offsetsamples",
+          "type": "integer"
+        },
+        "progress": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Progress"
+        },
+        "sceneId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sceneid"
+        },
+        "segmentId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Segmentid"
+        },
+        "wordIndex": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wordindex"
+        }
+      },
+      "required": [
+        "edge"
+      ],
+      "title": "Anchor",
+      "type": "object"
+    },
+    "Beat": {
+      "additionalProperties": false,
+      "properties": {
+        "intensity": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Intensity",
+          "type": "number"
+        },
+        "motion": {
+          "pattern": "\\S",
+          "title": "Motion",
+          "type": "string"
+        },
+        "omissions": {
+          "items": {
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Omissions",
+          "type": "array"
+        },
+        "phase": {
+          "$ref": "#/$defs/Phase"
+        },
+        "reason": {
+          "pattern": "\\S",
+          "title": "Reason",
+          "type": "string"
+        },
+        "sceneId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Sceneid",
+          "type": "string"
+        },
+        "silent": {
+          "title": "Silent",
+          "type": "boolean"
+        },
+        "tone": {
+          "pattern": "\\S",
+          "title": "Tone",
+          "type": "string"
+        },
+        "transition": {
+          "pattern": "\\S",
+          "title": "Transition",
+          "type": "string"
+        }
+      },
+      "required": [
+        "sceneId",
+        "phase",
+        "intensity",
+        "tone",
+        "reason",
+        "motion",
+        "transition",
+        "silent",
+        "omissions"
+      ],
+      "title": "Beat",
+      "type": "object"
+    },
+    "Candidate": {
+      "additionalProperties": false,
+      "properties": {
+        "asset": {
+          "$ref": "#/$defs/Pin"
+        },
+        "audioIdentity": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Audioidentity",
+          "type": "string"
+        },
+        "editorial": {
+          "title": "Editorial",
+          "type": "boolean"
+        },
+        "eligibilityIdentity": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Eligibilityidentity",
+          "type": "string"
+        },
+        "eligible": {
+          "title": "Eligible",
+          "type": "boolean"
+        },
+        "operations": {
+          "items": {
+            "$ref": "#/$defs/Operation"
+          },
+          "title": "Operations",
+          "type": "array"
+        },
+        "reasons": {
+          "items": {
+            "pattern": "\\S",
+            "type": "string"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "score": {
+          "title": "Score",
+          "type": "integer"
+        },
+        "technical": {
+          "pattern": "\\S",
+          "title": "Technical",
+          "type": "string"
+        }
+      },
+      "required": [
+        "asset",
+        "technical",
+        "score",
+        "operations",
+        "eligible",
+        "editorial",
+        "reasons",
+        "audioIdentity",
+        "eligibilityIdentity"
+      ],
+      "title": "Candidate",
+      "type": "object"
+    },
+    "Category": {
+      "enum": [
+        "music",
+        "ambience",
+        "effect",
+        "transition"
+      ],
+      "type": "string"
+    },
+    "ClassName": {
+      "pattern": "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$",
+      "type": "string"
+    },
+    "Operation": {
+      "enum": [
+        "adapt",
+        "trim",
+        "loop",
+        "reverse",
+        "filter",
+        "tempo",
+        "redistribute"
+      ],
+      "type": "string"
+    },
+    "Phase": {
+      "enum": [
+        "opening",
+        "development",
+        "tension",
+        "revelation",
+        "climax",
+        "resolution",
+        "closing"
+      ],
+      "type": "string"
+    },
+    "Pin": {
+      "additionalProperties": false,
+      "properties": {
+        "assetId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Assetid",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "assetId",
+        "sha256"
+      ],
+      "title": "Pin",
+      "type": "object"
+    },
+    "Priority": {
+      "enum": [
+        "ESSENTIAL",
+        "RECOMMENDED",
+        "OPTIONAL"
+      ],
+      "type": "string"
+    },
+    "Window": {
+      "additionalProperties": false,
+      "properties": {
+        "end": {
+          "$ref": "#/$defs/Anchor"
+        },
+        "samples": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Samples"
+        },
+        "start": {
+          "$ref": "#/$defs/Anchor"
+        }
+      },
+      "required": [
+        "start",
+        "end",
+        "samples"
+      ],
+      "title": "Window",
+      "type": "object"
+    },
+    "Wish": {
+      "additionalProperties": false,
+      "properties": {
+        "candidates": {
+          "items": {
+            "$ref": "#/$defs/Candidate"
+          },
+          "title": "Candidates",
+          "type": "array"
+        },
+        "category": {
+          "$ref": "#/$defs/Category"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "priority": {
+          "$ref": "#/$defs/Priority"
+        },
+        "reason": {
+          "pattern": "\\S",
+          "title": "Reason",
+          "type": "string"
+        },
+        "resource": {
+          "$ref": "#/$defs/ClassName"
+        },
+        "sceneId": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Sceneid"
+        },
+        "selected": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Pin"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sizingSamples": {
+          "exclusiveMinimum": 0,
+          "title": "Sizingsamples",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "MISSING",
+            "RESTRICTED",
+            "UNAVAILABLE",
+            "SELECTABLE",
+            "PIN_REJECTED",
+            "AMBIGUOUS"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "window": {
+          "$ref": "#/$defs/Window"
+        }
+      },
+      "required": [
+        "sceneId",
+        "category",
+        "resource",
+        "priority",
+        "reason",
+        "confidence",
+        "window",
+        "sizingSamples",
+        "candidates",
+        "selected",
+        "status"
+      ],
+      "title": "Wish",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "blocked": {
+      "title": "Blocked",
+      "type": "boolean"
+    },
+    "ending": {
+      "enum": [
+        "fade",
+        "resolve",
+        "cut"
+      ],
+      "title": "Ending",
+      "type": "string"
+    },
+    "episodeId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Episodeid",
+      "type": "string"
+    },
+    "events": {
+      "items": {
+        "$ref": "#/$defs/Wish"
+      },
+      "title": "Events",
+      "type": "array"
+    },
+    "executable": {
+      "const": false,
+      "title": "Executable",
+      "type": "boolean"
+    },
+    "exportSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Exportsha256",
+      "type": "string"
+    },
+    "fadeMs": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "minimum": 0,
+          "type": "integer"
+        }
+      ],
+      "title": "Fadems",
+      "type": "array"
+    },
+    "familyScores": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Familyscores",
+      "type": "object"
+    },
+    "historyIdentity": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Historyidentity"
+    },
+    "identities": {
+      "additionalProperties": {
+        "pattern": "^[0-9a-f]{64}$",
+        "type": "string"
+      },
+      "title": "Identities",
+      "type": "object"
+    },
+    "kind": {
+      "const": "DIAGNOSTIC",
+      "title": "Kind",
+      "type": "string"
+    },
+    "musicFamily": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ClassName"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "musicPauses": {
+      "items": {
+        "$ref": "#/$defs/Window"
+      },
+      "title": "Musicpauses",
+      "type": "array"
+    },
+    "musicReason": {
+      "pattern": "\\S",
+      "title": "Musicreason",
+      "type": "string"
+    },
+    "overrideIdentity": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Overrideidentity"
+    },
+    "policyIdentity": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Policyidentity",
+      "type": "string"
+    },
+    "review": {
+      "items": {
+        "pattern": "\\S",
+        "type": "string"
+      },
+      "title": "Review",
+      "type": "array"
+    },
+    "reviewSha256": {
+      "anyOf": [
+        {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Reviewsha256"
+    },
+    "scenes": {
+      "items": {
+        "$ref": "#/$defs/Beat"
+      },
+      "title": "Scenes",
+      "type": "array"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    },
+    "timing": {
+      "enum": [
+        "RESOLVED",
+        "PROVISIONAL"
+      ],
+      "title": "Timing",
+      "type": "string"
+    },
+    "visualIdentity": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Visualidentity",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "kind",
+    "executable",
+    "episodeId",
+    "exportSha256",
+    "reviewSha256",
+    "timing",
+    "visualIdentity",
+    "policyIdentity",
+    "overrideIdentity",
+    "historyIdentity",
+    "familyScores",
+    "musicFamily",
+    "musicReason",
+    "fadeMs",
+    "ending",
+    "musicPauses",
+    "scenes",
+    "events",
+    "review",
+    "blocked",
+    "identities"
+  ],
+  "title": "SoundProposal",
+  "type": "object"
+}

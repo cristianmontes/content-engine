@@ -1,0 +1,614 @@
+{
+  "schemaVersion": "1.0",
+  "families": [
+    {
+      "name": "TRAGIC",
+      "terms": [
+        "duelo",
+        "desolación",
+        "pérdida",
+        "llanto",
+        "lágrimas",
+        "pesar",
+        "murió",
+        "despedida",
+        "adiós",
+        "muerte",
+        "ausencia",
+        "pena",
+        "suplica"
+      ]
+    },
+    {
+      "name": "DIVINE_BEAUTY",
+      "terms": [
+        "espuma",
+        "amor",
+        "plenitud",
+        "belleza",
+        "bienvenida",
+        "consagración",
+        "diosa",
+        "brotaba"
+      ]
+    },
+    {
+      "name": "PUNISHMENT_TENSION",
+      "terms": [
+        "castigo",
+        "castigó",
+        "maldición",
+        "eternidad",
+        "soberbia",
+        "penitencia",
+        "arrepentimiento",
+        "perseverancia",
+        "condena",
+        "furia",
+        "desafío",
+        "hambre",
+        "tejía",
+        "cuesta arriba",
+        "volvió a empezar"
+      ]
+    },
+    {
+      "name": "EPIC_HEROIC",
+      "terms": [
+        "libertad",
+        "regreso",
+        "victoria",
+        "resolución",
+        "ímpetu",
+        "valor",
+        "combate",
+        "vencer",
+        "venció",
+        "pacto",
+        "laberinto",
+        "héroe",
+        "espada"
+      ]
+    },
+    {
+      "name": "POWER_CONFLICT",
+      "terms": [
+        "poder",
+        "disputa",
+        "disputaban",
+        "legado",
+        "armada",
+        "batalla",
+        "determinación",
+        "metal",
+        "dominio",
+        "potencia",
+        "rival"
+      ]
+    },
+    {
+      "name": "MYSTERY_DESTINY",
+      "terms": [
+        "misterio",
+        "profecía",
+        "secreto",
+        "curiosidad",
+        "destino",
+        "duda",
+        "intriga",
+        "males",
+        "esperanza",
+        "vasija",
+        "tapa"
+      ]
+    }
+  ],
+  "curve": [
+    {
+      "phase": "opening",
+      "intensity": 0.28,
+      "terms": []
+    },
+    {
+      "phase": "climax",
+      "intensity": 0.92,
+      "terms": [
+        "pánico",
+        "irrupción",
+        "furia",
+        "horror",
+        "ruptura",
+        "peligro"
+      ]
+    },
+    {
+      "phase": "tension",
+      "intensity": 0.72,
+      "terms": [
+        "tensión",
+        "presagio",
+        "cautela",
+        "alarma",
+        "terror",
+        "amenaza",
+        "angustia",
+        "urgencia",
+        "lucha",
+        "decisión",
+        "rivalidad"
+      ]
+    },
+    {
+      "phase": "revelation",
+      "intensity": 0.65,
+      "terms": [
+        "descubrimiento",
+        "revelación",
+        "transformación",
+        "aparición",
+        "asombro",
+        "consagración",
+        "metamorfosis"
+      ]
+    },
+    {
+      "phase": "resolution",
+      "intensity": 0.24,
+      "terms": [
+        "alivio",
+        "silencio",
+        "calma",
+        "quietud",
+        "pena",
+        "desolación"
+      ]
+    },
+    {
+      "phase": "development",
+      "intensity": 0.47,
+      "terms": []
+    },
+    {
+      "phase": "closing",
+      "intensity": 0.18,
+      "terms": []
+    }
+  ],
+  "triggers": [
+    {
+      "resource": "OCEAN",
+      "terms": [
+        "bahía",
+        "costa",
+        "playa",
+        "acantilado",
+        "mar y cielo",
+        "orilla del mar",
+        "mar abierto"
+      ],
+      "field": "environment",
+      "anchor": "scene",
+      "category": "ambience",
+      "priority": "RECOMMENDED",
+      "cooldown": 4,
+      "confidence": 0.8
+    },
+    {
+      "resource": "FOREST",
+      "terms": [
+        "bosque",
+        "arboleda"
+      ],
+      "field": "environment",
+      "anchor": "scene",
+      "category": "ambience",
+      "priority": "RECOMMENDED",
+      "cooldown": 4,
+      "confidence": 0.7
+    },
+    {
+      "resource": "WORKSHOP",
+      "terms": [
+        "taller",
+        "telar"
+      ],
+      "field": "environment",
+      "anchor": "scene",
+      "category": "ambience",
+      "priority": "RECOMMENDED",
+      "cooldown": 4,
+      "confidence": 0.7
+    },
+    {
+      "resource": "RIVER",
+      "terms": [
+        "río",
+        "ribera",
+        "estanque",
+        "fuente"
+      ],
+      "field": "environment",
+      "anchor": "scene",
+      "category": "ambience",
+      "priority": "RECOMMENDED",
+      "cooldown": 4,
+      "confidence": 0.7,
+      "exclude": [
+        "sobre río",
+        "sobre el río"
+      ]
+    },
+    {
+      "resource": "CAVERN",
+      "terms": [
+        "cueva",
+        "caverna",
+        "inframundo",
+        "laberinto",
+        "gruta",
+        "lago subterráneo"
+      ],
+      "field": "environment",
+      "anchor": "scene",
+      "category": "ambience",
+      "priority": "RECOMMENDED",
+      "cooldown": 4,
+      "confidence": 0.7
+    },
+    {
+      "resource": "STORM",
+      "terms": [
+        "tormenta",
+        "cielo tormentoso"
+      ],
+      "field": "environment",
+      "anchor": "scene",
+      "category": "ambience",
+      "priority": "RECOMMENDED",
+      "cooldown": 4,
+      "confidence": 0.7
+    },
+    {
+      "resource": "INTERIOR",
+      "terms": [
+        "interior",
+        "salón",
+        "cámara"
+      ],
+      "field": "environment",
+      "anchor": "scene",
+      "category": "ambience",
+      "priority": "RECOMMENDED",
+      "cooldown": 4,
+      "confidence": 0.7
+    },
+    {
+      "resource": "UNDERWATER",
+      "terms": [
+        "bajo el agua",
+        "fondo marino",
+        "profundidad submarina"
+      ],
+      "field": "environment",
+      "anchor": "scene",
+      "category": "effect",
+      "priority": "RECOMMENDED",
+      "cooldown": 1,
+      "confidence": 0.92
+    },
+    {
+      "resource": "FEATHERS",
+      "terms": [
+        "plumas",
+        "pluma"
+      ],
+      "field": "action",
+      "anchor": "word",
+      "category": "effect",
+      "priority": "RECOMMENDED",
+      "cooldown": 2,
+      "confidence": 0.82
+    },
+    {
+      "resource": "WINGS",
+      "terms": [
+        "alas",
+        "aleteo",
+        "aleteaba"
+      ],
+      "field": "action",
+      "anchor": "word",
+      "category": "effect",
+      "priority": "RECOMMENDED",
+      "cooldown": 2,
+      "confidence": 0.82
+    },
+    {
+      "resource": "FLIGHT",
+      "terms": [
+        "volaba",
+        "voló",
+        "despegó",
+        "volaron"
+      ],
+      "field": "action",
+      "anchor": "phrase",
+      "category": "effect",
+      "priority": "RECOMMENDED",
+      "cooldown": 1,
+      "confidence": 0.82
+    },
+    {
+      "resource": "FALL",
+      "terms": [
+        "caída",
+        "caía",
+        "cayó",
+        "se precipitó"
+      ],
+      "field": "action",
+      "anchor": "word",
+      "category": "effect",
+      "priority": "RECOMMENDED",
+      "cooldown": 1,
+      "confidence": 0.82
+    },
+    {
+      "resource": "BREAK",
+      "terms": [
+        "se derritió",
+        "se rompió",
+        "se quebró",
+        "se partió"
+      ],
+      "field": "action",
+      "anchor": "word",
+      "category": "effect",
+      "priority": "RECOMMENDED",
+      "cooldown": 1,
+      "confidence": 0.82
+    },
+    {
+      "resource": "IMPACT",
+      "terms": [
+        "golpeó",
+        "estrelló",
+        "golpe",
+        "impacto",
+        "derribó"
+      ],
+      "field": "action",
+      "anchor": "word",
+      "category": "effect",
+      "priority": "RECOMMENDED",
+      "cooldown": 1,
+      "confidence": 0.82
+    },
+    {
+      "resource": "DIVINE_MANIFESTATION",
+      "terms": [
+        "salió una diosa",
+        "surgió",
+        "brotó",
+        "apareció",
+        "nació armada"
+      ],
+      "field": "action",
+      "anchor": "phrase",
+      "category": "effect",
+      "priority": "OPTIONAL",
+      "cooldown": 1,
+      "confidence": 0.82
+    },
+    {
+      "resource": "TRANSFORMATION",
+      "terms": [
+        "se convirtió en",
+        "se volvió metal",
+        "se volvió oro",
+        "transformó",
+        "corteza le cubrió",
+        "se hizo piedra",
+        "se hizo oro"
+      ],
+      "field": "action",
+      "anchor": "word",
+      "category": "effect",
+      "priority": "RECOMMENDED",
+      "cooldown": 1,
+      "confidence": 0.82
+    },
+    {
+      "resource": "WATER",
+      "terms": [
+        "olas",
+        "espuma blanca",
+        "salpicó",
+        "corriente",
+        "agua salada",
+        "sumergió",
+        "se hundió"
+      ],
+      "field": "action",
+      "anchor": "word",
+      "category": "effect",
+      "priority": "OPTIONAL",
+      "cooldown": 1,
+      "confidence": 0.82,
+      "exclude": [
+        "sin agua"
+      ]
+    },
+    {
+      "resource": "FOOTSTEPS",
+      "terms": [
+        "pisaba",
+        "caminaba",
+        "corrió",
+        "corría",
+        "pasos"
+      ],
+      "field": "action",
+      "anchor": "word",
+      "category": "effect",
+      "priority": "OPTIONAL",
+      "cooldown": 1,
+      "confidence": 0.82
+    },
+    {
+      "resource": "FABRIC",
+      "terms": [
+        "manto",
+        "tejido",
+        "tejer",
+        "tejió",
+        "tela"
+      ],
+      "field": "action",
+      "anchor": "word",
+      "category": "effect",
+      "priority": "OPTIONAL",
+      "cooldown": 1,
+      "confidence": 0.82
+    },
+    {
+      "resource": "METAL",
+      "terms": [
+        "coronaron",
+        "resonaba el metal",
+        "espada",
+        "escudo",
+        "cadenas",
+        "bronce"
+      ],
+      "field": "action",
+      "anchor": "word",
+      "category": "effect",
+      "priority": "OPTIONAL",
+      "cooldown": 1,
+      "confidence": 0.82
+    },
+    {
+      "resource": "THUNDER",
+      "terms": [
+        "trueno",
+        "rayo",
+        "relámpago"
+      ],
+      "field": "action",
+      "anchor": "word",
+      "category": "effect",
+      "priority": "RECOMMENDED",
+      "cooldown": 1,
+      "confidence": 0.82
+    },
+    {
+      "resource": "FIRE",
+      "terms": [
+        "llamas",
+        "ardió",
+        "ardía"
+      ],
+      "field": "action",
+      "anchor": "word",
+      "category": "effect",
+      "priority": "RECOMMENDED",
+      "cooldown": 1,
+      "confidence": 0.82
+    },
+    {
+      "resource": "VESSEL",
+      "terms": [
+        "abrió la vasija",
+        "levantó la tapa",
+        "destapó",
+        "abrió la tapa"
+      ],
+      "field": "action",
+      "anchor": "word",
+      "category": "effect",
+      "priority": "RECOMMENDED",
+      "cooldown": 1,
+      "confidence": 0.82
+    },
+    {
+      "resource": "STONE",
+      "terms": [
+        "roca rodó",
+        "empujó cuesta arriba",
+        "arrastró la roca"
+      ],
+      "field": "action",
+      "anchor": "phrase",
+      "category": "effect",
+      "priority": "OPTIONAL",
+      "cooldown": 3,
+      "confidence": 0.82
+    },
+    {
+      "resource": "CINEMATIC_TRANSITION",
+      "terms": [
+        "light"
+      ],
+      "field": "transition",
+      "anchor": "progress",
+      "category": "transition",
+      "priority": "OPTIONAL",
+      "cooldown": 4,
+      "confidence": 0.62
+    },
+    {
+      "category": "effect",
+      "resource": "FALL",
+      "priority": "RECOMMENDED",
+      "terms": [
+        "cae de espaldas",
+        "cae al vacío",
+        "cae desde",
+        "en caída libre"
+      ],
+      "field": "visual",
+      "anchor": "progress",
+      "confidence": 0.72
+    },
+    {
+      "category": "effect",
+      "resource": "THREAD",
+      "terms": [
+        "ovillo de hilo",
+        "dejaba un poco de hilo"
+      ],
+      "anchor": "phrase",
+      "priority": "OPTIONAL",
+      "cooldown": 3
+    }
+  ],
+  "blockers": [
+    "si",
+    "no",
+    "nunca",
+    "sin",
+    "como si",
+    "evita",
+    "cuidado",
+    "podría",
+    "ni",
+    "jamás",
+    "parecía",
+    "ningún",
+    "cuando imaginó"
+  ],
+  "pauseTones": [
+    "silencio",
+    "desolación"
+  ],
+  "maxEventsPerScene": 2,
+  "maxLayers": 3,
+  "historyPenalty": 8,
+  "fadeMs": [
+    600,
+    1100
+  ],
+  "ending": "resolve",
+  "minConfidence": 0.6
+}

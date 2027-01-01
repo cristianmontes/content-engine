@@ -1,0 +1,168 @@
+{
+  "$defs": {
+    "ClassName": {
+      "pattern": "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$",
+      "type": "string"
+    },
+    "Pin": {
+      "additionalProperties": false,
+      "properties": {
+        "assetId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Assetid",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Sha256",
+          "type": "string"
+        }
+      },
+      "required": [
+        "assetId",
+        "sha256"
+      ],
+      "title": "Pin",
+      "type": "object"
+    },
+    "Priority": {
+      "enum": [
+        "ESSENTIAL",
+        "RECOMMENDED",
+        "OPTIONAL"
+      ],
+      "type": "string"
+    },
+    "Request": {
+      "additionalProperties": false,
+      "properties": {
+        "asset": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Pin"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "category": {
+          "enum": [
+            "ambience",
+            "effect",
+            "transition"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "priority": {
+          "$ref": "#/$defs/Priority"
+        },
+        "resource": {
+          "$ref": "#/$defs/ClassName"
+        }
+      },
+      "required": [
+        "category",
+        "resource",
+        "priority"
+      ],
+      "title": "Request",
+      "type": "object"
+    },
+    "SceneChoice": {
+      "additionalProperties": false,
+      "properties": {
+        "events": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Request"
+          },
+          "title": "Events",
+          "type": "array"
+        },
+        "sceneId": {
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+          "title": "Sceneid",
+          "type": "string"
+        },
+        "silent": {
+          "default": false,
+          "title": "Silent",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sceneId"
+      ],
+      "title": "SceneChoice",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "autoPauses": {
+      "default": true,
+      "title": "Autopauses",
+      "type": "boolean"
+    },
+    "episodeId": {
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$",
+      "title": "Episodeid",
+      "type": "string"
+    },
+    "exportSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Exportsha256",
+      "type": "string"
+    },
+    "family": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ClassName"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "music": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Pin"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "muteMusic": {
+      "default": false,
+      "title": "Mutemusic",
+      "type": "boolean"
+    },
+    "scenes": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/SceneChoice"
+      },
+      "title": "Scenes",
+      "type": "array"
+    },
+    "schemaVersion": {
+      "const": "1.0",
+      "title": "Schemaversion",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "episodeId",
+    "exportSha256"
+  ],
+  "title": "SoundOverrides",
+  "type": "object"
+}

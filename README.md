@@ -809,3 +809,23 @@ permission. Omission checks the original only. Validation exits 2 for invalid
 inputs and 3 for unresolved experimental use. Inspection, list and coverage
 can report REVIEW with exit 0. VALID covers the requested internal test only.
 No command grants rights, assigns cues or renders audio.
+
+### Optional cinematic sound proposals
+
+Run the local planner against a trusted catalog, the active workspace and
+an explicit interpretation policy. No media is generated or modified.
+
+```sh
+content-engine plan-sound --root "$WORKSPACES" --episode "$EPISODE" \
+  --profile examples/cinematic/mythology-cinematic-e1.json \
+  --policy examples/sound-policy.json --catalog "$CATALOG" \
+  --library-root "$LIBRARY" --json
+```
+
+Use `--review-sha256 "$REVIEW"` for a verified 30 fps and 48 kHz clock.
+Without it, scene windows are provisional and have no acoustic timestamps.
+Use `--coverage` for a summary, `--history FILE` for explicit recent choices
+and `--override FILE --override-sha256 HASH` for pinned editorial input.
+Omit `--json` for a text overview. Exit 3 indicates a blocked proposal or
+input requiring review. Even exit 0 grants no execution or publication rights.
+See [ADR 0014](docs/adr/0014-sound-proposals.md).
