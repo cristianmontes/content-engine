@@ -702,3 +702,68 @@ Repeat the authorized command to resume. Inspect the final `movie` and
 `sha256` fields. Stop on REVIEW and obtain corrected evidence or approved
 guides. This workflow confers no commercial or publishing permission.
 See [runtime requirements and evidence checks](docs/architecture.md#cinematic-direction-planning).
+
+### Inspect visual direction
+
+```bash
+content-engine plan-visual --root "$run/workspaces" --episode "$episode" \
+  --profile examples/cinematic/mythology-cinematic-e1.json --json
+```
+
+This command is read-only. Without narration it returns PROVISIONAL using
+selected provisional durations at 30 fps. Add `--review-sha256 "$review"`
+for a verified registered MATCHED review with a resolved clock for the
+active script. Successful inspection never authorizes rendering. REVIEW
+exits 3. Omit `--json` for a summary. Optional `--policy FILE` accepts
+`{"schemaVersion":"1.0","detailPercent":4,"generalPercent":8,"percentPerSecond":2,"dissolveFrames":8,"lightFrames":10}`.
+
+Optional `--intent FILE` uses the following structure. Replace placeholders
+with the actual identifiers and lowercase SHA-256 values.
+
+```json
+{
+  "schemaVersion": "1.0",
+  "episodeId": "sample",
+  "exportSha256": "<active export>",
+  "scenes": [{
+    "sceneId": "scene-01",
+    "imageSha256": "<original PNG>",
+    "motion": "push",
+    "focus": [0.45, 0.5],
+    "protectedBox": [0.2, 0.2, 0.75, 0.8],
+    "transition": "cut"
+  }]
+}
+```
+
+Motion supports static, push, pull and pan-left/right/up/down. Boxes use
+normalized left, top, right, bottom. Transitions use cut, dissolve or light.
+A reviewed `--override FILE --override-sha256 HASH` adds root fields
+`operator`, `reason` and `scope` equal to `visual-v1` for the scope field.
+Only a trusted override can supply reviewed depth using VE track geometry.
+See [visual planning](docs/architecture.md#automatic-visual-proposals).
+
+### Explicit guide portability
+
+After reviewing the exact source guides and verifying authority, issue an
+approval once in a trusted directory. Use a direct configuration without
+origin or approval and its original canonical plan.
+
+```bash
+( set -C
+  content-engine approve-guides --root "$source_workspaces" \
+    --config "$source_config" --plan "$source_plan" --operator "$operator" \
+    --scope equivalent --approve > "$new_approval_file"
+) && sha256sum "$new_approval_file"
+```
+
+Pin the successful output in the destination cinematic config as
+`"approval":{"path":"approval.json","sha256":"<trusted file SHA-256>"}`.
+Keep the original camera and breaks pins. Omit origin and record. Select
+current direction, profile, sound and sources. Run the existing authorized
+`content-engine produce "${job[@]}" --authorized --cinematic "$config" --json`.
+For visual reuse across mix changes on identical assets, the operator must
+explicitly choose `--scope visual-only` at issuance. No historical plan
+is read at reuse. Trust only operator-approved pins. Experimental
+authorization and all ordinary association and review gates still apply.
+See [ADR 0011](docs/adr/0011-portable-visual-guides.md).

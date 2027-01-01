@@ -872,3 +872,35 @@ inherits a separate output lock. Retry checks the compiled inventory,
 snapshot, renderer manifest, packet evidence, sample count and MP4 hash.
 A failed integrity check preserves the conflicting files. Inspect them
 and use a new private runs root if recovery requires a clean build.
+
+## Automatic visual proposals
+
+[ADR 0011](adr/0011-portable-visual-guides.md) separates scoped decision
+reuse from rendered object identity. The approval path is opt-in. The
+existing explicit path remains authoritative, including approved parallax.
+
+The inspection service reconstructs PlannedScene relationships from verified
+source members and the active editorial selection. It obtains current text
+and timing via the AV scene mapping. It never executes prompt text or
+rewrites narration. Structured data must identify the episode, active export,
+scene and image. Callable policies use a closed motion dictionary, profile
+limits and a rest after two repeated non-explicit movements. The visual-v1
+clock follows the E1 integration grid. Unresolved timing uses provisional
+seconds and labels the complete output as a proposal.
+
+For cover, the original rectangle is scaled by max(canvas width/image width,
+canvas height/image height). A pose scales that cover and translates by
+fractions of canvas dimensions. Each protected edge is affine in the shared
+interpolation phase, so checking both endpoints bounds the whole path,
+including the extra dissolve handles and final hold or continuation. An
+unknown subject location stays unverified. An unprotected pan becomes static.
+An unverified cover ratio above 1.10 or clipped base protection needs review.
+These are conservative planning rules, not computer vision. A reviewed
+near-plane path also needs valid region and protected geometry. Do not infer
+a mask from a prompt. The renderer checks actual paths and pixels separately.
+
+The compiler proposes a CreativeDirection visual subset and unbound tracks.
+Do not pass a provisional proposal as an execution plan. Caption groups and
+sound still require explicit direction. Cut is the default. A justified
+travel cue may dissolve and a matching revelation may use warm light. All
+windows occupy existing frames. Conflicting explicit windows require review.
