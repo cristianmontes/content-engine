@@ -16,11 +16,16 @@ from .resolver import Review
 
 def load[T: Contract](path: Path, model: type[T]) -> T:
     """Reject duplicate keys and unsafe document paths."""
+    return model.model_validate_json(read_json(path))
+
+
+def read_json(path: Path) -> bytes:
+    """Read a bounded document without losing original byte identity."""
     limits = Limits()
     with fs.directory(path.parent) as fd:
         raw = read_at(fd, path.name, limits.json_bytes)
     _object(raw, limits)
-    return model.model_validate_json(raw)
+    return raw
 
 
 def verify_assets(folder: Path, sound: SoundDirection) -> None:

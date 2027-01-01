@@ -10,6 +10,7 @@ from content_engine import __version__
 from content_engine.contracts import CONTRACTS, export_schema
 from content_engine.diagnostics import collect_diagnostics
 
+from .audiovisual.approval_cli import command as approval_command
 from .audiovisual.cli import av_app
 from .audiovisual.direction_cli import command as direction_command
 from .audiovisual.produce_cli import command as produce_command
@@ -69,6 +70,7 @@ app.add_typer(av_app, name="av")
 app.add_typer(video_app, name="video")
 app.command("produce")(produce_command)
 app.command("plan-direction")(direction_command)
+app.command("approve-guides")(approval_command)
 
 
 def _check_name(name: str) -> None:

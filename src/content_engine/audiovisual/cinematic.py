@@ -8,14 +8,17 @@ import os
 import subprocess
 import tempfile
 import wave
+from datetime import UTC, datetime
+from hashlib import sha256
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from ..creative_packages.normalization import fingerprint
-from ..creative_packages.receipt import digest, require
+from ..creative_packages.receipt import digest, require, verify_import
 from ..domain.common import Contract, Record, Sha256
 from ..storage import linux as fs
-from ..storage.paths import canonical_json
+from ..storage.paths import StorageError, canonical_json
+from . import identities as ids
 from .adapter import Data, inventory, materialize, snapshot
 from .direction import (
     CinematicProfile,
@@ -23,7 +26,7 @@ from .direction import (
     ExecutionPlan,
     SoundDirection,
 )
-from .direction_inputs import load, verify_assets
+from .direction_inputs import load, read_json, verify_assets
 from .models import Timeline
 from .resolver import Review, resolve
 from .review import Derived, Effective
@@ -65,6 +68,7 @@ class Config(Contract):
     dsp: Path
     record: Pin | None = None
     origin: Origin | None = None
+    approval: Pin | None = None
 
 
 def probe(*args: str) -> str:
@@ -147,7 +151,17 @@ def check_pins(c: Config) -> None:
 def validate(job: Job, path: Path) -> tuple[Config, Data]:
     """Read-only preflight, including hash-pinned external dependencies."""
     c = load(path, Config)
-    check_pins(c)
+    if not c.approval:
+        check_pins(c)
+    else:
+        try:
+            check_pins(c)
+            c.approval.check()
+            load(c.approval.path, ids.Approval)
+        except (ValueError, StorageError, OSError) as exc:
+            raise Review("Invalid portable approval or input pin") from exc
+        if c.origin or c.record:
+            raise Review("Portable guides cannot use origin or D.2 records")
     require(load(c.direction.path, CreativeDirection).episode_id == job.episode)
     load(c.profile.path, CinematicProfile)
     sound = load(c.sound.path, SoundDirection)
@@ -214,6 +228,10 @@ def select(
         )
         historical = (source, prior)
         plan = original
+    if c.approval:
+        if c.origin or c.record:
+            raise Review("Portable guides cannot use origin or D.2 records")
+        return plan, None
     for pin in (c.camera, c.breaks):
         guide = json.loads(pin.path.read_bytes())
         if not isinstance(guide, dict) or guide.get("planSha256") != digest(plan):
@@ -349,6 +367,13 @@ def render(
     state.stage = "cinematic.direction"
     try:
         plan, historical = select(w / ep, c, review, clock, state)
+        if c.approval:
+            try:
+                c = derive_guides(w / ep, c, plan, state, job.engine)
+            except Review:
+                raise
+            except (ValueError, StorageError, KeyError) as exc:
+                raise Review("Invalid approval, guide schema or evidence") from exc
     except Review as exc:
         return state.record("REVIEW", message=str(exc))
     path = publish(state.folder, digest(plan) + ".json", canonical_json(plan))
@@ -425,3 +450,129 @@ def render(
             reused=result["final"]["hit"],
             renderer=result,
         )
+
+
+def component_runtime(engine: Path, c: Config) -> ids.Runtime:
+    """Scope verified toolchain changes to the workers that consume them."""
+    env = tools(engine, c)
+    versions = env["versions"]
+
+    def worker(domain: str, files: tuple[str, ...], names: tuple[str, ...]) -> str:
+        return ids.key(
+            domain,
+            {n: checksum(engine / "scripts" / n) for n in files},
+            {n: versions[n] for n in names},
+        )
+
+    return ids.Runtime(
+        motion=worker(
+            "motion",
+            ("cinematic-motion.ts", "cinematic_motion.py"),
+            ("motion", "node", "ffmpeg"),
+        ),
+        text=worker(
+            "text",
+            ("cinematic-title.ts", "subtitles/ass/cinematic.ts"),
+            ("node", "remotion", "ffmpeg"),
+        ),
+        dsp=worker(
+            "dsp", ("cinematic-audio.ts", "cinematic_dsp.py"), ("dsp", "ffmpeg")
+        ),
+        mux=worker("mux", ("render-cinematic.ts",), ("node", "ffmpeg", "ffprobe")),
+    )
+
+
+def guide_inputs(
+    folder: Path,
+    c: Config,
+    p: ExecutionPlan,
+    source: str,
+    engine: Path | None = None,
+) -> tuple[ids.Dependencies, bytes, bytes]:
+    """Replay current evidence and rebind only the plan token in memory."""
+
+    check_pins(c)
+    camera, breaks = [read_json(pin.path) for pin in (c.camera, c.breaks)]
+    current = digest(p)
+
+    def bind(pin: Pin, raw: bytes) -> bytes:
+        parsed = json.loads(raw)
+        if (
+            sha256(raw).hexdigest() != pin.sha256
+            or raw.count(source.encode()) != 1
+            or not isinstance(parsed, dict)
+            or parsed.get("planSha256") != source
+        ):
+            raise Review("Source guide does not match approved plan")
+        return raw.replace(source.encode(), current.encode())
+
+    cam = bind(c.camera, camera)
+    lines = bind(c.breaks, breaks)
+    report, evidence = _original(folder, p.alignment_sha256)
+    base, _ = snapshot(folder, report)
+    if digest(base) != p.timeline_sha256 or report.context.wav_sha256 != p.wav_sha256:
+        raise Review("Unverified narration or timeline")
+    runtime = component_runtime(engine or Path.home() / "workspace/video-engine", c)
+    projection = ids.project(
+        p,
+        ids.images(folder, verify_import(folder)),
+        ids.CameraGuide.model_validate_json(cam),
+        ids.BreakGuide.model_validate_json(lines),
+        evidence,
+        FONT,
+        runtime,
+    )
+    return projection, cam, lines
+
+
+def derive_guides(
+    folder: Path,
+    c: Config,
+    p: ExecutionPlan,
+    state: Progress,
+    engine: Path | None = None,
+) -> Config:
+    """Publish a new provenance record per attempt, never an approval."""
+    assert state.folder
+    if not c.approval or c.origin or c.record:
+        raise Review("Supply explicit portable guide approval only")
+
+    raw_approval = read_json(c.approval.path)
+    if sha256(raw_approval).hexdigest() != c.approval.sha256:
+        raise Review("Approval digest mismatch")
+    approval = ids.Approval.model_validate_json(raw_approval)
+    deps, cam, lines = guide_inputs(folder, c, p, approval.source_plan, engine)
+    approval.authorize(p, deps, c.camera.sha256, c.breaks.sha256)
+
+    def store(raw: bytes) -> Pin:
+        assert state.folder
+        sha = sha256(raw).hexdigest()
+        return Pin(
+            path=publish(state.folder, "guide-" + sha + ".json", raw), sha256=sha
+        )
+
+    camera = store(cam)
+    breaks = store(lines)
+    proof = dict(
+        rule=approval.rule,
+        attempt=state.attempt,
+        derivedAt=datetime.now(UTC).isoformat(),
+        approval=approval.model_dump(mode="json", by_alias=True),
+        approvalSha256=c.approval.sha256,
+        destinationPlan=digest(p),
+        destination=deps.model_dump(by_alias=True),
+        derivedCamera=camera.sha256,
+        derivedBreaks=breaks.sha256,
+        equivalent=[
+            k
+            for k in ids.Dependencies.model_fields
+            if getattr(approval.dependencies, k) == getattr(deps, k)
+        ],
+    )
+    raw = json.dumps(
+        proof, ensure_ascii=False, sort_keys=True, allow_nan=False
+    ).encode()
+    name = "derivation-" + sha256(raw).hexdigest() + ".json"
+    publish(state.folder, name, raw)
+    state.record(derivation=name, scope=approval.scope, operator=approval.operator)
+    return c.model_copy(update=dict(camera=camera, breaks=breaks))

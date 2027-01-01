@@ -26,6 +26,7 @@ from ..storage.paths import StorageError
 from . import cinematic
 from .adapter import REV, Data, materialize
 from .models import Target, Timeline
+from .resolver import Review
 from .review import Conflict, Derived, Effective
 from .service import Stage, Stale, _current, execute
 from .transcription import checksum
@@ -149,7 +150,10 @@ def _run(job: Job, state: Progress) -> Data:
     config = None
     if job.cinematic:
         state.stage = "cinematic.dependencies"
-        config, environment = cinematic.validate(job, job.cinematic)
+        try:
+            config, environment = cinematic.validate(job, job.cinematic)
+        except Review as exc:
+            return state.record("REVIEW", message=str(exc))
         state.record(
             environment=environment,
             dependencies=config.model_dump(mode="json", by_alias=True),
