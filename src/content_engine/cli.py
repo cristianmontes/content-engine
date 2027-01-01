@@ -14,6 +14,7 @@ from .audiovisual.approval_cli import command as approval_command
 from .audiovisual.cli import av_app
 from .audiovisual.direction_cli import command as direction_command
 from .audiovisual.produce_cli import command as produce_command
+from .audiovisual.typography_cli import command as typography_command
 from .audiovisual.video import video_app
 from .audiovisual.visual_cli import command as visual_command
 from .batch_cli import batch_app
@@ -73,6 +74,7 @@ app.command("produce")(produce_command)
 app.command("plan-direction")(direction_command)
 app.command("approve-guides")(approval_command)
 app.command("plan-visual")(visual_command)
+app.command("plan-typography")(typography_command)
 
 
 def _check_name(name: str) -> None:

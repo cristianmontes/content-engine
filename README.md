@@ -767,3 +767,24 @@ explicitly choose `--scope visual-only` at issuance. No historical plan
 is read at reuse. Trust only operator-approved pins. Experimental
 authorization and all ordinary association and review gates still apply.
 See [ADR 0011](docs/adr/0011-portable-visual-guides.md).
+
+### Cinematic typography inspection
+
+Compile the trusted local Video Engine checkout once with
+`(cd ../video-engine && node_modules/.bin/tsc -p tsconfig.episode-tools.json)`.
+Use Node 24, the installed Remotion shell, fontconfig and FFmpeg with libass.
+
+```sh
+content-engine plan-typography --engine ../video-engine --root "$WORKSPACES" \
+  --episode "$EPISODE" --profile examples/cinematic/mythology-cinematic-e1.json --json
+```
+
+Add `--review-sha256 "$REVIEW"` for verified timing and optionally
+`--intent "$DIRECTION"` to preserve explicit groups, accents and emphasis.
+Add `--assets` to include the diagnostic ASS and base64 PNG. The default
+clock is provisional. Exit 3 requires review. See [policy and scope](docs/adr/0012-typography.md).
+
+For automatic captions, a policy such as
+`{"schemaVersion":"1.0","preferredWidth":675}` favors compact balanced lines
+while retaining the B2 safety margins. Inspect `semanticCrossings` and
+`internalStops` alongside the frame intervals before approving a proposal.

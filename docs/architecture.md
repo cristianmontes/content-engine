@@ -904,3 +904,11 @@ Do not pass a provisional proposal as an execution plan. Caption groups and
 sound still require explicit direction. Cut is the default. A justified
 travel cue may dissolve and a matching revelation may use warm light. All
 windows occupy existing frames. Conflicting explicit windows require review.
+
+### Automatic typography inspection
+
+[ADR 0012](adr/0012-typography.md) extends visual planning using the same
+active-script inventory, verified clock and caption resolver. Content Engine
+owns Spanish segmentation, emphasis, title choices and review. Video Engine
+shapes candidates with the installed pinned faces and returns measured
+geometry. The inspection command leaves production manifests untouched.
